@@ -41,6 +41,7 @@ pub fn routes(state: AppState) -> Router {
             post(set_local_password_handler),
         )
         .route("/local-users/{id}/comment", post(set_local_comment_handler))
+        .route("/log.gz", get(download_log_handler))
         .with_state(state)
 }
 
@@ -92,6 +93,9 @@ struct AdminTemplate {
     users_by_provider: Vec<(String, usize)>, // (provider, count) sorted by count desc, guests excluded
     users_total: usize,
     users_deleted: usize, // anonymised accounts, not counted in users_total
+    /// Size of the in-memory log since start, preformatted (e.g. "1.2 MB").
+    log_size: String,
+    log_cap: String,
 }
 
 async fn get_admin(
@@ -271,6 +275,8 @@ async fn get_admin(
         users_by_provider,
         users_total,
         users_deleted,
+        log_size: format_megabytes(crate::logging::buffered_bytes()),
+        log_cap: format_megabytes(crate::logging::LOG_BUFFER_CAP_BYTES),
     }
     .render()
     .expect("Template rendering should always succeed");
@@ -627,6 +633,80 @@ async fn toggle_maintenance(
         .headers_mut()
         .insert("HX-Redirect", HeaderValue::from_static("/admin"));
     Ok(response)
+}
+
+fn format_megabytes(bytes: usize) -> String {
+    let mb = bytes as f64 / (1024.0 * 1024.0);
+    if mb < 1.0 {
+        format!("{:.0} kB", bytes as f64 / 1024.0)
+    } else {
+        format!("{mb:.1} MB")
+    }
+}
+
+/// The log since this process started, gzipped. It holds the same lines as
+/// journald (user ids, never names or addresses), so it adds no exposure.
+async fn download_log_handler(
+    Extension(user): Extension<Option<User>>,
+) -> Result<Response, StatusCode> {
+    let user = require_admin(user)?;
+    info!("Admin user_id={} downloaded the log", user.id);
+    let snapshot = crate::logging::snapshot();
+    let now = Utc::now();
+    let filename = format!(
+        "salsa-{}-log-{}.txt.gz",
+        env!("CARGO_PKG_VERSION"),
+        now.format("%Y%m%dT%H%MZ")
+    );
+    let body = tokio::task::spawn_blocking(move || gzip_log(&snapshot, now))
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    Ok((
+        [
+            (
+                axum::http::header::CONTENT_TYPE,
+                "application/gzip".to_string(),
+            ),
+            (
+                axum::http::header::CONTENT_DISPOSITION,
+                format!("attachment; filename=\"{filename}\""),
+            ),
+        ],
+        body,
+    )
+        .into_response())
+}
+
+fn gzip_log(
+    snapshot: &crate::logging::LogSnapshot,
+    now: chrono::DateTime<Utc>,
+) -> std::io::Result<Vec<u8>> {
+    use std::io::Write;
+    // Log text compresses about tenfold, so start with room for that.
+    let mut gz = flate2::write::GzEncoder::new(
+        Vec::with_capacity(snapshot.bytes / 8),
+        flate2::Compression::default(),
+    );
+    writeln!(
+        gz,
+        "# SALSA {} log, started {}, downloaded {}",
+        env!("CARGO_PKG_VERSION"),
+        snapshot.started.to_rfc3339(),
+        now.to_rfc3339()
+    )?;
+    if snapshot.dropped > 0 {
+        writeln!(
+            gz,
+            "# {} earlier lines dropped to stay within {}",
+            snapshot.dropped,
+            format_megabytes(crate::logging::LOG_BUFFER_CAP_BYTES)
+        )?;
+    }
+    for line in &snapshot.lines {
+        gz.write_all(line.as_bytes())?;
+    }
+    gz.finish()
 }
 
 /// Collapse runs of adjacent slots reserved by the same user on the same

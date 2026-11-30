@@ -2552,6 +2552,7 @@ dependencies = [
  "clap",
  "db_ip",
  "filetime",
+ "flate2",
  "i18n-embed",
  "i18n-embed-fl",
  "image",
