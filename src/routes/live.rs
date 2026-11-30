@@ -166,11 +166,12 @@ async fn fetch_frame(
             .get(&url)
             .send()
             .await
-            .map_err(|e| format!("request error: {}", describe(&e)))?;
+            // The URL carries the login token, so keep it out of the log.
+            .map_err(|e| format!("request error: {}", describe(&e.without_url())))?;
         let bytes = resp
             .bytes()
             .await
-            .map_err(|e| format!("body read error: {e}"))?;
+            .map_err(|e| format!("body read error: {}", e.without_url()))?;
         if bytes.starts_with(&[0xFF, 0xD8]) {
             Ok(bytes)
         } else {
