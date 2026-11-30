@@ -10,6 +10,7 @@ use tracing_subscriber::prelude::*;
 
 /// How much log text the in-memory copy keeps. At the usual rate of about
 /// 1 MB a week this covers many months; beyond it the oldest lines go.
+/// The admin page states this size in words; change it there too.
 pub const LOG_BUFFER_CAP_BYTES: usize = 64 * 1024 * 1024;
 
 pub fn setup_logging(journald_logging: bool) {

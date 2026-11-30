@@ -95,7 +95,6 @@ struct AdminTemplate {
     users_deleted: usize, // anonymised accounts, not counted in users_total
     /// Size of the in-memory log since start, preformatted (e.g. "1.2 MB").
     log_size: String,
-    log_cap: String,
 }
 
 async fn get_admin(
@@ -276,7 +275,6 @@ async fn get_admin(
         users_total,
         users_deleted,
         log_size: format_megabytes(crate::logging::buffered_bytes()),
-        log_cap: format_megabytes(crate::logging::LOG_BUFFER_CAP_BYTES),
     }
     .render()
     .expect("Template rendering should always succeed");
@@ -698,9 +696,9 @@ fn gzip_log(
     if snapshot.dropped > 0 {
         writeln!(
             gz,
-            "# {} earlier lines dropped to stay within {}",
+            "# {} earlier lines dropped to stay within {} MB",
             snapshot.dropped,
-            format_megabytes(crate::logging::LOG_BUFFER_CAP_BYTES)
+            crate::logging::LOG_BUFFER_CAP_BYTES / (1024 * 1024)
         )?;
     }
     for line in &snapshot.lines {
