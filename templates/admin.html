@@ -154,7 +154,13 @@
   <p class="text-gray-500 text-sm mb-4">
     Everything the server has logged since it last started (usually the
     latest deploy), {{ log_size }} so far. The newest {{ log_cap }} are kept;
-    older lines are dropped. The full history stays in the system journal.
+    older lines are dropped. Times are in UTC.
+  </p>
+  <p class="text-gray-500 text-sm mb-4">
+    For the full log, from before earlier restarts and including the
+    receivers' own <code>[USRP2]</code> messages, log in to the server with
+    ssh and use <code>journalctl -u salsa</code>, for example
+    <code>journalctl -u salsa --since "2 days ago"</code>.
   </p>
   <a href="/admin/log.gz" class="btn" download>Download log (.gz)</a>
 
