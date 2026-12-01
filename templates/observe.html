@@ -157,7 +157,7 @@
             id="stop-obs-btn"
             hx-post="/observe/{{ info.id }}/stop"
             hx-swap="none"
-            hx-disabled-elt="this"
+            hx-disabled-elt="this, #observe-btn"
             class="btn bg-danger hover:bg-danger-hover hidden"
           >
             {{ lang.t("observe-end") }}

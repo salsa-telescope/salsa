@@ -39,6 +39,13 @@ pub struct ActiveIntegration {
     /// tells `stop_integration` there is a spectrum to hand back.
     measurement_task: Option<tokio::task::JoinHandle<Result<(), TelescopeError>>>,
     kind: IntegrationKind,
+    /// The buffer this integration's `measure()` task writes into; `None` for
+    /// IQ streams. `stop_integration` reads the final spectrum from here, not
+    /// from `Inner::measurements`: it releases the inner lock while waiting
+    /// for the task to finish, and a start in that window — a user pressing
+    /// Observe right after End, vale 2026-12-01 — used to clear the shared
+    /// buffer, so the stopped integration's spectrum was lost.
+    measurements: Option<Arc<Mutex<Vec<Measurement>>>>,
 }
 
 /// One open UHD session per receiver, held across whole measurement tasks.
@@ -439,11 +446,11 @@ impl Telescope for SalsaTelescope {
             // could report what gain or mode a spectrum was actually taken at.
             inner.receiver_configuration = receiver_configuration;
             inner.last_receiver_error = None;
-            inner.measurements.lock().await.clear();
+            let buffer = inner.new_measurement_buffer();
             let cancellation_token = CancellationToken::new();
             let measurement_task = {
                 let address = inner.receiver_address.clone();
-                let measurements = inner.measurements.clone();
+                let measurements = buffer.clone();
                 let cancellation_token = cancellation_token.clone();
                 let tsys_k = inner.tsys_k;
                 let device_lock = inner.device_lock.clone();
@@ -462,6 +469,7 @@ impl Telescope for SalsaTelescope {
                 cancellation_token,
                 measurement_task: Some(measurement_task),
                 kind: IntegrationKind::Spectrum,
+                measurements: Some(buffer),
             });
         } else if !receiver_configuration.integrate && inner.receiver_configuration.integrate {
             info!("Stopping integration on {}", inner.name);
@@ -503,7 +511,9 @@ impl Telescope for SalsaTelescope {
         };
         // Lock is dropped — safe to await the task without risk of deadlock.
         let kind = active_integration.as_ref().map(|ai| ai.kind);
+        let mut buffer = None;
         if let Some(ai) = active_integration {
+            buffer = ai.measurements;
             ai.cancellation_token.cancel();
             // Already `None` when the reaper in `update` collected it — which is
             // the normal case now that `measure()` ends on its own.
@@ -527,19 +537,20 @@ impl Telescope for SalsaTelescope {
             );
             return None;
         }
-        let inner = self.inner.lock().await;
-        let measurements = inner.measurements.lock().await;
-        let spectra = measurements.last().map(|m| ObservedSpectra {
-            frequencies: m.freqs.clone(),
-            spectra: m.amps.clone(),
-            observation_time: m.duration,
-            start: m.start,
-        });
+        let spectra = match &buffer {
+            Some(buffer) => buffer.lock().await.last().map(|m| ObservedSpectra {
+                frequencies: m.freqs.clone(),
+                spectra: m.amps.clone(),
+                observation_time: m.duration,
+                start: m.start,
+            }),
+            None => None,
+        };
         if spectra.is_none() {
             warn!(
                 "Stopped an integration on {} with an empty measurement buffer, so there is \
                  nothing to save",
-                inner.name
+                self.inner.lock().await.name
             );
         }
         spectra
@@ -695,12 +706,23 @@ impl Telescope for SalsaTelescope {
             cancellation_token,
             measurement_task: Some(measurement_task),
             kind: IntegrationKind::Iq,
+            measurements: None,
         });
         Ok(rx)
     }
 }
 
 impl Inner {
+    /// Give a starting integration a buffer of its own rather than clearing
+    /// the shared one, which may still hold the spectrum of an integration
+    /// whose stop has not finished reading it. `measurements` follows the
+    /// newest integration so `get_info` shows its live spectrum.
+    fn new_measurement_buffer(&mut self) -> Arc<Mutex<Vec<Measurement>>> {
+        let buffer = Arc::new(Mutex::new(Vec::new()));
+        self.measurements = buffer.clone();
+        buffer
+    }
+
     async fn update(&mut self, _delta_time: Duration) -> Result<(), TelescopeError> {
         // Collect a measurement task that has finished on its own so an error it
         // died with reaches the page. Only the handle is taken: the
@@ -2388,5 +2410,76 @@ mod test {
             .abs()
                 < 0.01,
         );
+    }
+
+    /// A start that arrives while a stop is still waiting for the measurement
+    /// task to exit must not take the stopping integration's spectrum with it
+    /// (vale 2026-12-01: Observe pressed under a second after End).
+    #[tokio::test]
+    async fn a_start_during_a_stop_keeps_the_stopped_spectrum() {
+        let telescope = Arc::new(create(
+            "test".to_string(),
+            "127.0.0.1:1".to_string(),
+            "127.0.0.1".to_string(),
+            false,
+            None,
+            None,
+            Location {
+                longitude: 0.0,
+                latitude: 0.0,
+            },
+            0.0,
+            std::f64::consts::FRAC_PI_2,
+            None,
+            1420.4e6,
+            0.0,
+            300.0,
+            None,
+            TleCacheHandle::new(),
+        ));
+
+        // Stand-in for `measure()`: it writes its final spectrum only after
+        // being cancelled, and takes a while to do so, like releasing the N210.
+        let cancellation_token = CancellationToken::new();
+        {
+            let mut inner = telescope.inner.lock().await;
+            let buffer = inner.new_measurement_buffer();
+            let task_buffer = buffer.clone();
+            let token = cancellation_token.clone();
+            let task = tokio::task::spawn_blocking(move || {
+                while !token.is_cancelled() {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                std::thread::sleep(Duration::from_millis(200));
+                task_buffer.blocking_lock().push(Measurement {
+                    amps: vec![1.0; 4],
+                    freqs: vec![0.0; 4],
+                    start: Utc::now(),
+                    duration: Duration::from_secs(42),
+                });
+                Ok(())
+            });
+            inner.receiver_configuration.integrate = true;
+            inner.active_integration = Some(ActiveIntegration {
+                cancellation_token,
+                measurement_task: Some(task),
+                kind: IntegrationKind::Spectrum,
+                measurements: Some(buffer),
+            });
+        }
+
+        let stopping = {
+            let telescope = telescope.clone();
+            tokio::spawn(async move { telescope.stop_integration().await })
+        };
+        // The next integration starts while the stop is still waiting.
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        telescope.inner.lock().await.new_measurement_buffer();
+
+        let spectra = stopping
+            .await
+            .unwrap()
+            .expect("the stopped integration's spectrum");
+        assert_eq!(spectra.observation_time, Duration::from_secs(42));
     }
 }
