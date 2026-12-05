@@ -225,6 +225,7 @@ observe-js-max-session = (maximal sessionslängd uppnådd)
 
 observe-error-select-satellite = Välj en satellit.
 observe-error-invalid-coords = Ange giltiga koordinater.
+observe-error-latitude-range = Galaktisk latitud och deklination måste ligga mellan -90° och 90°.
 observe-error-elevation-range = Målet är utanför elevationsområdet ({ $min }–{ $max }°).
 observe-error-not-tracking = Teleskopet följer inte målet. Vänta tills det har nått målet.
 observe-error-receiver-unreachable = Mottagaren kan inte nås. Kontrollera mottagarens adress och nätverksanslutning.

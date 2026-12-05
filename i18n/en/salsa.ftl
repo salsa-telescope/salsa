@@ -225,6 +225,7 @@ observe-js-max-session = (maximum session length reached)
 
 observe-error-select-satellite = Please select a satellite.
 observe-error-invalid-coords = Please enter valid coordinates.
+observe-error-latitude-range = Galactic latitude and declination must be between -90° and 90°.
 observe-error-elevation-range = Target is out of elevation range ({ $min }–{ $max }°).
 observe-error-not-tracking = Telescope is not tracking. Please wait until it has reached the target.
 observe-error-receiver-unreachable = Receiver is not reachable. Check the receiver address and network connection.

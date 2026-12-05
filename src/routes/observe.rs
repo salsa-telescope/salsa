@@ -182,8 +182,8 @@ async fn get_preview(
             latitude: 0.0,
         });
 
-    let x = query.x.as_deref().and_then(|s| s.parse::<f64>().ok());
-    let y = query.y.as_deref().and_then(|s| s.parse::<f64>().ok());
+    let x = query.x.as_deref().and_then(parse_degrees);
+    let y = query.y.as_deref().and_then(parse_degrees);
 
     let az_offset_rad = query.az_offset_deg.to_radians();
     let el_offset_rad = query.el_offset_deg.to_radians();
@@ -424,7 +424,7 @@ async fn set_target(
         let Some(x_rad) = target
             .x
             .as_deref()
-            .and_then(|s| s.parse::<f64>().ok())
+            .and_then(parse_degrees)
             .map(f64::to_radians)
         else {
             return Ok(error_response(fl!(
@@ -435,7 +435,7 @@ async fn set_target(
         let Some(y_rad) = target
             .y
             .as_deref()
-            .and_then(|s| s.parse::<f64>().ok())
+            .and_then(parse_degrees)
             .map(f64::to_radians)
         else {
             return Ok(error_response(fl!(
@@ -443,6 +443,17 @@ async fn set_target(
                 "observe-error-invalid-coords"
             )));
         };
+        // Galactic latitude and declination are only defined within ±90°.
+        // Larger values happen to land on a real sky point, but the saved
+        // observation would then carry a coordinate that does not exist.
+        if matches!(target.coordinate_system.as_str(), "galactic" | "equatorial")
+            && y_rad.abs() > std::f64::consts::FRAC_PI_2
+        {
+            return Ok(error_response(fl!(
+                lang.loader(),
+                "observe-error-latitude-range"
+            )));
+        }
         match target.coordinate_system.as_str() {
             "galactic" => TelescopeTarget::Galactic {
                 longitude: x_rad,
@@ -1956,6 +1967,13 @@ async fn end_guest_session(
     (headers, Redirect::to("/?guest_ended=user")).into_response()
 }
 
+/// Parse a coordinate typed in degrees. Rust's float parser accepts "NaN"
+/// and "inf", which would slip past every range check, so only finite
+/// values count.
+fn parse_degrees(s: &str) -> Option<f64> {
+    s.trim().parse::<f64>().ok().filter(|v| v.is_finite())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1963,6 +1981,16 @@ mod tests {
     use crate::models::telescope_types::TelescopeStatus;
     use std::future::Future;
     use tokio_util::sync::CancellationToken;
+
+    #[test]
+    fn parse_degrees_rejects_non_finite() {
+        assert_eq!(parse_degrees("12.5"), Some(12.5));
+        assert_eq!(parse_degrees(" -3 "), Some(-3.0));
+        assert_eq!(parse_degrees("NaN"), None);
+        assert_eq!(parse_degrees("inf"), None);
+        assert_eq!(parse_degrees("-infinity"), None);
+        assert_eq!(parse_degrees("abc"), None);
+    }
 
     /// What the mock telescope reports to the integration monitor. None of
     /// these states can be produced by FakeTelescope: its own `set_target`

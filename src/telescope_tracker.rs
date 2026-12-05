@@ -116,8 +116,8 @@ impl TelescopeTracker {
             calculate_target_horizontal(target, state.location, Utc::now(), &state.tle_cache)
         {
             let horizontal = apply_offset(raw, az_offset_rad, el_offset_rad);
-            if horizontal.elevation < state.min_elevation_rad
-                || horizontal.elevation > state.max_elevation_rad
+            // Written so that a NaN elevation fails the check too.
+            if !(state.min_elevation_rad..=state.max_elevation_rad).contains(&horizontal.elevation)
             {
                 return Err(TelescopeError::TargetOutOfElevationRange {
                     min_deg: state.min_elevation_rad.to_degrees(),
