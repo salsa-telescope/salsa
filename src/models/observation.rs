@@ -336,9 +336,12 @@ impl Observation {
     /// observation, including any pointing offsets. Horizontal-type
     /// targets (horizontal, sun, gnss) store az/el as the target
     /// coordinates; equatorial and galactic targets are converted for
-    /// the SALSA site at `start_time`, reconstructing the same pointing
-    /// math the telescope used. This is the commanded direction, not a
-    /// readback — a mechanically stuck telescope would still report it.
+    /// the SALSA site at `start_time` with the current pointing math. Up to
+    /// v1.5.43 that math left out precession, so for older observations the
+    /// telescope was commanded ~0.3° from the value returned here (below the
+    /// 0.1°-step rotors' practical accuracy and far inside the beam). This
+    /// is the commanded direction, not a readback — a mechanically stuck
+    /// telescope would still report it.
     pub fn horizontal(&self) -> Option<(f64, f64)> {
         let (az_deg, el_deg) = match self.coordinate_system.as_str() {
             "horizontal" | "sun" => (self.target_x, self.target_y),

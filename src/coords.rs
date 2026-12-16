@@ -124,11 +124,30 @@ fn gmst(when: DateTime<Utc>) -> f64 {
     gmst * PI / 12.0
 }
 
-/// Convert equatorial coordinates to horizontal coordinates
+/// Precess J2000 mean equatorial coordinates to the mean equator and
+/// equinox of `when`, with the IAU 1976 angles and the rigorous formula
+/// (Meeus, Astronomical Algorithms, ch. 21). Input and output in radians.
+/// Nutation (≤ 17″), aberration (≈ 20″) and the ICRS frame bias are left
+/// out: together well under 0.01°.
+fn precess_from_j2000(ra: f64, dec: f64, when: DateTime<Utc>) -> (f64, f64) {
+    let t = (julian_day(when) - 2451545.0) / 36525.0;
+    let arcsec = |x: f64| (x / 3600.0).to_radians();
+    let zeta = arcsec(2306.2181 * t + 0.30188 * t * t + 0.017998 * t * t * t);
+    let z = arcsec(2306.2181 * t + 1.09468 * t * t + 0.018203 * t * t * t);
+    let theta = arcsec(2004.3109 * t - 0.42665 * t * t - 0.041833 * t * t * t);
+    let a = dec.cos() * (ra + zeta).sin();
+    let b = theta.cos() * dec.cos() * (ra + zeta).cos() - theta.sin() * dec.sin();
+    let c = theta.sin() * dec.cos() * (ra + zeta).cos() + theta.cos() * dec.sin();
+    let ra = (a.atan2(b) + z).rem_euclid(FULL_CIRCLE);
+    (ra, c.asin())
+}
+
+/// Convert J2000 (ICRS) equatorial coordinates to horizontal coordinates:
+/// precesses them to the equinox of `when` first.
 /// # Arguments
 /// * `location` - Location struct with latitude and longitude
-/// * `ra` - Right ascension in radians
-/// * `dec` - Declination in radians
+/// * `ra` - J2000 right ascension in radians
+/// * `dec` - J2000 declination in radians
 /// # Returns
 /// * `Direction` struct with azimuth and elevation
 pub fn horizontal_from_equatorial(
@@ -137,8 +156,18 @@ pub fn horizontal_from_equatorial(
     ra: f64,
     dec: f64,
 ) -> Direction {
-    // Assume input in radians
+    let (ra, dec) = precess_from_j2000(ra, dec, when);
+    horizontal_from_equatorial_of_date(location, when, ra, dec)
+}
 
+/// Convert equatorial coordinates of the mean equinox of `when` (as the
+/// Sun's position is computed) to horizontal coordinates. Input in radians.
+fn horizontal_from_equatorial_of_date(
+    location: Location,
+    when: DateTime<Utc>,
+    ra: f64,
+    dec: f64,
+) -> Direction {
     // Get antenna position
     let lon = location.longitude;
     let lat = location.latitude;
@@ -181,7 +210,7 @@ pub fn horizontal_from_galactic(
     l: f64,
     b: f64,
 ) -> Direction {
-    // First convert galactic to equatorial, then to horizontal
+    // First convert galactic to J2000 equatorial, then to horizontal
     let (ra, dec) = equatorial_from_galactic(l, b);
     horizontal_from_equatorial(location, when, ra, dec)
 }
@@ -233,8 +262,9 @@ fn equatorial_from_sun(when: DateTime<Utc>) -> (f64, f64) {
 }
 
 pub fn horizontal_from_sun(location: Location, when: DateTime<Utc>) -> Direction {
+    // Already of date: must not be precessed again.
     let (ra, dec) = equatorial_from_sun(when);
-    horizontal_from_equatorial(location, when, ra, dec)
+    horizontal_from_equatorial_of_date(location, when, ra, dec)
 }
 
 pub fn vlsrcorr_from_galactic(l: f64, b: f64, when: DateTime<Utc>) -> f64 {
@@ -249,8 +279,10 @@ pub fn vlsrcorr_from_galactic(l: f64, b: f64, when: DateTime<Utc>) -> f64 {
             + ARA.sin() * ADE.cos() * ra.sin() * dec.cos()
             + ADE.sin() * dec.sin());
 
-    // Target direction in ecliptic coordinates
-    let (tl, tb) = ecliptic_from_equatorial(ra, dec);
+    // Target direction in ecliptic coordinates of date, to compare with the
+    // Sun's longitude of date below (obliquity change since J2000 is negligible)
+    let (ra_date, dec_date) = precess_from_j2000(ra, dec, when);
+    let (tl, tb) = ecliptic_from_equatorial(ra_date, dec_date);
 
     // Sun direction in ecliptic coordinates
     let (sl, _sb) = ecliptic_from_sun(when);
@@ -316,14 +348,48 @@ mod test {
     }
 
     #[test]
+    fn test_precess_from_j2000() {
+        // Meeus, Astronomical Algorithms, example 21.b: θ Persei (J2000,
+        // proper motion applied) precessed to 2028 Nov 13.19 TD
+        // (JD 2462088.69): α = 2h46m11.331s, δ = +49°20′54.54″.
+        let when = Utc.with_ymd_and_hms(2000, 1, 1, 12, 0, 0).unwrap()
+            + Duration::milliseconds((10543.69 * 86_400_000.0) as i64);
+        let ra0: f64 = (2.0 + 44.0 / 60.0 + 12.975 / 3600.0) * 15.0;
+        let dec0: f64 = 49.0 + 13.0 / 60.0 + 39.90 / 3600.0;
+        let (ra, dec) = precess_from_j2000(ra0.to_radians(), dec0.to_radians(), when);
+        let expected_ra = (2.0 + 46.0 / 60.0 + 11.331 / 3600.0) * 15.0;
+        let expected_dec = 49.0 + 20.0 / 60.0 + 54.54 / 3600.0;
+        // 0.1″ in both
+        assert_similar!(ra.to_degrees(), expected_ra, 3e-5);
+        assert_similar!(dec.to_degrees(), expected_dec, 3e-5);
+    }
+
+    #[test]
+    fn test_galactic_pointing_is_precessed() {
+        // A pointing reported from Torre on 2026-12-15 20:49:40 CET:
+        // l = 150°, b = -4°, El ≈ 73.9°. Before precession was applied,
+        // SALSA's az/el was +0.96° / +0.20° off an astropy calculation, which
+        // matched to 0.01° when the J2000 coordinates were used as of date.
+        let when = Utc.with_ymd_and_hms(2026, 12, 15, 19, 49, 40).unwrap();
+        let (l, b) = (150.0_f64.to_radians(), (-4.0_f64).to_radians());
+        let new = horizontal_from_galactic(ONSALA_LOCATION, when, l, b);
+        let (ra, dec) = equatorial_from_galactic(l, b);
+        let old = horizontal_from_equatorial_of_date(ONSALA_LOCATION, when, ra, dec);
+        assert_similar!(new.elevation.to_degrees(), 73.9, 0.1);
+        assert_similar!((old.azimuth - new.azimuth).to_degrees(), 0.96, 0.03);
+        assert_similar!((old.elevation - new.elevation).to_degrees(), 0.20, 0.03);
+    }
+
+    #[test]
     fn test_vlsrcorr_from_galactic() {
         // Test that we get the correct VLSR-correction for
         // a given Galactic coordinate and time
         let jdref = Utc.with_ymd_and_hms(2023, 4, 4, 15, 0, 0).unwrap();
         let glon = 140.0_f64.to_radians();
         let vlsrcorr = vlsrcorr_from_galactic(glon, 0.0, jdref);
-        // Expected VLSR correction in m/s
-        let expected_vlsrcorr = -15443.385967834394;
+        // Expected VLSR correction in m/s (was -15443.4 before the target
+        // was precessed to the Sun's equinox of date)
+        let expected_vlsrcorr = -15531.895080615464;
         assert_similar!(vlsrcorr, expected_vlsrcorr, 1e-6);
     }
 
