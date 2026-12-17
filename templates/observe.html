@@ -318,6 +318,18 @@
               {{ lang.t("chart-log-scale") }}
             </button>
           </div>
+          {# Guests only: for logged-in users the archive has the same
+             spectrum, with the target and receiver settings in the header. #}
+          {% if guest_started_at.is_some() %}
+          <div class="flex justify-center mt-3">
+            <button id="observe-save-csv" type="button" disabled
+              onclick="saveObserveCsv()"
+              title="{{ lang.t("observe-save-csv-hint") }}"
+              class="btn bg-gray-200 hover:bg-gray-300 text-gray-700">
+              {{ lang.t("obs-save-csv") }}
+            </button>
+          </div>
+          {% endif %}
         </div>
       </div>
 
@@ -916,6 +928,7 @@
       } else {
           pendingObserve = pending;
           setObservingState(want);
+          updateExportState(want);
       }
   }
 
@@ -948,6 +961,21 @@
       const observe = resolvePress(pendingObserve, isMeasuring || isRepeating);
       pendingObserve = observe.pending;
       setObservingState(observe.show);
+      updateExportState(observe.show);
+  }
+
+  // The spectrum can be saved once nothing is running. An End press shows as
+  // stopped before the telescope has actually finished, so the polled state
+  // counts as well as the shown one.
+  function updateExportState(observing) {
+      const measuringEl = document.getElementById('measuring-state');
+      if (!measuringEl || !window.setObserveExportState) return;
+      const measuring = measuringEl.dataset.measuring === 'true';
+      window.setObserveExportState({
+          measuring: measuring,
+          busy: observing || measuring || measuringEl.dataset.repeating === 'true',
+          secs: parseInt(measuringEl.dataset.obsSecs || '0', 10)
+      });
   }
 
   document.addEventListener('htmx:afterSwap', function (evt) {

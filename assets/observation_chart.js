@@ -672,7 +672,7 @@ document.addEventListener("DOMContentLoaded", autoLoadFirstObservation);
 
 function loadObservation(id) {
   const C = 299792458; // m/s
-  const F_REST = 1420.405751e6; // Hz
+  const F_REST = 1420405751.77; // Hz, same value as the server's CSV export
 
   fetch(`/observations/${id}`)
     .then((res) => {

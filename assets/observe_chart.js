@@ -15,7 +15,7 @@ function ct(key, fallback) {
 
 (function () {
   const C = 299792458; // m/s
-  const F_REST = 1420.405751e6; // Hz
+  const F_REST = 1420405751.77; // Hz, same value as the server's CSV export
 
   const width = 576;
   const height = 432;
@@ -25,6 +25,15 @@ function ct(key, fallback) {
   let showVlsr = false;
   let showLog = false;
   let latestData = null; // store raw frequency (Hz) data
+
+  // CSV export is only offered for a finished spectrum whose integration this
+  // page watched. The VLSR correction is for the target at the moment it is
+  // sent, so after a page reload it may not belong to the spectrum still on
+  // screen.
+  let sawIntegration = false;
+  let stopped = false;
+  let frameSinceStop = false;
+  let integrationSecs = 0;
 
   function freqToVlsr(freqHz) {
     return (C * (F_REST - freqHz) / F_REST + vlsrCorrection) / 1000;
@@ -205,6 +214,58 @@ function ct(key, fallback) {
     updateChart();
   };
 
+  function updateExportButton() {
+    const btn = document.getElementById("observe-save-csv");
+    if (btn) btn.disabled = !(sawIntegration && stopped && frameSinceStop && integrationSecs > 0);
+  }
+
+  // Called by the observe page on every status update. `busy` also covers the
+  // gaps in a repeat series and a Begin press the telescope has yet to report.
+  window.setObserveExportState = function ({ measuring, busy, secs }) {
+    if (measuring) sawIntegration = true;
+    // The chart can lag the telescope by a second, so wait for one more frame
+    // after the stop to be sure the final spectrum is the one exported.
+    if (busy) frameSinceStop = false;
+    stopped = !busy;
+    integrationSecs = secs;
+    updateExportButton();
+  };
+
+  // Same columns as the archive's CSV (get_observation_csv), so files from
+  // either place work in the same scripts and spreadsheets.
+  window.saveObserveCsv = function () {
+    if (!latestData) return;
+    const telescope = get_telescope_from_location();
+    const now = new Date().toISOString().slice(0, 19);
+    const hasVlsr = vlsrCorrection !== null;
+    const columns = hasVlsr ? "frequency_hz,amplitude,vlsr_mps" : "frequency_hz,amplitude";
+    const lines = [
+      "# Origin: SALSA",
+      `# Telescope: ${telescope}`,
+      `# Saved: ${now}+00:00`,
+      `# Integration time: ${integrationSecs} s`,
+      hasVlsr
+        ? `# VLSR correction: ${vlsrCorrection.toFixed(2)} m/s`
+        : "# VLSR correction: not available",
+      `# Columns: ${columns}`,
+      columns,
+    ];
+    for (const d of latestData) {
+      const row = `${d.freqHz},${d.y}`;
+      lines.push(hasVlsr ? `${row},${(freqToVlsr(d.freqHz) * 1000).toFixed(4)}` : row);
+    }
+    const url = URL.createObjectURL(
+      new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `SALSA-${telescope}-${now.replace(/[-:]/g, "")}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   function connectSpectrumSocket() {
     if (window.spectrumSocket) {
       window.spectrumSocket.close();
@@ -212,11 +273,14 @@ function ct(key, fallback) {
     let receivedMetadata = false;
     window.spectrumSocket = new WebSocket(`/telescope/${get_telescope_from_location()}/spectrum`);
     window.spectrumSocket.onmessage = async (event) => {
-      // First message is JSON text with metadata
-      if (!receivedMetadata) {
+      // Text messages are JSON metadata: one on connecting, then one at the
+      // start of each integration. Binary messages are spectra.
+      if (typeof event.data === "string") {
+        const hadVlsr = vlsrCorrection !== null;
+        vlsrCorrection = JSON.parse(event.data).vlsr_correction_mps;
+        // Keep the axis the observer chose, unless VLSR came or went.
+        if (receivedMetadata && hadVlsr === (vlsrCorrection !== null)) return;
         receivedMetadata = true;
-        const meta = JSON.parse(typeof event.data === "string" ? event.data : await event.data.text());
-        vlsrCorrection = meta.vlsr_correction_mps;
         const btn = document.getElementById("observe-axis-toggle");
         if (vlsrCorrection !== null) {
           showVlsr = true;
@@ -241,6 +305,8 @@ function ct(key, fallback) {
       });
     }
       updateChart();
+      if (stopped) frameSinceStop = true;
+      updateExportButton();
     };
   }
 

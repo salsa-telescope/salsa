@@ -55,22 +55,32 @@ async fn spectrum_handle_upgrade(
     Ok(upgrade.on_upgrade(move |socket| spectrum_handle_websocket(socket, telescope)))
 }
 
+/// JSON metadata for the spectrum on screen. The VLSR correction drifts with
+/// the Earth's motion, so it is taken at the start of the integration, as
+/// `save_observation` does: the live chart and the archive then agree. Before
+/// the first integration there is no start, and now is the best available.
+fn spectrum_metadata(info: &TelescopeInfo) -> String {
+    let when = info
+        .latest_observation
+        .as_ref()
+        .map_or_else(Utc::now, |observation| observation.start);
+    let vlsr_correction_mps = match info.current_target {
+        Some(TelescopeTarget::Galactic {
+            longitude,
+            latitude,
+        }) => Some(vlsrcorr_from_galactic(longitude, latitude, when)),
+        _ => None,
+    };
+    serde_json::json!({ "vlsr_correction_mps": vlsr_correction_mps }).to_string()
+}
+
 async fn spectrum_handle_websocket(mut socket: WebSocket, telescope: Arc<dyn Telescope>) {
-    // Send one-time JSON metadata with VLSR correction
+    // Start of the integration the client last got metadata for.
+    let mut described_start = None;
     if let Ok(info) = telescope.get_info().await {
-        let vlsr_correction_mps = match info.current_target {
-            Some(TelescopeTarget::Galactic {
-                longitude,
-                latitude,
-            }) => Some(vlsrcorr_from_galactic(longitude, latitude, Utc::now())),
-            _ => None,
-        };
-        let json = serde_json::json!({ "vlsr_correction_mps": vlsr_correction_mps });
-        if socket
-            .send(Message::Text(json.to_string().into()))
-            .await
-            .is_err()
-        {
+        described_start = info.latest_observation.as_ref().map(|o| o.start);
+        let metadata = spectrum_metadata(&info);
+        if socket.send(Message::Text(metadata.into())).await.is_err() {
             return;
         }
     }
@@ -79,8 +89,18 @@ async fn spectrum_handle_websocket(mut socket: WebSocket, telescope: Arc<dyn Tel
         let info = telescope.get_info().await;
         // Somehow signal the error ...
         if let Ok(info) = info
-            && let Some(observation) = info.latest_observation
+            && let Some(observation) = &info.latest_observation
         {
+            // A new integration has its own start, and possibly a new target.
+            // Keyed on the start alone: retargeting after a stop must not
+            // relabel the finished spectrum.
+            if described_start != Some(observation.start) {
+                described_start = Some(observation.start);
+                let metadata = spectrum_metadata(&info);
+                if socket.send(Message::Text(metadata.into())).await.is_err() {
+                    return;
+                }
+            }
             // Needed this temporary vector to convince Bytes::from that it
             // could convert. The underlying buffer is maybe just moved?
             //
@@ -312,6 +332,30 @@ mod tests {
             latest_observation: Some(observed_for(observation_time)),
             ..mock_info()
         }
+    }
+
+    /// The live chart must use the same VLSR correction as the archive, which
+    /// takes it at the start of the integration, however late the page connects.
+    #[test]
+    fn spectrum_metadata_uses_the_start_of_the_integration() {
+        let start = Utc::now() - chrono::Duration::days(30);
+        let (longitude, latitude) = (140.0_f64.to_radians(), 0.0);
+        let mut observation = observed_for(Duration::from_secs(10));
+        observation.start = start;
+        let info = TelescopeInfo {
+            current_target: Some(TelescopeTarget::Galactic {
+                longitude,
+                latitude,
+            }),
+            latest_observation: Some(observation),
+            ..mock_info()
+        };
+
+        let metadata: serde_json::Value = serde_json::from_str(&spectrum_metadata(&info)).unwrap();
+        let sent = metadata["vlsr_correction_mps"].as_f64().unwrap();
+
+        let archived = vlsrcorr_from_galactic(longitude, latitude, start);
+        assert!((sent - archived).abs() < 1e-6, "{sent} != {archived}");
     }
 
     /// The rotator controller and the receiver are separate devices, so an
