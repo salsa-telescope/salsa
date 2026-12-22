@@ -300,9 +300,15 @@ target.</p>
         <li><strong>PNG</strong> — An image of the corrected spectrum as displayed.</li>
         <li><strong>CSV</strong> — Frequency and amplitude columns for use in a
         spreadsheet or analysis tool such as LibreOffice Calc or Matlab.</li>
-        <li><strong>FITS</strong> — The raw uncorrected spectrum in the standard
-        astronomical FITS format, suitable for use with tools such as Astropy.</li>
+        <li><strong>FITS</strong> — The spectrum as recorded, without baseline
+        correction, in the standard astronomical FITS format, suitable for use with
+        tools such as Astropy.</li>
       </ul>
+      <p class="text-sm">CSV and FITS files hold the spectrum in the same units as on
+      screen (kelvin in frequency-switched mode, relative power in raw mode) and
+      record how it was taken. The units, columns and FITS keywords are described
+      under <a href="/technical#data-formats">Data formats</a> on the technical
+      page.</p>
     </div>
 
     <div class="space-y-3">

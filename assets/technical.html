@@ -60,7 +60,7 @@ spectra can still be provided to interested users on request.</p>
       </div>
 
       <div class="space-y-2">
-        <h3 class="text-lg font-semibold text-gray-800">Velocity reference frame (VLSR)</h3>
+        <h3 id="vlsr" class="text-lg font-semibold text-gray-800">Velocity reference frame (VLSR)</h3>
         <p>Velocities measured from the 21 cm line are first relative to the
 telescope, which moves with the Earth and Sun. For galactic targets SALSA converts
 these to the Local Standard of Rest (LSR) frame so they are directly comparable
@@ -224,6 +224,75 @@ session with the same telescope and gain. Changing the gain changes the level by
 more than the nominal step (see <a href="#signal-path">Signal path and sampler</a>).
 The absolute scale in kelvin is much less certain (see
 <a href="#tsys-calibration">System temperature calibration</a>).</p>
+      </div>
+
+      <div class="space-y-2">
+        <h3 id="data-formats" class="text-lg font-semibold text-gray-800">Data formats</h3>
+        <p>Each observation in the archive can be downloaded as CSV or FITS. Both
+files hold the spectrum as recorded, before any baseline correction made in the
+chart, and the same description of how it was taken. A setting that was not
+recorded is left out rather than given a default: observations from before
+v1.3.12 have no receiver settings, and those from before v1.5.46 no software
+version or system temperature.</p>
+        <p><strong>Units.</strong> In frequency-switched mode the spectrum is antenna
+temperature in kelvin (see <a href="#tsys-calibration">System temperature
+calibration</a>). In raw mode it is the received power as a fraction of the
+digitiser's full scale, with no physical unit; only relative values are meaningful,
+between spectra taken with the same telescope and gain. The FITS file has a
+<code>BUNIT</code> only in frequency-switched mode, and a <code>COMMENT</code>
+saying the unit otherwise.</p>
+        <p><strong>CSV.</strong> Header lines start with <code>#</code> and are
+followed by a line of column names and one row per channel. The columns are
+<code>frequency_hz</code>, <code>amplitude</code> and, for galactic targets,
+<code>vlsr_mps</code>: the radial velocity relative to the LSR for the HI rest
+frequency, in m/s, with the <em>VLSR correction</em> from the header already
+included (see <a href="#vlsr">Velocity reference frame</a>). The header gives the
+telescope, the start time in UTC, the coordinate system and target in degrees, the
+commanded azimuth and elevation at the start, the integration time in seconds, and
+then the settings listed in the table below, with the same meaning and the unit
+written after the value.</p>
+        <p><strong>FITS.</strong> One primary HDU with the spectrum as 32-bit
+floats along axis 1. The frequency of channel <em>i</em> (counted from 1) is
+<code>CRVAL1 + (i − 1) · CDELT1</code> in Hz. Axes 2 and 3 have length one and
+give the target: <code>GLON</code>/<code>GLAT</code> for galactic,
+<code>RA</code>/<code>DEC</code> (J2000) for equatorial, and
+<code>CLON</code>/<code>CLAT</code> holding azimuth and elevation for horizontal,
+Sun and satellite targets. The other keywords are:</p>
+        <div class="overflow-x-auto">
+          <table class="text-sm w-full border-collapse">
+            <thead>
+              <tr class="border-b border-gray-300 text-left text-gray-800">
+                <th class="pr-4 py-2">Keyword</th>
+                <th class="pr-4 py-2">Meaning</th>
+                <th class="py-2">Defined by</th>
+              </tr>
+            </thead>
+            <tbody class="text-gray-700">
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">TELESCOP</td><td class="pr-4 py-2">Telescope name</td><td class="py-2">FITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">DATE-OBS</td><td class="pr-4 py-2">Start of the observation (UTC)</td><td class="py-2">FITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">DATE</td><td class="pr-4 py-2">When the file was written (UTC)</td><td class="py-2">FITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">EXPOSURE</td><td class="pr-4 py-2">Integration time (s)</td><td class="py-2">SDFITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">OBSTIME</td><td class="pr-4 py-2">Integration time (s), kept for older scripts</td><td class="py-2">SALSA</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">BUNIT</td><td class="pr-4 py-2"><code>K</code>, frequency-switched mode only</td><td class="py-2">FITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">RESTFRQ</td><td class="pr-4 py-2">HI rest frequency (Hz), whatever the target</td><td class="py-2">FITS WCS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">OBSMODE</td><td class="pr-4 py-2">Observation mode: <code>FreqSwitched</code> or <code>Raw</code></td><td class="py-2">SDFITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">OBSFREQ</td><td class="pr-4 py-2">Centre frequency (Hz)</td><td class="py-2">SDFITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">FSWFREQ</td><td class="pr-4 py-2">Reference frequency of the frequency switching (Hz), frequency-switched mode only</td><td class="py-2">SALSA</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">BANDWID</td><td class="pr-4 py-2">Bandwidth (Hz)</td><td class="py-2">SDFITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">RXGAIN</td><td class="pr-4 py-2">Nominal receiver gain (dB); see <a href="#signal-path">Signal path and sampler</a> for how it differs from the realised gain</td><td class="py-2">SALSA</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">RFIFILT</td><td class="pr-4 py-2"><code>T</code> if the RFI filter was on; a <code>HISTORY</code> entry then describes it</td><td class="py-2">SALSA</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">TSYS</td><td class="pr-4 py-2">System temperature the spectrum was scaled by (K), frequency-switched mode only</td><td class="py-2">SDFITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">AZIMUTH, ELEVATIO</td><td class="pr-4 py-2">Commanded direction at the start, offsets included (degrees)</td><td class="py-2">SDFITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">AZOFFSET, ELOFFSET</td><td class="pr-4 py-2">Pointing offsets (degrees), only when not zero</td><td class="py-2">SALSA</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">VELOSYS, SPECSYS</td><td class="pr-4 py-2">LSR velocity correction (m/s) and <code>LSRK</code>, galactic targets only</td><td class="py-2">FITS WCS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">VELO-LSR</td><td class="pr-4 py-2">The same correction in km/s, for older software</td><td class="py-2">Legacy</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">CREATOR</td><td class="pr-4 py-2">SALSA version that recorded the observation</td><td class="py-2">Common convention</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">HISTORY, COMMENT</td><td class="pr-4 py-2">Processing applied, and notes such as the unit of a raw spectrum</td><td class="py-2">FITS</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>SDFITS is the single-dish FITS convention used by, among others, the
+Green Bank Telescope. The keywords marked SALSA are specific to this site.</p>
       </div>
 
       <div class="space-y-2">

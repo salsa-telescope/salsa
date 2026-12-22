@@ -60,7 +60,7 @@ och spektra kan fortfarande tillhandahållas på begäran.</p>
       </div>
 
       <div class="space-y-2">
-        <h3 class="text-lg font-semibold text-gray-800">Hastighetsreferenssystem (VLSR)</h3>
+        <h3 id="vlsr" class="text-lg font-semibold text-gray-800">Hastighetsreferenssystem (VLSR)</h3>
         <p>Hastigheter mätta från 21 cm-linjen är först relativa
 teleskopet, som rör sig med jorden och solen. För galaktiska mål omvandlar SALSA
 dem till Local Standard of Rest-systemet (LSR) så att de är direkt jämförbara
@@ -229,6 +229,75 @@ ett pass med samma teleskop och förstärkning. Att ändra förstärkningen änd
 nivån mer än det nominella steget (se <a href="#signal-path">Signalväg och sampler</a>).
 Den absoluta skalan i kelvin är mycket osäkrare (se
 <a href="#tsys-calibration">Kalibrering av systemtemperaturen</a>).</p>
+      </div>
+
+      <div class="space-y-2">
+        <h3 id="data-formats" class="text-lg font-semibold text-gray-800">Dataformat</h3>
+        <p>Varje observation i arkivet kan laddas ner som CSV eller FITS. Båda
+filerna innehåller spektrumet som det registrerades, före en eventuell
+baslinjekorrigering i diagrammet, och samma beskrivning av hur det togs. En
+inställning som inte registrerades utelämnas i stället för att ges ett
+standardvärde: observationer från före v1.3.12 saknar mottagarinställningar, och
+de från före v1.5.46 saknar programversion och systemtemperatur.</p>
+        <p><strong>Enheter.</strong> I frekvensväxlat läge är spektrumet
+antenntemperatur i kelvin (se <a href="#tsys-calibration">Kalibrering av
+systemtemperaturen</a>). I rått läge är det den mottagna effekten som andel av
+digitaliserarens fulla skala, utan fysikalisk enhet; bara relativa värden är
+meningsfulla, mellan spektra tagna med samma teleskop och förstärkning. FITS-filen
+har <code>BUNIT</code> bara i frekvensväxlat läge, och annars en
+<code>COMMENT</code> som anger enheten.</p>
+        <p><strong>CSV.</strong> Huvudraderna börjar med <code>#</code> och följs
+av en rad med kolumnnamn och en rad per kanal. Kolumnerna är
+<code>frequency_hz</code>, <code>amplitude</code> och, för galaktiska mål,
+<code>vlsr_mps</code>: radialhastigheten relativt LSR för HI-linjens vilofrekvens,
+i m/s, med huvudets <em>VLSR correction</em> redan inräknad (se
+<a href="#vlsr">Hastighetsreferenssystem</a>). Huvudet anger teleskopet,
+starttiden i UTC, koordinatsystemet och målet i grader, kommenderad azimut och
+elevation vid start, integrationstiden i sekunder och därefter inställningarna i
+tabellen nedan, med samma betydelse och enheten skriven efter värdet.</p>
+        <p><strong>FITS.</strong> En primär HDU med spektrumet som 32-bitars
+flyttal längs axel 1. Frekvensen för kanal <em>i</em> (räknat från 1) är
+<code>CRVAL1 + (i − 1) · CDELT1</code> i Hz. Axel 2 och 3 har längden ett och
+anger målet: <code>GLON</code>/<code>GLAT</code> för galaktiska mål,
+<code>RA</code>/<code>DEC</code> (J2000) för ekvatoriella och
+<code>CLON</code>/<code>CLAT</code> med azimut och elevation för horisontella mål,
+solen och satelliter. Övriga nyckelord är:</p>
+        <div class="overflow-x-auto">
+          <table class="text-sm w-full border-collapse">
+            <thead>
+              <tr class="border-b border-gray-300 text-left text-gray-800">
+                <th class="pr-4 py-2">Nyckelord</th>
+                <th class="pr-4 py-2">Betydelse</th>
+                <th class="py-2">Definierat av</th>
+              </tr>
+            </thead>
+            <tbody class="text-gray-700">
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">TELESCOP</td><td class="pr-4 py-2">Teleskopets namn</td><td class="py-2">FITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">DATE-OBS</td><td class="pr-4 py-2">Observationens start (UTC)</td><td class="py-2">FITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">DATE</td><td class="pr-4 py-2">När filen skrevs (UTC)</td><td class="py-2">FITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">EXPOSURE</td><td class="pr-4 py-2">Integrationstid (s)</td><td class="py-2">SDFITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">OBSTIME</td><td class="pr-4 py-2">Integrationstid (s), kvar för äldre skript</td><td class="py-2">SALSA</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">BUNIT</td><td class="pr-4 py-2"><code>K</code>, bara i frekvensväxlat läge</td><td class="py-2">FITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">RESTFRQ</td><td class="pr-4 py-2">HI-linjens vilofrekvens (Hz), oavsett mål</td><td class="py-2">FITS WCS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">OBSMODE</td><td class="pr-4 py-2">Observationsläge: <code>FreqSwitched</code> eller <code>Raw</code></td><td class="py-2">SDFITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">OBSFREQ</td><td class="pr-4 py-2">Mittfrekvens (Hz)</td><td class="py-2">SDFITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">FSWFREQ</td><td class="pr-4 py-2">Frekvensväxlingens referensfrekvens (Hz), bara i frekvensväxlat läge</td><td class="py-2">SALSA</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">BANDWID</td><td class="pr-4 py-2">Bandbredd (Hz)</td><td class="py-2">SDFITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">RXGAIN</td><td class="pr-4 py-2">Nominell mottagarförstärkning (dB); se <a href="#signal-path">Signalväg och sampler</a> för hur den skiljer sig från den verkliga</td><td class="py-2">SALSA</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">RFIFILT</td><td class="pr-4 py-2"><code>T</code> om RFI-filtret var på; en <code>HISTORY</code>-post beskriver det då</td><td class="py-2">SALSA</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">TSYS</td><td class="pr-4 py-2">Systemtemperaturen spektrumet skalades med (K), bara i frekvensväxlat läge</td><td class="py-2">SDFITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">AZIMUTH, ELEVATIO</td><td class="pr-4 py-2">Kommenderad riktning vid start, förskjutningar inräknade (grader)</td><td class="py-2">SDFITS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">AZOFFSET, ELOFFSET</td><td class="pr-4 py-2">Pekförskjutningar (grader), bara när de inte är noll</td><td class="py-2">SALSA</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">VELOSYS, SPECSYS</td><td class="pr-4 py-2">LSR-hastighetskorrektion (m/s) och <code>LSRK</code>, bara för galaktiska mål</td><td class="py-2">FITS WCS</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">VELO-LSR</td><td class="pr-4 py-2">Samma korrektion i km/s, för äldre program</td><td class="py-2">Äldre konvention</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">CREATOR</td><td class="pr-4 py-2">SALSA-versionen som registrerade observationen</td><td class="py-2">Vanlig konvention</td></tr>
+              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">HISTORY, COMMENT</td><td class="pr-4 py-2">Tillämpad bearbetning, och anteckningar som enheten för ett rått spektrum</td><td class="py-2">FITS</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>SDFITS är FITS-konventionen för enskilda radioteleskop som bland annat
+Green Bank-teleskopet använder. Nyckelorden märkta SALSA är specifika för den här
+anläggningen.</p>
       </div>
 
       <div class="space-y-2">
