@@ -35,6 +35,11 @@ pub struct Observation {
     pub spectral_channels: Option<i64>,
     pub observation_mode: Option<String>,
     pub rfi_filter: Option<bool>,
+    /// The SALSA release that recorded the observation, and the system
+    /// temperature its spectrum was scaled by (frequency-switched only).
+    /// `None` for observations saved before V22.
+    pub salsa_version: Option<String>,
+    pub tsys_k: Option<f64>,
 }
 
 /// One recorded setting of an observation, in the form both download formats
@@ -145,7 +150,7 @@ fn filter_options_sql(column: &str, per_user: bool) -> String {
 const OBSERVATION_COLUMNS: &str = "id, user_id, telescope_id, start_time, coordinate_system, \
      target_x, target_y, integration_time_secs, frequencies_json, amplitudes_json, \
      vlsr_correction_mps, az_offset_deg, el_offset_deg, gain_db, center_freq_hz, ref_freq_hz, \
-     bandwidth_hz, spectral_channels, observation_mode, rfi_filter";
+     bandwidth_hz, spectral_channels, observation_mode, rfi_filter, salsa_version, tsys_k";
 
 fn map_observation_row(row: &rusqlite::Row) -> rusqlite::Result<Observation> {
     Ok(Observation {
@@ -169,6 +174,8 @@ fn map_observation_row(row: &rusqlite::Row) -> rusqlite::Result<Observation> {
         spectral_channels: row.get(17)?,
         observation_mode: row.get(18)?,
         rfi_filter: row.get(19)?,
+        salsa_version: row.get(20)?,
+        tsys_k: row.get(21)?,
     })
 }
 
@@ -189,11 +196,14 @@ impl Observation {
         az_offset_deg: Option<f64>,
         el_offset_deg: Option<f64>,
         receiver: &ReceiverConfiguration,
+        tsys_k: Option<f64>,
     ) -> Result<(), InternalError> {
+        // Only frequency-switched spectra are scaled by Tsys.
+        let tsys_k = tsys_k.filter(|_| receiver.mode == ObservationMode::FreqSwitched);
         let conn = connection.lock().await;
         conn.execute(
-            "INSERT INTO observation (user_id, telescope_id, start_time, coordinate_system, target_x, target_y, integration_time_secs, frequencies_json, amplitudes_json, vlsr_correction_mps, az_offset_deg, el_offset_deg, gain_db, center_freq_hz, ref_freq_hz, bandwidth_hz, spectral_channels, observation_mode, rfi_filter)
-                 VALUES ((?1), (?2), (?3), (?4), (?5), (?6), (?7), (?8), (?9), (?10), (?11), (?12), (?13), (?14), (?15), (?16), (?17), (?18), (?19))",
+            "INSERT INTO observation (user_id, telescope_id, start_time, coordinate_system, target_x, target_y, integration_time_secs, frequencies_json, amplitudes_json, vlsr_correction_mps, az_offset_deg, el_offset_deg, gain_db, center_freq_hz, ref_freq_hz, bandwidth_hz, spectral_channels, observation_mode, rfi_filter, salsa_version, tsys_k)
+                 VALUES ((?1), (?2), (?3), (?4), (?5), (?6), (?7), (?8), (?9), (?10), (?11), (?12), (?13), (?14), (?15), (?16), (?17), (?18), (?19), (?20), (?21))",
             // `params!` rather than a tuple: rusqlite only implements `Params`
             // for tuples up to 16 elements, and this is past that.
             rusqlite::params![
@@ -216,6 +226,8 @@ impl Observation {
                 receiver.spectral_channels as i64,
                 format!("{:?}", receiver.mode),
                 receiver.rfi_filter,
+                env!("CARGO_PKG_VERSION"),
+                tsys_k,
             ],
         )
         .map_err(|err| InternalError::new(format!("Failed to insert observation in db: {err}")))?;
@@ -461,6 +473,17 @@ impl Observation {
                 Some(Keyword::logical("RFIFILT", v, "RFI spike filter applied")),
             );
         }
+        if let Some(v) = self.tsys_k {
+            add(
+                "System temperature",
+                format!("{v:.1} K"),
+                Some(Keyword::float(
+                    "TSYS",
+                    v,
+                    "Tsys used to scale to kelvin (K)",
+                )),
+            );
+        }
         // Stored only when non-zero.
         if let Some(v) = self.az_offset_deg {
             add(
@@ -481,6 +504,17 @@ impl Observation {
                     "ELOFFSET",
                     v,
                     "pointing offset in elevation (deg)",
+                )),
+            );
+        }
+        if let Some(v) = &self.salsa_version {
+            add(
+                "SALSA version",
+                v.clone(),
+                Some(Keyword::text(
+                    "CREATOR",
+                    &format!("SALSA {v}"),
+                    "software that recorded the data",
                 )),
             );
         }
@@ -515,6 +549,8 @@ mod tests {
             spectral_channels: None,
             observation_mode: None,
             rfi_filter: None,
+            salsa_version: None,
+            tsys_k: None,
         }
     }
 
@@ -577,6 +613,52 @@ mod tests {
                 .unwrap(),
             2
         );
+    }
+
+    #[tokio::test]
+    async fn version_and_tsys_are_saved_tsys_only_when_switched() {
+        let mut connection = Connection::open_in_memory().unwrap();
+        crate::database::apply_migrations(&mut connection).unwrap();
+        let db = Arc::new(Mutex::new(connection));
+        let user = User::create_from_external(db.clone(), "Anna".into(), "github".into(), "gh-1")
+            .await
+            .unwrap();
+        for mode in [ObservationMode::FreqSwitched, ObservationMode::Raw] {
+            let receiver = ReceiverConfiguration {
+                mode,
+                ..Default::default()
+            };
+            Observation::create(
+                db.clone(),
+                &user,
+                "torre",
+                Utc::now(),
+                "galactic",
+                140.0,
+                0.0,
+                60.0,
+                "[]",
+                "[]",
+                None,
+                None,
+                None,
+                &receiver,
+                Some(300.0),
+            )
+            .await
+            .unwrap();
+        }
+        for (id, tsys) in [(1, Some(300.0)), (2, None)] {
+            let obs = Observation::fetch_one(db.clone(), id, None)
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(
+                obs.salsa_version.as_deref(),
+                Some(env!("CARGO_PKG_VERSION"))
+            );
+            assert_eq!(obs.tsys_k, tsys, "observation {id}");
+        }
     }
 
     #[tokio::test]

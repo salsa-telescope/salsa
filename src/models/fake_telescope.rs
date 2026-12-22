@@ -306,6 +306,7 @@ impl Telescope for FakeTelescope {
             default_ref_freq_mhz: inner.default_ref_freq_hz / 1e6,
             default_gain_db: inner.default_gain_db,
             receiver_configuration: inner.receiver_configuration,
+            tsys_k: None,
         })
     }
     async fn shutdown(&self) {

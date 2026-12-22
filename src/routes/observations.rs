@@ -569,6 +569,7 @@ async fn get_observation_fits(
             .start_time
             .format("%Y-%m-%dT%H:%M:%S")
             .to_string(),
+        written: &Utc::now().format("%Y-%m-%dT%H:%M:%S").to_string(),
         vlsr_correction_mps: observation.vlsr_correction_mps,
         azimuth_deg: horizontal.map(|(az, _)| az),
         elevation_deg: horizontal.map(|(_, el)| el),
@@ -738,6 +739,8 @@ mod fits_tests {
             spectral_channels: mode.map(|_| 512),
             observation_mode: mode.map(str::to_string),
             rfi_filter,
+            salsa_version: mode.map(|_| "1.5.46".to_string()),
+            tsys_k: mode.filter(|m| *m == "FreqSwitched").map(|_| 300.0),
         }
     }
 
@@ -753,6 +756,7 @@ mod fits_tests {
             target_y: observation.target_y,
             integration_time_secs: observation.integration_time_secs,
             start_time: "2026-12-22T20:00:00",
+            written: "2026-12-23T08:00:00",
             vlsr_correction_mps: observation.vlsr_correction_mps,
             azimuth_deg: None,
             elevation_deg: None,
@@ -777,7 +781,7 @@ mod fits_tests {
         let keys = keys(&header);
         for key in [
             "BUNIT", "OBSMODE", "OBSFREQ", "FSWFREQ", "BANDWID", "RXGAIN", "RFIFILT", "AZOFFSET",
-            "ELOFFSET", "EXPOSURE", "HISTORY", "COMMENT",
+            "ELOFFSET", "TSYS", "CREATOR", "DATE", "EXPOSURE", "HISTORY", "COMMENT",
         ] {
             assert!(keys.contains(&key), "{key} missing");
         }
@@ -791,6 +795,11 @@ mod fits_tests {
         let keys = keys(&header);
         assert!(!keys.contains(&"BUNIT"));
         assert!(!keys.contains(&"FSWFREQ"));
+        assert!(
+            !keys.contains(&"TSYS"),
+            "raw spectra are not scaled by Tsys"
+        );
+        assert!(keys.contains(&"CREATOR"));
         assert!(!keys.contains(&"HISTORY"), "no filter, no filter history");
         assert!(
             header
@@ -805,6 +814,7 @@ mod fits_tests {
         let keys = keys(&header);
         assert!(!keys.contains(&"BUNIT"));
         assert!(!keys.contains(&"OBSMODE"));
+        assert!(!keys.contains(&"CREATOR"));
         assert!(header.iter().any(|c| c.contains("unit is unknown")));
     }
 }

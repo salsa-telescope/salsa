@@ -57,6 +57,7 @@ pub fn mock_info() -> TelescopeInfo {
         default_ref_freq_mhz: 1417.9,
         default_gain_db: 60.0,
         receiver_configuration: ReceiverConfiguration::default(),
+        tsys_k: None,
     }
 }
 

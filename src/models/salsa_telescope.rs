@@ -625,6 +625,7 @@ impl Telescope for SalsaTelescope {
             default_ref_freq_mhz: inner.default_ref_freq_hz / 1e6,
             default_gain_db: inner.default_gain_db,
             receiver_configuration: inner.receiver_configuration,
+            tsys_k: Some(inner.tsys_k),
         })
     }
     /// Shut down in four steps, each of which can block on hardware.

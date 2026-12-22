@@ -727,6 +727,7 @@ pub(crate) async fn save_observation(
         stored_az_offset,
         stored_el_offset,
         &info.receiver_configuration,
+        info.tsys_k,
     )
     .await
     {

@@ -76,6 +76,11 @@ pub struct TelescopeInfo {
     /// with each observation so an archived spectrum carries the gain, mode
     /// and filter state it was taken with.
     pub receiver_configuration: ReceiverConfiguration,
+    /// The system temperature frequency-switched spectra are scaled by to
+    /// give antenna temperature, recorded with each observation so a later
+    /// change of the configured value does not change what old files claim.
+    /// `None` for telescopes that do not scale (the fake one).
+    pub tsys_k: Option<f64>,
 }
 
 #[derive(Deserialize, PartialEq, Debug, Clone)]

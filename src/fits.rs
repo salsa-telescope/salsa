@@ -15,6 +15,8 @@ pub struct SpectrumMeta<'a> {
     /// FITS ISO-8601 time: `YYYY-MM-DDThh:mm:ss`, implicitly UTC. The
     /// standard allows no timezone offset — astropy rejects e.g. `+00:00`.
     pub start_time: &'a str,
+    /// When the file is written, in the same form as `start_time`.
+    pub written: &'a str,
     pub vlsr_correction_mps: Option<f64>,
     pub azimuth_deg: Option<f64>,
     pub elevation_deg: Option<f64>,
@@ -202,6 +204,7 @@ pub fn write_spectrum_fits(meta: &SpectrumMeta) -> Vec<u8> {
         card_logical("EXTEND", true, "FITS dataset may contain extensions"),
         card_str("ORIGIN", "SALSA", "observatory system"),
         card_str("TELESCOP", meta.telescope_id, "telescope name"),
+        card_str("DATE", meta.written, "file written (UTC)"),
         card_str("DATE-OBS", meta.start_time, "date of observation"),
         card_float(
             "OBSTIME",
@@ -320,6 +323,7 @@ mod tests {
             target_y: 0.0,
             integration_time_secs: 300.0,
             start_time: "2026-12-22T20:00:00",
+            written: "2026-12-23T08:00:00",
             vlsr_correction_mps: Some(-12_000.0),
             azimuth_deg: Some(10.0),
             elevation_deg: Some(40.0),
