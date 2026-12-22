@@ -18,6 +18,64 @@ pub struct SpectrumMeta<'a> {
     pub vlsr_correction_mps: Option<f64>,
     pub azimuth_deg: Option<f64>,
     pub elevation_deg: Option<f64>,
+    /// Further keywords, `BUNIT` and the observation's settings among them.
+    pub keywords: &'a [Keyword],
+    /// Processing applied to the data, one `HISTORY` entry each.
+    pub history: &'a [String],
+    /// Notes for the reader, one `COMMENT` entry each.
+    pub comments: &'a [String],
+}
+
+/// The value of a header keyword.
+#[derive(Debug, Clone, PartialEq)]
+pub enum KeywordValue {
+    Text(String),
+    Float(f64),
+    Logical(bool),
+}
+
+/// One `KEY = value / comment` card. The comment has to fit in what is left
+/// of the 80-character card after the key and the 20-character value field:
+/// 47 characters.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Keyword {
+    pub key: &'static str,
+    pub value: KeywordValue,
+    pub comment: &'static str,
+}
+
+impl Keyword {
+    pub fn text(key: &'static str, value: &str, comment: &'static str) -> Self {
+        Self {
+            key,
+            value: KeywordValue::Text(value.to_string()),
+            comment,
+        }
+    }
+
+    pub fn float(key: &'static str, value: f64, comment: &'static str) -> Self {
+        Self {
+            key,
+            value: KeywordValue::Float(value),
+            comment,
+        }
+    }
+
+    pub fn logical(key: &'static str, value: bool, comment: &'static str) -> Self {
+        Self {
+            key,
+            value: KeywordValue::Logical(value),
+            comment,
+        }
+    }
+
+    fn card(&self) -> [u8; 80] {
+        match &self.value {
+            KeywordValue::Text(v) => card_str(self.key, v, self.comment),
+            KeywordValue::Float(v) => card_float(self.key, *v, self.comment),
+            KeywordValue::Logical(v) => card_logical(self.key, *v, self.comment),
+        }
+    }
 }
 
 fn card_logical(key: &str, val: bool, comment: &str) -> [u8; 80] {
@@ -46,9 +104,44 @@ fn card_float(key: &str, val: f64, comment: &str) -> [u8; 80] {
 }
 
 fn card_str(key: &str, val: &str, comment: &str) -> [u8; 80] {
-    // String values: enclosed in single quotes, padded to at least 8 chars inside
-    let padded = format!("'{:<8}'", val);
+    // String values: enclosed in single quotes, padded to at least 8 chars
+    // inside, with a quote in the value written twice.
+    let padded = format!("'{:<8}'", val.replace('\'', "''"));
     card_raw(key, &padded, comment)
+}
+
+/// `COMMENT` or `HISTORY` cards: free text in columns 9-80, so a long entry
+/// is wrapped over several cards at word boundaries.
+fn cards_commentary(key: &str, text: &str) -> Vec<[u8; 80]> {
+    const WIDTH: usize = RECORD_SIZE - 8;
+    let mut lines: Vec<String> = Vec::new();
+    let mut line = String::new();
+    for word in text.split_whitespace() {
+        if !line.is_empty() && line.len() + 1 + word.len() > WIDTH {
+            lines.push(std::mem::take(&mut line));
+        }
+        if !line.is_empty() {
+            line.push(' ');
+        }
+        line.push_str(word);
+        // A word longer than a card is split wherever it has to be.
+        while line.len() > WIDTH {
+            let rest = line.split_off(WIDTH);
+            lines.push(std::mem::replace(&mut line, rest));
+        }
+    }
+    if !line.is_empty() {
+        lines.push(line);
+    }
+    lines
+        .iter()
+        .map(|line| {
+            let mut record = [b' '; RECORD_SIZE];
+            let card = format!("{key:<8}{line}");
+            record[..card.len()].copy_from_slice(card.as_bytes());
+            record
+        })
+        .collect()
 }
 
 fn card_raw(key: &str, value: &str, comment: &str) -> [u8; 80] {
@@ -57,6 +150,7 @@ fn card_raw(key: &str, value: &str, comment: &str) -> [u8; 80] {
     } else {
         format!("{:<8}= {} / {}", key, value, comment)
     };
+    debug_assert!(line.len() <= RECORD_SIZE, "FITS card too long: {line}");
     let mut record = [b' '; RECORD_SIZE];
     let bytes = line.as_bytes();
     let len = bytes.len().min(RECORD_SIZE);
@@ -114,7 +208,12 @@ pub fn write_spectrum_fits(meta: &SpectrumMeta) -> Vec<u8> {
             meta.integration_time_secs,
             "integration time (s)",
         ),
-        card_str("BUNIT", "K", "antenna temperature"),
+        // The SDFITS name for the same thing; OBSTIME stays for old scripts.
+        card_float(
+            "EXPOSURE",
+            meta.integration_time_secs,
+            "integration time (s)",
+        ),
         // Spectral axis
         card_str("CTYPE1", "FREQ", "frequency axis"),
         card_float("CRPIX1", 1.0, "reference pixel (1-based)"),
@@ -136,6 +235,7 @@ pub fn write_spectrum_fits(meta: &SpectrumMeta) -> Vec<u8> {
         // HI rest frequency
         card_float("RESTFRQ", 1_420_405_751.77, "HI rest frequency (Hz)"),
     ];
+    header.extend(meta.keywords.iter().map(Keyword::card));
 
     // Commanded pointing direction at observation start, offsets included
     if let Some(az) = meta.azimuth_deg {
@@ -167,6 +267,12 @@ pub fn write_spectrum_fits(meta: &SpectrumMeta) -> Vec<u8> {
             "LSR velocity (km/s, legacy)",
         ));
     }
+    for entry in meta.history {
+        header.extend(cards_commentary("HISTORY", entry));
+    }
+    for entry in meta.comments {
+        header.extend(cards_commentary("COMMENT", entry));
+    }
     header.push(card_end());
 
     // Serialize header, padded to block boundary
@@ -180,4 +286,126 @@ pub fn write_spectrum_fits(meta: &SpectrumMeta) -> Vec<u8> {
     pad_to_block(&mut bytes, 0);
 
     bytes
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The header's cards up to and including END.
+    fn header_cards(bytes: &[u8]) -> Vec<String> {
+        let mut cards = Vec::new();
+        for record in bytes.chunks(RECORD_SIZE) {
+            let card = String::from_utf8(record.to_vec()).expect("header is ASCII");
+            let end = card.starts_with("END ");
+            cards.push(card);
+            if end {
+                break;
+            }
+        }
+        cards
+    }
+
+    fn meta<'a>(
+        keywords: &'a [Keyword],
+        history: &'a [String],
+        comments: &'a [String],
+    ) -> SpectrumMeta<'a> {
+        SpectrumMeta {
+            frequencies: &[1.42e9, 1.4201e9, 1.4202e9],
+            amplitudes: &[1.0, 2.0, 3.0],
+            telescope_id: "torre",
+            coordinate_system: "galactic",
+            target_x: 140.0,
+            target_y: 0.0,
+            integration_time_secs: 300.0,
+            start_time: "2026-12-22T20:00:00",
+            vlsr_correction_mps: Some(-12_000.0),
+            azimuth_deg: Some(10.0),
+            elevation_deg: Some(40.0),
+            keywords,
+            history,
+            comments,
+        }
+    }
+
+    #[test]
+    fn every_card_is_printable_ascii_and_keys_are_valid() {
+        let keywords = [
+            Keyword::text("OBSMODE", "FreqSwitched", "observation mode"),
+            Keyword::logical("RFIFILT", true, "RFI spike filter applied"),
+            Keyword::float("BANDWID", 2.5e6, "bandwidth (Hz)"),
+        ];
+        let history = ["a ".repeat(100)];
+        let comments = ["x".repeat(200)];
+        let bytes = write_spectrum_fits(&meta(&keywords, &history, &comments));
+        assert_eq!(bytes.len() % BLOCK_SIZE, 0);
+        let cards = header_cards(&bytes);
+        assert!(cards.last().unwrap().starts_with("END"));
+        for card in &cards {
+            assert_eq!(card.len(), RECORD_SIZE);
+            assert!(
+                card.bytes().all(|b| (0x20..=0x7e).contains(&b)),
+                "non-printable byte in {card:?}"
+            );
+            let key = card[..8].trim_end();
+            assert!(
+                key.bytes().all(|b| b.is_ascii_uppercase()
+                    || b.is_ascii_digit()
+                    || b == b'-'
+                    || b == b'_'),
+                "bad key {key:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn keywords_are_written_with_their_types() {
+        let keywords = [
+            Keyword::text("OBSMODE", "FreqSwitched", "observation mode"),
+            Keyword::logical("RFIFILT", false, "RFI spike filter applied"),
+            Keyword::float("BANDWID", 2.5e6, "bandwidth (Hz)"),
+        ];
+        let cards = header_cards(&write_spectrum_fits(&meta(&keywords, &[], &[])));
+        let find = |key: &str| {
+            cards
+                .iter()
+                .find(|c| c[..8].trim_end() == key)
+                .unwrap_or_else(|| panic!("{key} missing"))
+                .clone()
+        };
+        assert!(find("OBSMODE").starts_with("OBSMODE = 'FreqSwitched'"));
+        assert!(find("RFIFILT").starts_with(&format!("RFIFILT = {:>20}", "F")));
+        assert!(find("BANDWID").contains("2.50000000E+06"));
+        assert!(find("EXPOSURE").contains("3.00000000E+02"));
+        assert!(find("OBSTIME").contains("3.00000000E+02"));
+    }
+
+    #[test]
+    fn long_commentary_wraps_at_word_boundaries() {
+        let text = "word ".repeat(40);
+        let cards = cards_commentary("HISTORY", &text);
+        assert!(cards.len() > 1);
+        let joined: Vec<String> = cards
+            .iter()
+            .map(|c| {
+                String::from_utf8(c[8..].to_vec())
+                    .unwrap()
+                    .trim_end()
+                    .to_string()
+            })
+            .collect();
+        assert_eq!(joined.join(" "), text.trim_end());
+        assert!(cards.iter().all(|c| c.starts_with(b"HISTORY ")));
+    }
+
+    #[test]
+    fn quotes_in_string_values_are_doubled() {
+        let card = card_str("OBJECT", "O'Brien", "");
+        assert!(
+            String::from_utf8(card.to_vec())
+                .unwrap()
+                .starts_with("OBJECT  = 'O''Brien'")
+        );
+    }
 }

@@ -1,8 +1,9 @@
 use crate::app::AppState;
-use crate::fits::{SpectrumMeta, write_spectrum_fits};
+use crate::fits::{Keyword, SpectrumMeta, write_spectrum_fits};
 use crate::i18n::Language;
 use crate::models::interferometry::InterferometrySession;
 use crate::models::observation::{Observation, ObservationFilter, ObservationSummary};
+use crate::models::telescope_types::ObservationMode;
 use crate::models::user::User;
 use crate::routes::index::render_main;
 use crate::timefmt::InTz;
@@ -500,29 +501,9 @@ async fn get_observation_csv(
         observation.integration_time_secs
     ));
     // Receiver settings, so a spectrum can be told apart from one taken at a
-    // different gain or in a different mode. Absent for observations recorded
-    // before these were stored, hence emitting each line only when present
-    // rather than writing a placeholder that could be mistaken for a value.
-    if let Some(mode) = &observation.observation_mode {
-        csv.push_str(&format!("# Observation mode: {mode}\n"));
-    }
-    if let Some(v) = observation.center_freq_hz {
-        csv.push_str(&format!("# Center frequency: {:.6} MHz\n", v / 1e6));
-    }
-    if let Some(v) = observation.ref_freq_hz {
-        csv.push_str(&format!("# Reference frequency: {:.6} MHz\n", v / 1e6));
-    }
-    if let Some(v) = observation.bandwidth_hz {
-        csv.push_str(&format!("# Bandwidth: {:.4} MHz\n", v / 1e6));
-    }
-    if let Some(v) = observation.spectral_channels {
-        csv.push_str(&format!("# Spectral channels: {v}\n"));
-    }
-    if let Some(v) = observation.gain_db {
-        csv.push_str(&format!("# Receiver gain: {v:.1} dB\n"));
-    }
-    if let Some(v) = observation.rfi_filter {
-        csv.push_str(&format!("# RFI filter: {}\n", if v { "on" } else { "off" }));
+    // different gain or in a different mode. Shared with the FITS header.
+    for setting in observation.settings() {
+        csv.push_str(&format!("# {}: {}\n", setting.label, setting.text));
     }
     if has_vlsr {
         csv.push_str(&format!("# VLSR correction: {:.2} m/s\n", vlsr_mps));
@@ -575,6 +556,7 @@ async fn get_observation_fits(
     let filename = format!("SALSA-{}-{}.fits", observation.telescope_id, tag);
 
     let horizontal = observation.horizontal();
+    let notes = FitsNotes::for_observation(&observation);
     let fits_bytes = write_spectrum_fits(&SpectrumMeta {
         frequencies: &frequencies,
         amplitudes: &amplitudes,
@@ -590,6 +572,9 @@ async fn get_observation_fits(
         vlsr_correction_mps: observation.vlsr_correction_mps,
         azimuth_deg: horizontal.map(|(az, _)| az),
         elevation_deg: horizontal.map(|(_, el)| el),
+        keywords: &notes.keywords,
+        history: &notes.history,
+        comments: &notes.comments,
     });
 
     Ok((
@@ -603,6 +588,61 @@ async fn get_observation_fits(
         fits_bytes,
     )
         .into_response())
+}
+
+/// Where the FITS keywords and CSV header lines are explained.
+const DATA_FORMATS_URL: &str = "https://salsa.oso.chalmers.se/technical#data-formats";
+
+/// What the FITS header says about an observation beyond its axes: the data
+/// unit, the recorded settings, and notes on processing.
+struct FitsNotes {
+    keywords: Vec<Keyword>,
+    history: Vec<String>,
+    comments: Vec<String>,
+}
+
+impl FitsNotes {
+    fn for_observation(observation: &Observation) -> Self {
+        let mut keywords = Vec::new();
+        let mut history = Vec::new();
+        let mut comments = Vec::new();
+        // The unit follows the mode: only frequency-switched spectra are
+        // scaled by Tsys to antenna temperature. FITS has no dimensionless
+        // BUNIT, so raw spectra get none and a note instead.
+        match observation.mode() {
+            Some(ObservationMode::FreqSwitched) => keywords.push(Keyword::text(
+                "BUNIT",
+                "K",
+                "antenna temperature, approx. (Tsys-scaled)",
+            )),
+            Some(ObservationMode::Raw | ObservationMode::Interferometry) => comments.push(
+                "Data are power as a fraction of the digitiser's full scale, with no \
+                 physical unit: only relative values are meaningful."
+                    .to_string(),
+            ),
+            None => comments.push(
+                "Observation mode not recorded (observations before v1.3.12), so the data \
+                 unit is unknown: K if frequency-switched, a fraction of the digitiser's \
+                 full scale if raw."
+                    .to_string(),
+            ),
+        }
+        keywords.extend(observation.settings().into_iter().filter_map(|s| s.fits));
+        if observation.rfi_filter == Some(true) {
+            history.push(
+                "RFI filter: narrow spikes clipped in each integration cycle on the \
+                 8192-channel FFT, before averaging to the output channels \
+                 (running-median baseline, 4.5-sigma threshold)."
+                    .to_string(),
+            );
+        }
+        comments.push(format!("Keywords explained at {DATA_FORMATS_URL}"));
+        Self {
+            keywords,
+            history,
+            comments,
+        }
+    }
 }
 
 /// Parse a stored spectrum column back into numbers.
@@ -669,5 +709,102 @@ mod filter_tests {
         let form = FilterForm::parse(&query("yesterday", "", "sun", "salsa a&b"), chrono_tz::UTC);
         assert_eq!(form.filter.start_after, None);
         assert_eq!(form.query_string(), "&coord=sun&telescope=salsa%20a%26b");
+    }
+}
+
+#[cfg(test)]
+mod fits_tests {
+    use super::*;
+
+    fn observation(mode: Option<&str>, rfi_filter: Option<bool>) -> Observation {
+        Observation {
+            id: 1,
+            user_id: 1,
+            telescope_id: "torre".to_string(),
+            start_time: Utc.with_ymd_and_hms(2026, 12, 22, 20, 0, 0).unwrap(),
+            coordinate_system: "galactic".to_string(),
+            target_x: 140.0,
+            target_y: 0.0,
+            integration_time_secs: 300.0,
+            frequencies_json: "[1420000000.0, 1420100000.0]".to_string(),
+            amplitudes_json: "[1.0, 2.0]".to_string(),
+            vlsr_correction_mps: Some(-12_000.0),
+            az_offset_deg: Some(0.5),
+            el_offset_deg: Some(-0.5),
+            gain_db: mode.map(|_| 60.0),
+            center_freq_hz: mode.map(|_| 1.4204e9),
+            ref_freq_hz: mode.map(|_| 1.4179e9),
+            bandwidth_hz: mode.map(|_| 2.5e6),
+            spectral_channels: mode.map(|_| 512),
+            observation_mode: mode.map(str::to_string),
+            rfi_filter,
+        }
+    }
+
+    /// The header written for `observation`, one string per card.
+    fn header(observation: &Observation) -> Vec<String> {
+        let notes = FitsNotes::for_observation(observation);
+        let bytes = write_spectrum_fits(&SpectrumMeta {
+            frequencies: &[1.42e9, 1.4201e9],
+            amplitudes: &[1.0, 2.0],
+            telescope_id: &observation.telescope_id,
+            coordinate_system: &observation.coordinate_system,
+            target_x: observation.target_x,
+            target_y: observation.target_y,
+            integration_time_secs: observation.integration_time_secs,
+            start_time: "2026-12-22T20:00:00",
+            vlsr_correction_mps: observation.vlsr_correction_mps,
+            azimuth_deg: None,
+            elevation_deg: None,
+            keywords: &notes.keywords,
+            history: &notes.history,
+            comments: &notes.comments,
+        });
+        bytes
+            .chunks(80)
+            .map(|c| String::from_utf8(c.to_vec()).unwrap())
+            .take_while(|c| !c.starts_with("END "))
+            .collect()
+    }
+
+    fn keys(header: &[String]) -> Vec<&str> {
+        header.iter().map(|c| c[..8].trim_end()).collect()
+    }
+
+    #[test]
+    fn switched_spectrum_is_in_kelvin_with_all_settings() {
+        let header = header(&observation(Some("FreqSwitched"), Some(true)));
+        let keys = keys(&header);
+        for key in [
+            "BUNIT", "OBSMODE", "OBSFREQ", "FSWFREQ", "BANDWID", "RXGAIN", "RFIFILT", "AZOFFSET",
+            "ELOFFSET", "EXPOSURE", "HISTORY", "COMMENT",
+        ] {
+            assert!(keys.contains(&key), "{key} missing");
+        }
+        assert!(header.iter().any(|c| c.starts_with("BUNIT   = 'K       '")));
+        assert!(header.iter().any(|c| c.contains(DATA_FORMATS_URL)));
+    }
+
+    #[test]
+    fn raw_spectrum_has_no_unit_and_says_why() {
+        let header = header(&observation(Some("Raw"), Some(false)));
+        let keys = keys(&header);
+        assert!(!keys.contains(&"BUNIT"));
+        assert!(!keys.contains(&"FSWFREQ"));
+        assert!(!keys.contains(&"HISTORY"), "no filter, no filter history");
+        assert!(
+            header
+                .iter()
+                .any(|c| c.contains("fraction of the digitiser's"))
+        );
+    }
+
+    #[test]
+    fn row_without_settings_says_the_unit_is_unknown() {
+        let header = header(&observation(None, None));
+        let keys = keys(&header);
+        assert!(!keys.contains(&"BUNIT"));
+        assert!(!keys.contains(&"OBSMODE"));
+        assert!(header.iter().any(|c| c.contains("unit is unknown")));
     }
 }

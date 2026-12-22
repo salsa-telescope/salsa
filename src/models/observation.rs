@@ -7,7 +7,8 @@ use tokio::sync::Mutex;
 
 use crate::coords::{ONSALA_LOCATION, horizontal_from_equatorial, horizontal_from_galactic};
 use crate::error::InternalError;
-use crate::models::telescope_types::ReceiverConfiguration;
+use crate::fits::Keyword;
+use crate::models::telescope_types::{ObservationMode, ReceiverConfiguration};
 use crate::models::user::User;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -34,6 +35,21 @@ pub struct Observation {
     pub spectral_channels: Option<i64>,
     pub observation_mode: Option<String>,
     pub rfi_filter: Option<bool>,
+}
+
+/// One recorded setting of an observation, in the form both download formats
+/// need: a labelled line for the CSV header and, where FITS has a place for
+/// it, a header keyword. Built in one place, [`Observation::settings`], so the
+/// two formats cannot drift apart again: the CSV carried the receiver settings
+/// for a month before the FITS header had any of them.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Setting {
+    pub label: &'static str,
+    /// The value as the CSV writes it, with its unit.
+    pub text: String,
+    /// `None` when FITS already says it another way (the channel count is
+    /// `NAXIS1`).
+    pub fits: Option<Keyword>,
 }
 
 /// The metadata the archive list page renders, without the spectrum blobs.
@@ -371,6 +387,105 @@ impl Observation {
             el_deg + self.el_offset_deg.unwrap_or(0.0),
         ))
     }
+
+    /// The stored observation mode, `None` for rows from before V18.
+    pub fn mode(&self) -> Option<ObservationMode> {
+        match self.observation_mode.as_deref()? {
+            // Stored with `{:?}`, see `create`.
+            "FreqSwitched" => Some(ObservationMode::FreqSwitched),
+            "Raw" => Some(ObservationMode::Raw),
+            "Interferometry" => Some(ObservationMode::Interferometry),
+            _ => None,
+        }
+    }
+
+    /// The receiver and processing settings the observation was taken with,
+    /// for the CSV and FITS headers. A setting that was not recorded (rows
+    /// from before V18) is left out rather than given a placeholder that could
+    /// be mistaken for a value.
+    pub fn settings(&self) -> Vec<Setting> {
+        let mut settings = Vec::new();
+        let mut add = |label, text: String, fits| {
+            settings.push(Setting { label, text, fits });
+        };
+        if let Some(mode) = &self.observation_mode {
+            add(
+                "Observation mode",
+                mode.clone(),
+                Some(Keyword::text("OBSMODE", mode, "observation mode")),
+            );
+        }
+        if let Some(v) = self.center_freq_hz {
+            add(
+                "Center frequency",
+                format!("{:.6} MHz", v / 1e6),
+                Some(Keyword::float("OBSFREQ", v, "centre frequency (Hz)")),
+            );
+        }
+        // Only meaningful when switching: raw mode stores the form's default
+        // reference frequency, which the receiver never tuned to.
+        if let Some(v) = self.ref_freq_hz
+            && self.mode() == Some(ObservationMode::FreqSwitched)
+        {
+            add(
+                "Reference frequency",
+                format!("{:.6} MHz", v / 1e6),
+                Some(Keyword::float(
+                    "FSWFREQ",
+                    v,
+                    "freq-switching reference frequency (Hz)",
+                )),
+            );
+        }
+        if let Some(v) = self.bandwidth_hz {
+            add(
+                "Bandwidth",
+                format!("{:.4} MHz", v / 1e6),
+                Some(Keyword::float("BANDWID", v, "bandwidth (Hz)")),
+            );
+        }
+        if let Some(v) = self.spectral_channels {
+            add("Spectral channels", v.to_string(), None);
+        }
+        if let Some(v) = self.gain_db {
+            add(
+                "Receiver gain",
+                format!("{v:.1} dB"),
+                Some(Keyword::float("RXGAIN", v, "receiver gain, nominal (dB)")),
+            );
+        }
+        if let Some(v) = self.rfi_filter {
+            add(
+                "RFI filter",
+                if v { "on" } else { "off" }.to_string(),
+                Some(Keyword::logical("RFIFILT", v, "RFI spike filter applied")),
+            );
+        }
+        // Stored only when non-zero.
+        if let Some(v) = self.az_offset_deg {
+            add(
+                "Azimuth offset",
+                format!("{v:.2} deg"),
+                Some(Keyword::float(
+                    "AZOFFSET",
+                    v,
+                    "pointing offset in azimuth (deg)",
+                )),
+            );
+        }
+        if let Some(v) = self.el_offset_deg {
+            add(
+                "Elevation offset",
+                format!("{v:.2} deg"),
+                Some(Keyword::float(
+                    "ELOFFSET",
+                    v,
+                    "pointing offset in elevation (deg)",
+                )),
+            );
+        }
+        settings
+    }
 }
 
 #[cfg(test)]
@@ -526,5 +641,69 @@ mod tests {
             Some((120.0, 60.0))
         );
         assert_eq!(observation("stow", 0.0, 0.0).horizontal(), None);
+    }
+
+    fn switched_observation() -> Observation {
+        let mut obs = observation("galactic", 140.0, 0.0);
+        obs.observation_mode = Some("FreqSwitched".to_string());
+        obs.center_freq_hz = Some(1.4204e9);
+        obs.ref_freq_hz = Some(1.4179e9);
+        obs.bandwidth_hz = Some(2.5e6);
+        obs.spectral_channels = Some(512);
+        obs.gain_db = Some(60.0);
+        obs.rfi_filter = Some(true);
+        obs
+    }
+
+    #[test]
+    fn settings_carry_csv_text_and_fits_keywords() {
+        let settings = switched_observation().settings();
+        let csv: Vec<String> = settings
+            .iter()
+            .map(|s| format!("{}: {}", s.label, s.text))
+            .collect();
+        assert_eq!(
+            csv,
+            [
+                "Observation mode: FreqSwitched",
+                "Center frequency: 1420.400000 MHz",
+                "Reference frequency: 1417.900000 MHz",
+                "Bandwidth: 2.5000 MHz",
+                "Spectral channels: 512",
+                "Receiver gain: 60.0 dB",
+                "RFI filter: on",
+            ]
+        );
+        let keys: Vec<&str> = settings
+            .iter()
+            .filter_map(|s| s.fits.as_ref().map(|k| k.key))
+            .collect();
+        assert_eq!(
+            keys,
+            [
+                "OBSMODE", "OBSFREQ", "FSWFREQ", "BANDWID", "RXGAIN", "RFIFILT"
+            ]
+        );
+    }
+
+    #[test]
+    fn raw_mode_has_no_reference_frequency() {
+        let mut obs = switched_observation();
+        obs.observation_mode = Some("Raw".to_string());
+        assert!(
+            obs.settings()
+                .iter()
+                .all(|s| s.label != "Reference frequency")
+        );
+    }
+
+    #[test]
+    fn offsets_are_settings_and_old_rows_have_none() {
+        let mut obs = observation("galactic", 140.0, 0.0);
+        assert!(obs.settings().is_empty());
+        obs.az_offset_deg = Some(1.5);
+        obs.el_offset_deg = Some(-0.25);
+        let text: Vec<String> = obs.settings().into_iter().map(|s| s.text).collect();
+        assert_eq!(text, ["1.50 deg", "-0.25 deg"]);
     }
 }
