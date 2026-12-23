@@ -7,9 +7,11 @@ use std::f64::consts::PI;
 const EC: f64 = 0.40909260052;
 // The generally accepted motion of the Sun in the LSR is that it is moving at a speed of about
 // 20 km/s towards an “apex” that is rather close to the direction of Vega, with coordinates
-// R.A. = 18 hr = 270 deg, and Dec. = 30 deg. Define this apex as ARA, ADE:
-const ARA: f64 = 1.5 * PI;
-const ADE: f64 = PI / 6.0;
+// R.A. = 18 hr = 270 deg, and Dec. = 30 deg, for equinox B1900. Define this apex as ARA, ADE,
+// precessed to J2000 (18h03m50.26s +30d00m16.8s, from astropy) like the target directions it is
+// compared with. This is the LSRK frame of FITS and astropy.
+const ARA: f64 = 270.959398 * PI / 180.0;
+const ADE: f64 = 30.004677 * PI / 180.0;
 const R_EARTH: f64 = 6378.135; // Earth radius in km
 const FULL_CIRCLE: f64 = 2.0 * PI;
 
@@ -267,17 +269,21 @@ pub fn horizontal_from_sun(location: Location, when: DateTime<Utc>) -> Direction
     horizontal_from_equatorial_of_date(location, when, ra, dec)
 }
 
+/// The Sun's motion relative to the LSR, projected on a J2000 direction (in
+/// radians): dot product of target & apex vectors, in km/s.
+fn solar_motion_towards(ra: f64, dec: f64) -> f64 {
+    20.0 * (ARA.cos() * ADE.cos() * ra.cos() * dec.cos()
+        + ARA.sin() * ADE.cos() * ra.sin() * dec.cos()
+        + ADE.sin() * dec.sin())
+}
+
 pub fn vlsrcorr_from_galactic(l: f64, b: f64, when: DateTime<Utc>) -> f64 {
     // From http://web.mit.edu/8.13/www/srt_software/vlsr.pdf
 
     // Target direction in equatorial coordinates
     let (ra, dec) = equatorial_from_galactic(l, b);
 
-    // Movement of Sun with respect to LSR: dot product of target & apex vectors, in km/s
-    let vsun = 20.0
-        * (ARA.cos() * ADE.cos() * ra.cos() * dec.cos()
-            + ARA.sin() * ADE.cos() * ra.sin() * dec.cos()
-            + ADE.sin() * dec.sin());
+    let vsun = solar_motion_towards(ra, dec);
 
     // Target direction in ecliptic coordinates of date, to compare with the
     // Sun's longitude of date below (obliquity change since J2000 is negligible)
@@ -381,6 +387,24 @@ mod test {
     }
 
     #[test]
+    fn test_solar_motion_matches_lsrk() {
+        // Radial velocity in astropy's LSRK frame of a source at rest
+        // relative to the barycentre, at b = 0. With the apex taken as J2000
+        // instead of B1900 these were up to 143 m/s off.
+        for (l, expected_mps) in [
+            (0.0_f64, 10270.59),
+            (30.0, 16553.29),
+            (60.0, 18400.55),
+            (90.0, 15317.40),
+            (150.0, -1235.89),
+            (210.0, -16553.29),
+        ] {
+            let (ra, dec) = equatorial_from_galactic(l.to_radians(), 0.0);
+            assert_similar!(1e3 * solar_motion_towards(ra, dec), expected_mps, 0.1);
+        }
+    }
+
+    #[test]
     fn test_vlsrcorr_from_galactic() {
         // Test that we get the correct VLSR-correction for
         // a given Galactic coordinate and time
@@ -388,8 +412,9 @@ mod test {
         let glon = 140.0_f64.to_radians();
         let vlsrcorr = vlsrcorr_from_galactic(glon, 0.0, jdref);
         // Expected VLSR correction in m/s (was -15443.4 before the target
-        // was precessed to the Sun's equinox of date)
-        let expected_vlsrcorr = -15531.895080615464;
+        // was precessed to the Sun's equinox of date, and -15531.9 before
+        // the solar apex was precessed from B1900)
+        let expected_vlsrcorr = -15425.152654260395;
         assert_similar!(vlsrcorr, expected_vlsrcorr, 1e-6);
     }
 
