@@ -592,7 +592,7 @@ async fn get_observation_fits(
 }
 
 /// Where the FITS keywords and CSV header lines are explained.
-const DATA_FORMATS_URL: &str = "https://salsa.oso.chalmers.se/technical#data-formats";
+const DATA_FORMATS_URL: &str = "https://salsa.oso.chalmers.se/technical/data-formats";
 
 /// What the FITS header says about an observation beyond its axes: the data
 /// unit, the recorded settings, and notes on processing.

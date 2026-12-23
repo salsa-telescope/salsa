@@ -29,278 +29,6 @@ Onsala rymdobservatorium, 57°24'N, 11°55'Ö, cirka 5 m över havet.
       </div>
 
       <div class="space-y-2">
-        <h3 id="tsys-calibration" class="text-lg font-semibold text-gray-800">Kalibrering av systemtemperaturen</h3>
-        <p>SALSA kan observera i två lägen: ett rått totaleffektläge och ett
-frekvensväxlat läge där ett referensspektrum vid en förskjuten frekvens
-subtraheras. I frekvensväxlat läge är utsignalen den normerade differensen
-(sig − ref) / ref, som skalas till antenntemperatur via
-T<sub>a</sub> = T<sub>sys</sub> · (sig − ref) / ref. Skalfaktorn
-T<sub>sys</sub> bestämdes genom att jämföra ett SALSA-spektrum mot ett starkt HI-område
-med samma område ur
-<a href="https://www.astro.uni-bonn.de/hisurvey/AllSky_profiles/">Bonns AllSky HI-kartläggning</a>
-(GASS/LAB), faltad till SALSA:s 6°-lob. Eftersom Bonn-kartläggningen har en kalibrerad
-ljusstyrketemperaturskala ger matchningen av de två (med hänsyn till huvudlobens verkningsgrad)
-T<sub>sys</sub> ≈ 300 K.</p>
-        <p>Detta är en approximativ enpunktskalibrering och den absoluta skalan
-bör användas med försiktighet. Den antar ett fast T<sub>sys</sub>, medan det
-verkliga värdet varierar med elevation, omgivningstemperatur och tid, och den beror på
-den dåligt kända huvudlobsverkningsgraden hos den lilla hålförsedda parabolen och på
-strålning som läcker in i sidoloberna från galaktiskt HI över hela himlen. Ett ytterligare förbehåll är
-själva faltningen: Bonn-servern anger att den begärda effektiva
-halvvärdesbredden bör vara under 1°, så att begära SALSA:s 6°-lob går utanför kartläggningens
-avsedda område — den resulterande profilen kan missa flöde eller vila på en opålitlig
-rumslig avbildning, vilket ger ytterligare osäkerhet i jämförelsen.</p>
-        <p><strong>Obs:</strong> Den 13 september 2026 stängde Bonns universitet
-den externa åtkomsten till sin HI-kartläggningsserver, efter att den översvämmats
-av automatiserade förfrågningar från AI-bottar. Det går därför inte längre att
-själv hämta jämförelsespektra därifrån. Enligt
-<a href="https://www.astro.uni-bonn.de/hisurvey/AllSky_profiles/">meddelandet på servern</a>
-finns kartläggningarna (EBHIS, HI4PI, GASS, LAB) fortfarande tillgängliga vid AIfA i Bonn,
-och spektra kan fortfarande tillhandahållas på begäran.</p>
-      </div>
-
-      <div class="space-y-2">
-        <h3 id="vlsr" class="text-lg font-semibold text-gray-800">Hastighetsreferenssystem (VLSR)</h3>
-        <p>Hastigheter mätta från 21 cm-linjen är först relativa
-teleskopet, som rör sig med jorden och solen. För galaktiska mål omvandlar SALSA
-dem till Local Standard of Rest-systemet (LSR) så att de är direkt jämförbara
-med publicerad HI-data (se laborationssidan för begreppet). Korrektionen
-är summan av två termer: solens rörelse på 20 km/s mot standardapexet nära
-Vega (RA 18ʰ, dekl. +30°), projicerad på målriktningen, och jordens
-banrörelse runt solen, approximerad som en cirkulär hastighet på 30 km/s. Ingen
-korrektion görs för icke-galaktiska mål (solen, satelliter).</p>
-        <p>SALSA använder den klassiska "Standard Solar Motion" för att definiera LSR — samma
-konvention som äldre HI-kartläggningar som LAB — så hastigheterna är direkt
-jämförbara med de kartorna. Modellen är noggrann inom standardupplösningen
-på ~1 km/s (se <a href="#uncertainties">Mätosäkerheter</a>).</p>
-      </div>
-
-      <div class="space-y-2">
-        <h3 id="uncertainties" class="text-lg font-semibold text-gray-800">Mätosäkerheter</h3>
-        <p>Det finns ingen samlad publicerad felbudget för SALSA, men de viktigaste
-bidragen är kända och sammanfattas här. Det hjälper att dela in dem i två sorter.
-<em>Slumpmässiga</em> fel varierar från en mätning till nästa och jämnas ut över
-många mätningar; brus minskar dessutom med längre integrationstid. <em>Systematiska</em> fel förskjuter
-varje mätning på samma sätt och försvinner inte i medelvärdet, hur länge du än
-integrerar.</p>
-
-        <h4 class="font-semibold text-gray-800">Hastighet: upplösning är inte noggrannhet</h4>
-        <p>Vid standardinställningen 2,5 MHz bandbredd och 512 kanaler är varje kanal
-4,88 kHz bred, vilket motsvarar 1,03 km/s vid HI-linjen. Kanalbredden begränsar hur
-väl två strukturer kan särskiljas. Den begränsar inte hur noggrant mitten av en
-enskild topp kan bestämmas. En gaussanpassning till en tydlig topp kan bestämma
-dess läge till en bråkdel av en kanal, och anpassningen anger detta som en
-1σ-osäkerhet (se
-<a href="/support/manual#analysis">Spektralanalysverktyg</a> i
-användarmanualen). Den osäkerheten är slumpmässig: den kommer från bruset i
-spektrumet.</p>
-
-        <h4 class="font-semibold text-gray-800">Hastighet: mottagarens frekvensreferens</h4>
-        <p>USRP N210 ställer in frekvensen och samplar med hjälp av sin interna
-kristalloscillator. SALSA kör den för närvarande utan extern 10 MHz-referens.
-Tillverkaren anger oscillatorns noggrannhet till 2,5 ppm (miljondelar). Ett
-relativt frekvensfel ger direkt ett hastighetsfel, δv = c · δf / f, så 2,5 ppm
-motsvarar <strong>högst cirka 0,75 km/s</strong> (3,6 kHz vid 1420,4 MHz). Den
-verkliga avvikelsen är okänd inom den gränsen. Den skiljer sig mellan
-teleskopen och driver långsamt med temperaturen. Inom ett spektrum är felet i
-praktiken systematiskt: alla toppar förskjuts lika mycket. I princip kan
-avvikelsen också driva under en integration, vilket skulle smeta ut linjerna
-något i stället för att förskjuta dem, men gränsen 2,5 ppm gäller över
-oscillatorns hela temperaturområde, och under några minuter ändras temperaturen
-mycket mindre än så. Det tar alltså ut sig när du
-jämför hastigheter inom ett spektrum, men inte i absolut V<sub>LSR</sub>. I en
-serie spektra tagna vid olika tidpunkter, eller med olika teleskop, gör driften
-att avvikelsen varierar från spektrum till spektrum, så den kan då behandlas som
-ett extra slumpmässigt fel i varje spektrum. Spektra tagna tätt inpå varandra med
-samma teleskop har nästan samma avvikelse. För starka HI-toppar, där anpassningens
-osäkerhet är klart under 1 km/s, är detta ofta det största instrumentella
-bidraget.</p>
-        <p>Resten av observatoriet låser sina mottagare till en vätemaser, som är
-mycket stabilare. Det finns planer på att i framtiden ansluta SALSA:s mottagare
-till den referensen, vilket skulle göra det här bidraget försumbart.</p>
-
-        <h4 class="font-semibold text-gray-800">Hastighet: LSR-korrektionen</h4>
-        <p>LSR-korrektionen som beskrivs ovan tar inte med jordens rotation, som
-bidrar med högst 0,25 km/s i Onsala. Den behandlar också jordbanan som en cirkel,
-vilket ger upp till 0,7 km/s. Båda bidragen beror på observationens riktning och
-datum. Båda är mindre än en kanal, och liksom mottagarens avvikelse förskjuter de
-alla toppar i ett spektrum lika mycket.</p>
-
-        <h4 class="font-semibold text-gray-800">Att tolka HI-spektra</h4>
-        <p>När du tolkar HI-spektra, oavsett om det gäller ett enskilt spektrum eller
-rotationskurvan och kartan i <a href="/experiments/hi">laborationen om
-Vintergatan</a>, är bidragen från själva gasen och från metoden oftast mycket
-större än de instrumentella bidragen ovan:</p>
-        <ul class="list-disc pl-6 space-y-1">
-          <li><strong>Linjebredd och gasens rörelser.</strong> En HI-linje är aldrig en
-skarp topp: gasens rörelser breddar den genom dopplereffekten. Atomernas termiska
-rörelse ger ensam en hastighetsspridning på cirka 1 km/s i kall HI (runt 100 K)
-och cirka 8 km/s i varm HI (runt 8000 K), och turbulens och molnens slumpmässiga
-rörelser bidrar ytterligare. Totalt har HI-gasen en hastighetsspridning på cirka
-9 km/s (<a href="https://ui.adsabs.harvard.edu/abs/1995ApJ...448..138M">Malhotra 1995</a>). Den 6° breda loben breddar också linjen, eftersom den samlar in
-gas från ett intervall av longituder. Den här breddningen gör en topp bredare
-utan att flytta dess mitt, så mät hastigheter vid mitten av varje topp, till
-exempel med en gaussanpassning. För rotationskurvan är V<sub>r,max</sub> mitten
-av komponenten med högst hastighet. Profilens yttre kant skulle ge värden som ligger
-10 km/s eller mer högre, eftersom den innehåller linjens bredd. Det som däremot flyttar
-mitten är storskaliga strömningsrörelser, som gör att gasen avviker från ren
-cirkulär rotation med upp till cirka 10 km/s mellan topp och dal (<a href="https://doi.org/10.1086/522297">McClure-Griffiths &amp; Dickey 2007</a>). För
-kartan blir ett hastighetsfel ett avståndsfel. Det är störst mot l ≈ 0° och 180°,
-där gasen rör sig nästan tvärs mot siktlinjen, så att dess radialhastighet säger
-lite om avståndet.</li>
-          <li><strong>Galaktiska konstanter.</strong> Laborationen ger två uppsättningar
-värden för R₀ och V₀ att välja mellan. Den första är R₀ = 8,5 kpc och
-V₀ = 220 km/s, de standardvärden som IAU:s kommission 33 antog 1985
-(<a href="https://ui.adsabs.harvard.edu/abs/1986MNRAS.221.1023K">Kerr &amp; Lynden-Bell 1986</a>). Översikten bakom dem tog
-raka medelvärden av de bestämningar som publicerats under det föregående
-decenniet och fann R₀ = 8,54 ± 1,1 kpc och V₀ = 222 ± 20 km/s. Här är ±
-spridningen (standardavvikelsen) hos de enskilda bestämningarna, som författarna
-föredrog framför medelvärdets mycket mindre formella fel eftersom de systematiska
-felen dominerade. De avrundade värdena valdes sedan som en praktisk
-konvention. De används fortfarande ofta som
-referens och följer samma konvention som äldre HI-kartläggningar som LAB.
-Den andra,
-R₀ = 8,15 ± 0,15 kpc och V₀ = 236 ± 7 km/s (<a href="https://doi.org/10.3847/1538-4357/ab4a11">Reid m.fl. 2019</a>), kommer
-från moderna mätningar, som ligger inom den spridningen. Stjärnbanor runt det
-centrala svarta hålet ger ett förenligt R₀ = 8,18 kpc
-(<a href="https://doi.org/10.1051/0004-6361/201935656">GRAVITY Collaboration 2019</a>). Alla avstånd, både i
-rotationskurvan och i kartan, skalar med R₀ (cirka 4 % mellan de gamla och de
-moderna värdena). I rotationskurvan förskjuts dessutom
-V = V<sub>r,max</sub> + V₀ sin l med ΔV₀ sin l (upp till cirka 16 km/s). Detta är
-systematiskt och flyttar alla punkter på en gång. Ange vilka värden du har
-använt, i stället för att lägga till det i varje felstapel. Du kan också göra
-diagrammet för båda uppsättningarna konstanter.</li>
-          <li><strong>Riktning och avrundning.</strong> Rotorn läser av sin position
-med 0,1° upplösning, mycket finare än den 6° breda loben. I rotationskurvan ändrar
-det R med högst 0,015 kpc och V med högst 0,4 km/s. Behåll tre värdesiffror i
-dina resultat, så blir avrundningen försumbar.</li>
-        </ul>
-
-        <h4 class="font-semibold text-gray-800">Rotationskurvan (tangentpunktsmetoden)</h4>
-        <p>Tangentpunktsmetoden i
-<a href="/experiments/hi#s2-1">laborationen om Vintergatan</a> kräver en
-tangentpunkt, och sådana finns bara i kvadrant I och IV. Kvadrant IV kommer aldrig
-över horisonten i Onsala, så laborationen använder första kvadranten
-(0° &lt; l &lt; 90°). Nära
-l = 90° ligger tangentpunkten nära solen, så V<sub>r,max</sub> är liten, lokal gas
-dominerar spektrumet och V bestäms mest av det antagna V₀. Inom cirka 3 kpc från
-centrum (l ≲ 20°) gör den galaktiska stången och "3 kpc-armen" att gasen rör sig
-i elliptiska banor, så antagandet om cirkulär rotation gäller inte där;
-professionella studier av terminalhastigheter utelämnar därför det området
-(<a href="https://doi.org/10.1086/522297">McClure-Griffiths &amp; Dickey 2007</a>).</p>
-        <p>I praktiken ger du varje V en felstapel som kombinerar osäkerheten i
-V<sub>r,max</sub> med mottagarbidraget:
-σ<sub>V</sub> = √(σ<sub>anp</sub>² + (0,75 km/s)²). Att använda värsta fallet
-0,75 km/s är ett försiktigt val. R har nästan inget slumpmässigt fel och behöver
-därför ingen egen felstapel; dess osäkerhet kommer från valet av R₀.</p>
-        <p>Anta till exempel att du vid l = 30° mäter
-V<sub>r,max</sub> = 110 km/s och att gaussanpassningen ger ±1,5 km/s. Med
-R₀ = 8,5 kpc och V₀ = 220 km/s (sin 30° = 0,5):</p>
-        <ul class="list-disc pl-6 space-y-1">
-          <li>R = 8,5 × 0,5 = 4,25 kpc</li>
-          <li>V = 110 + 220 × 0,5 = 220 km/s</li>
-          <li>σ<sub>V</sub> = √(1,5² + 0,75²) ≈ 1,7 km/s, så du ritar
-V = 220 ± 1,7 km/s vid R = 4,25 kpc.</li>
-          <li>Konstanterna ger en systematisk osäkerhet utöver detta. Med spridningen
-från 1986 (±1,1 kpc och ±20 km/s) kan R vara fel med 0,5 × 1,1 = 0,55 kpc och V
-med 0,5 × 20 = 10 km/s, så hela resultatet blir R = 4,25 ± 0,55 kpc och
-V = 220 ± 1,7 (slumpmässigt) ± 10 (systematiskt) km/s.</li>
-          <li>Med de moderna värdena (R₀ = 8,15 ± 0,15 kpc, V₀ = 236 ± 7 km/s) kan R
-vara fel med 0,5 × 0,15 ≈ 0,08 kpc och V med 0,5 × 7 = 3,5 km/s, så samma
-mätning ger R = 4,08 ± 0,08 kpc och
-V = 228 ± 1,7 (slumpmässigt) ± 3,5 (systematiskt) km/s.</li>
-        </ul>
-        <p>Konstanterna multipliceras med sin l eftersom de kommer in via
-R = R₀ sin l och V₀ sin l (ekvation 2.6 och 2.7 i laborationen). Bara den del av
-solens rörelse som ligger längs siktlinjen påverkar den uppmätta hastigheten, och
-vid tangentpunkten är R en sida i en rätvinklig triangel med R₀ som hypotenusa.
-Deras effekt växer därför med longituden: vid l = 60° ger samma ±7 km/s i V₀
-cirka ±6 km/s i V.</p>
-        <p>Ange den slumpmässiga och den systematiska delen var för sig, som ovan.
-Bara den slumpmässiga delen hör hemma i felstaplarna: den systematiska delen
-flyttar alla punkter åt samma håll, så den förskjuter eller sträcker ut hela
-kurvan i stället för att sprida punkterna.</p>
-
-        <h4 class="font-semibold text-gray-800">Amplitud</h4>
-        <p>Laborationerna använder bara relativa amplituder, till exempel när
-<a href="/experiments/sun">lobmätningen</a> jämför solens effekt vid olika
-förskjutningar. Relativa amplituder är tillförlitliga mellan spektra tagna under
-ett pass med samma teleskop och förstärkning. Att ändra förstärkningen ändrar
-nivån mer än det nominella steget (se <a href="#signal-path">Signalväg och sampler</a>).
-Den absoluta skalan i kelvin är mycket osäkrare (se
-<a href="#tsys-calibration">Kalibrering av systemtemperaturen</a>).</p>
-      </div>
-
-      <div class="space-y-2">
-        <h3 id="data-formats" class="text-lg font-semibold text-gray-800">Dataformat</h3>
-        <p>Varje observation i arkivet kan laddas ner som CSV eller FITS. Båda
-filerna innehåller spektrumet som det registrerades, före en eventuell
-baslinjekorrigering i diagrammet, och samma beskrivning av hur det togs. En
-inställning som inte registrerades utelämnas i stället för att ges ett
-standardvärde: observationer från före v1.3.12 saknar mottagarinställningar, och
-de från före v1.5.46 saknar programversion och systemtemperatur.</p>
-        <p><strong>Enheter.</strong> I frekvensväxlat läge är spektrumet
-antenntemperatur i kelvin (se <a href="#tsys-calibration">Kalibrering av
-systemtemperaturen</a>). I rått läge är det den mottagna effekten som andel av
-digitaliserarens fulla skala, utan fysikalisk enhet; bara relativa värden är
-meningsfulla, mellan spektra tagna med samma teleskop och förstärkning. FITS-filen
-har <code>BUNIT</code> bara i frekvensväxlat läge, och annars en
-<code>COMMENT</code> som anger enheten.</p>
-        <p><strong>CSV.</strong> Huvudraderna börjar med <code>#</code> och följs
-av en rad med kolumnnamn och en rad per kanal. Kolumnerna är
-<code>frequency_hz</code>, <code>amplitude</code> och, för galaktiska mål,
-<code>vlsr_mps</code>: radialhastigheten relativt LSR för HI-linjens vilofrekvens,
-i m/s, med huvudets <em>VLSR correction</em> redan inräknad (se
-<a href="#vlsr">Hastighetsreferenssystem</a>). Huvudet anger teleskopet,
-starttiden i UTC, koordinatsystemet och målet i grader, kommenderad azimut och
-elevation vid start, integrationstiden i sekunder och därefter inställningarna i
-tabellen nedan, med samma betydelse och enheten skriven efter värdet.</p>
-        <p><strong>FITS.</strong> En primär HDU med spektrumet som 32-bitars
-flyttal längs axel 1. Frekvensen för kanal <em>i</em> (räknat från 1) är
-<code>CRVAL1 + (i − 1) · CDELT1</code> i Hz. Axel 2 och 3 har längden ett och
-anger målet: <code>GLON</code>/<code>GLAT</code> för galaktiska mål,
-<code>RA</code>/<code>DEC</code> (J2000) för ekvatoriella och
-<code>CLON</code>/<code>CLAT</code> med azimut och elevation för horisontella mål,
-solen och satelliter. Övriga nyckelord är:</p>
-        <div class="overflow-x-auto">
-          <table class="text-sm w-full border-collapse">
-            <thead>
-              <tr class="border-b border-gray-300 text-left text-gray-800">
-                <th class="pr-4 py-2">Nyckelord</th>
-                <th class="pr-4 py-2">Betydelse</th>
-                <th class="py-2">Definierat av</th>
-              </tr>
-            </thead>
-            <tbody class="text-gray-700">
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">TELESCOP</td><td class="pr-4 py-2">Teleskopets namn</td><td class="py-2">FITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">DATE-OBS</td><td class="pr-4 py-2">Observationens start (UTC)</td><td class="py-2">FITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">DATE</td><td class="pr-4 py-2">När filen skrevs (UTC)</td><td class="py-2">FITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">EXPOSURE</td><td class="pr-4 py-2">Integrationstid (s)</td><td class="py-2">SDFITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">OBSTIME</td><td class="pr-4 py-2">Integrationstid (s), kvar för äldre skript</td><td class="py-2">SALSA</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">BUNIT</td><td class="pr-4 py-2"><code>K</code>, bara i frekvensväxlat läge</td><td class="py-2">FITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">RESTFRQ</td><td class="pr-4 py-2">HI-linjens vilofrekvens (Hz), oavsett mål</td><td class="py-2">FITS WCS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">OBSMODE</td><td class="pr-4 py-2">Observationsläge: <code>FreqSwitched</code> eller <code>Raw</code></td><td class="py-2">SDFITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">OBSFREQ</td><td class="pr-4 py-2">Mittfrekvens (Hz)</td><td class="py-2">SDFITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">FSWFREQ</td><td class="pr-4 py-2">Frekvensväxlingens referensfrekvens (Hz), bara i frekvensväxlat läge</td><td class="py-2">SALSA</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">BANDWID</td><td class="pr-4 py-2">Bandbredd (Hz)</td><td class="py-2">SDFITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">RXGAIN</td><td class="pr-4 py-2">Nominell mottagarförstärkning (dB); se <a href="#signal-path">Signalväg och sampler</a> för hur den skiljer sig från den verkliga</td><td class="py-2">SALSA</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">RFIFILT</td><td class="pr-4 py-2"><code>T</code> om RFI-filtret var på; en <code>HISTORY</code>-post beskriver det då</td><td class="py-2">SALSA</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">TSYS</td><td class="pr-4 py-2">Systemtemperaturen spektrumet skalades med (K), bara i frekvensväxlat läge</td><td class="py-2">SDFITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">AZIMUTH, ELEVATIO</td><td class="pr-4 py-2">Kommenderad riktning vid start, förskjutningar inräknade (grader)</td><td class="py-2">SDFITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">AZOFFSET, ELOFFSET</td><td class="pr-4 py-2">Pekförskjutningar (grader), bara när de inte är noll</td><td class="py-2">SALSA</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">VELOSYS, SPECSYS</td><td class="pr-4 py-2">LSR-hastighetskorrektion (m/s) och <code>LSRK</code>, bara för galaktiska mål</td><td class="py-2">FITS WCS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">VELO-LSR</td><td class="pr-4 py-2">Samma korrektion i km/s, för äldre program</td><td class="py-2">Äldre konvention</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">CREATOR</td><td class="pr-4 py-2">SALSA-versionen som registrerade observationen</td><td class="py-2">Vanlig konvention</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">HISTORY, COMMENT</td><td class="pr-4 py-2">Tillämpad bearbetning, och anteckningar som enheten för ett rått spektrum</td><td class="py-2">FITS</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>SDFITS är FITS-konventionen för enskilda radioteleskop som bland annat
-Green Bank-teleskopet använder. Nyckelorden märkta SALSA är specifika för den här
-anläggningen.</p>
-      </div>
-
-      <div class="space-y-2">
         <h3 class="text-lg font-semibold text-gray-800">Parabol, horn och optik</h3>
 	<p>Parabolen är 2,3 m i diameter. Ytan har hål på cirka 5 mm
 i diameter som släpper igenom luft för att minska vindmotståndet. Hålen begränsar
@@ -314,8 +42,20 @@ nedan.</p>
 
       <div class="space-y-2">
         <h3 id="signal-path" class="text-lg font-semibold text-gray-800">Signalväg och sampler</h3>
-        <p>De inkommande elektromagnetiska vågorna reflekteras i parabolen och summeras koherent (i fas för våglängden 21 cm) vid matarhornet. Inuti hornet sitter en liten (5 cm) metallprob som är själva antennen, känslig för en enda linjär polarisation. Proben har en N-kontakt på hornets utsida, och en kort (30 cm) CNT-400-kabel ansluter den till en liten låda monterad på hornet. Lådan innehåller en lågbrusförstärkare (LNA) med en Bias-T som matar LNA:n med 12 V likspänning genom koaxialkabeln. På Vale och Brage är LNA:n specialbyggd av Tommy Henderson vid AGO i USA, med inbyggda bandpassfilter (se <a href="/technical/lna">LNA-sidan</a>). Torre har för närvarande i stället en bredbands-LNA från <a href="https://www.radioastronomysupplies.com/">Radio Astronomy Supplies</a> (1–2,4 GHz, 30 dB förstärkning, 0,6 dB brusfaktor) — samma modell som andra steget som beskrivs nedan — utan filter. Torres passband är därför mycket plattare över 1–2 GHz, vilket gör det till det bästa valet över 1620 MHz, men det är också mer utsatt för starka störningar utanför bandet, så dess spektra kan bli brusigare.</p>
-        <p>Efter LNA:n går signalen ner längs teleskopet genom cirka 10 m RG-400-kabel till en kopplingsbox. Här matar en andra Bias-T in 12 V-försörjningen på kabeln till LNA:n ovanför. På de flesta antennerna är Bias-T:erna av modellen <a href="https://www.minicircuits.com/WebStore/dashboard.html?model=ZFBT-352-FT%2B">Mini-Circuits ZFBT-352-FT+</a> (300–3500 MHz). Efter kopplingsboxen fortsätter signalen via cirka 30 m CNT-400-koax in i byggnaden där samplern finns. I racket, omedelbart före samplern, passerar signalen ett andra förstärkarsteg: en bredbandig lågbrusförstärkare (WBLNA) från <a href="https://www.radioastronomysupplies.com/">Radio Astronomy Supplies</a> som täcker 1–2,4 GHz, av tillverkaren specificerad till 30 dB förstärkning och 0,6 dB brusfaktor, med N-kontakter och matad med 12 V likspänning. Den extra förstärkningen före samplern gör att USRP:n kan köras med lägre förstärkningsinställning, där de störsignaler den själv genererar internt hamnar under brusnivån. Bredbandsförstärkaren har inget eget filter. På Vale och Brage sitter den efter bandpassfiltret i hornets LNA, så störningarna utanför bandet är redan dämpade när de når den; på Torre finns inget sådant filter. Samplern är en <a href="https://files.ettus.com/manual/page_usrp2.html">USRP N210</a> utrustad med ett <a href="https://kb.ettus.com/DBSRX2">DBSRX2</a>-dotterkort, som digitaliserar vågformen och skickar sampel via 1 Gbps Ethernet till styrdatorn. DBSRX2-kortet täcker 0,8–2,3 GHz, men på grund av starka störningar över 1,8 GHz har AGO-LNA:erna på Vale och Brage extra filter. De rekommenderas för 1350–1620 MHz; webbgränssnittet tillåter upp till 1700 MHz, men på dessa två teleskop faller förstärkningen brant över 1620 MHz (se <a href="/technical/lna">LNA-sidan</a>), så där är bara starka källor som solen eller satelliter praktiska. USRP:n stöder upp till 25 MHz momentan bandbredd; för vanliga HI-observationer räcker standardvärdet 2,5 MHz. Vid bandbredder upp till 5 MHz skickas sampel som 16-bitars I/Q; vid 12,5 och 25 MHz skickas de som 8-bitars, eftersom samplrarna på alla tre teleskopen delar på en enda 1 Gbps-länk till styrdatorn, och i 16 bitar skulle en enda 25 MHz-ström nästan fylla den. Före varje 8-bitarsobservation mäts den inkommande signalen kort, och 8-bitarsskalan sätts så att signalen ligger på ungefär 20 steg RMS av ±127. Bredbandiga signaler, även GNSS, är brusliknande, så det kvantiseringsbrus som tillkommer ligger ungefär 37 dB under signalen, och spektra skalas tillbaka till samma enheter som med 16 bitar. Bara ett teleskop åt gången kan observera vid 25 MHz; med den regeln får alla kombinationer av bandbredder på de tre teleskopen plats på länken, och en andra observation vid 25 MHz nekas med ett meddelande som föreslår en smalare bandbredd. Både bandbredd och kanalupplösning kan väljas av användaren. DBSRX2 har ett mjukvarustyrt förstärkningsområde på 0–88 dB (73 dB RF-förstärkning plus 15 dB basbandsförstärkning); AD-omvandlaren mättas vid ungefär −10 till 0 dBm vid SMA-ingången beroende på förstärkningsinställning, så den totala effekten i bandet bör hållas runt −20 till −30 dBm för ren linjär drift. Förstärkningsinställningen är nominell snarare än exakt: mätningar 2026-07-27 ger omkring 1,14 dB verklig förstärkningsändring per nominell dB — ett nominellt steg på 10 dB uppmättes till 11,25 dB på Vale och ett nominellt steg på 20 dB till 23,0 dB på Brage. Nivåer tagna vid olika förstärkningsinställningar bör därför jämföras med det uppmätta steget, inte det nominella.</p>
+        <p>Parabolen fokuserar radiovågorna mot ett matarhorn, där en liten metallprob
+        fångar upp en enda linjär polarisation. En lågbrusförstärkare (LNA) vid hornet
+        förstärker signalen innan den skickas genom cirka 40 m koaxialkabel in i byggnaden.
+        På Vale och Brage har LNA:n inbyggda bandpassfilter, som rekommenderas för 1350–1620
+        MHz (se <a href="/technical/lna">LNA-sidan</a>). Torre har för närvarande en
+        ofiltrerad bredbands-LNA, vilket gör det till det bästa valet över 1620 MHz men
+        också mer utsatt för störningar.</p>
+        <p>I racket förstärker ett andra steg signalen igen innan en USRP N210
+        (mjukvarudefinierad radio) digitaliserar den och skickar samplen till styrdatorn.
+        Bandbredden kan vara upp till 25 MHz, på ett teleskop åt gången; standardvärdet 2,5
+        MHz räcker för vanliga HI-observationer. Sidan
+        <a href="/technical/receiver">Mottagare</a> beskriver varje del i detalj, bland
+        annat sampelformatet och hur förstärkningsinställningen förhåller sig till den
+        verkliga förstärkningen.</p>
       </div>
 
       <div class="space-y-2">
@@ -342,6 +82,23 @@ nedan.</p>
         <p>Rotorn och styrenheten tillverkas av <a href="http://spid.net.pl">SPID Elektronik</a>. Rotormodellen är <a href="/Manual-BIG-RAS-HR-EN.pdf">BIG RAS/HR</a> med 0,1 graders upplösning och 1,5 graders rotationshastighet per sekund. Rotorn drivs av en <a href="/SPID_MD-0x_MANUAL_ENG.pdf">MD01</a>-styrenhet som också läser av rotorns aktuella position. MD01 tar emot azimut-/elevationskommandon via ROT2PROG-protokollet över en TCP-anslutning. Alla koordinatomvandlingar (galaktiska, ekvatoriella, horisontella) hanteras av SALSA:s webbserver innan rotorn kommenderas.</p>
 
         <p>MD01 har egna mjukvarugränser som tillåter ungefär 10° rörelse förbi vardera änden av azimutområdet, för att skydda matarkablarna från att lindas upp. SALSA:s webbserver kommenderar aldrig en azimut utanför 0–360°, så denna marginal används inte i normal drift och rotorn rapporterar därför aldrig heller en position utanför det området. Den praktiska följden gäller observatören snarare än hårdvaran: ett mål vars azimut korsar rakt norrut kan inte följas rakt igenom 0°/360°, utan teleskopet måste vrida sig nästan ett helt varv tillbaka innan följningen kan återupptas.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="text-lg font-semibold text-gray-800">Använda datan</h3>
+        <ul class="list-disc pl-6 space-y-2">
+          <li><span id="tsys-calibration"></span><span id="vlsr"></span><a href="/technical/calibration">Kalibrering</a>:
+          frekvensväxlade spektra skalas till antenntemperatur med ett fast
+          T<sub>sys</sub> på 300 K, som är approximativt, och hastigheter för galaktiska
+          mål anges relativt Local Standard of Rest. Sidan beskriver båda delarna, samt
+          mottagarens frekvensreferens.</li>
+          <li id="uncertainties"><a href="/experiments/hi#app-c">Mätosäkerheter</a>:
+          hur noggranna hastigheter, rotationskurvor och kartor från HI-spektra är, i
+          appendix C i laborationen om Vintergatan.</li>
+          <li id="data-formats"><a href="/technical/data-formats">Dataformat</a>:
+          enheter, kolumner och nyckelord i CSV- och FITS-filerna i
+          observationsarkivet.</li>
+        </ul>
       </div>
 
     </div>

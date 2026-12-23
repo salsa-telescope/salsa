@@ -47,6 +47,7 @@
           <ol class="ml-4 mt-1 space-y-1 list-none text-gray-600">
             <li><a href="#app-a" class="underline hover:text-gray-900">A. Rotation curves</a></li>
             <li><a href="#app-b" class="underline hover:text-gray-900">B. Early history of 21 cm line observations</a></li>
+            <li><a href="#app-c" class="underline hover:text-gray-900">C. Uncertainties in HI measurements</a></li>
           </ol>
         </li>
         <li><a href="#bibliography" class="underline text-gray-700 hover:text-gray-900">Bibliography</a></li>
@@ -292,8 +293,8 @@
       either set, but use the same one throughout and state which one you chose.
       The example figures made with SALSA data in this lab (Fig. 2.3 and 2.5) use the
       IAU values. How
-      the choice affects your results is described under
-      <a href="/technical#uncertainties">Measurement uncertainties</a>.</p>
+      the choice affects your results is described in
+      <a href="#app-c2">Appendix C.2</a>.</p>
 
       <figure class="my-4 max-w-md">
         <img src="/experiments-hi/galgeom.png" alt="Geometry of the Galaxy" class="rounded border border-gray-200 w-full">
@@ -388,7 +389,15 @@
         the rotation curve of the Milky Way using SALSA. Instructions for how to operate
         the telescope are given on the
         <a href="/support">Support &amp; documentation</a>
-        page. Once you have obtained spectra at a few selected longitudes, extract
+        page.</p>
+        <p>Choose longitudes between about 20° and 90°. Within about 3 kpc of the centre
+        (l ≲ 20°), the Galactic bar and the "3 kpc arm" make the gas move on elliptical
+        orbits, so the assumption of circular rotation does not hold there; professional
+        terminal-velocity studies leave this region out for that reason
+        (<a href="https://doi.org/10.1086/522297">McClure-Griffiths &amp; Dickey 2007</a>).
+        Close to l = 90° the tangent point lies close to the Sun, so V<sub>r,max</sub> is
+        small, local gas dominates the spectrum, and V is set mostly by the assumed V₀.</p>
+        <p>Once you have obtained spectra at the longitudes you selected, extract
         V<sub>r,max</sub> from each spectrum, measured at the centre of the
         highest-velocity peak, and plot the rotation curve. The simplest way
         is to use the cursor to inspect the spectrum directly in the control program.
@@ -403,9 +412,9 @@
         look similar to Fig. 2.3. Note that the rotation curve is almost flat! This is
         an indirect evidence for dark matter in our galaxy. You may also want to compare
         with the results in Appendix A, and compare your measured spectra with reference
-        data from large-scale HI surveys (see <a href="/technical#tsys-calibration">Technical specifications</a>).
-        For advice on error bars for V and R, see
-        <a href="/technical#uncertainties">Measurement uncertainties</a>.</p>
+        data from large-scale HI surveys (see <a href="/technical/calibration#tsys-calibration">Calibration</a>).
+        Give each V an error bar;
+        <a href="#app-c4">Appendix C.4</a> has the formula and a worked example.</p>
         <figure class="my-4 max-w-md">
           <img src="/experiments-hi/SALSA_rotcurve.png" alt="Example rotation curve measured with SALSA" class="rounded border border-gray-200 w-full">
           <figcaption class="text-sm text-gray-500 mt-1"><strong>Fig. 2.3.</strong> Example of a rotation curve measured with SALSA.</figcaption>
@@ -530,14 +539,15 @@
         <p>Once you have a list of measured velocities for multiple longitudes you can
         use equation 2.12 to find the position of the clouds. Note that observations in
         Quadrants I or IV may need additional observations to resolve possible distance
-        ambiguities, as discussed in the previous section.</p>
+        ambiguities, as discussed in the previous section. How errors in velocity and in R₀
+        affect the positions is described in <a href="#app-c5">Appendix C.5</a>.</p>
         <p>To make the final map you may use your favourite plotting program. Again, a
         simple free solution is to use the Excel-like program LibreOffice Calc, where
         you can put your calculated positions (x, y) in a spreadsheet and then use the
         xy-chart to plot the data. Your final map may look similar to Fig. 2.5, although
         it will depend on in which directions you have been observing. You may also want
         to compare with the cover image at the top of this page, and to verify your
-        spectra against professional survey data (see <a href="/technical#tsys-calibration">Technical specifications</a>).</p>
+        spectra against professional survey data (see <a href="/technical/calibration#tsys-calibration">Calibration</a>).</p>
         <figure class="my-4 max-w-sm">
           <img src="/experiments-hi/galaxopenoffice1.png" alt="Map of the Milky Way spiral arms" class="rounded border border-gray-200 w-full">
           <figcaption class="text-sm text-gray-500 mt-1"><strong>Fig. 2.5.</strong> Snapshot of the xy-chart in OpenOffice. You can clearly see the spiral arms in the Galaxy. The blue circle represents the area of the Galaxy, which has diameter of 50 kpc.</figcaption>
@@ -645,6 +655,152 @@
       </figure>
     </div>
 
+    <div class="space-y-4">
+      <h4 id="app-c" class="text-lg font-semibold text-gray-800">C. Uncertainties in HI measurements</h4>
+      <p>Errors come in two kinds. <em>Random</em> errors differ from one measurement to
+      the next and average out over many measurements. <em>Systematic</em> errors shift
+      every measurement in the same way and do not average out, however long you
+      integrate. The table lists the main terms for HI measurements with SALSA. The gas
+      itself and the Galactic constants usually matter much more than the instrument.</p>
+      <div class="overflow-x-auto">
+        <table class="text-sm border-collapse w-full max-w-4xl">
+          <thead>
+            <tr class="bg-gray-100"><th class="border border-gray-300 px-3 py-1 text-left">Source</th><th class="border border-gray-300 px-3 py-1 text-left">Size</th><th class="border border-gray-300 px-3 py-1 text-left">Kind</th><th class="border border-gray-300 px-3 py-1 text-left">See</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="border border-gray-300 px-3 py-1">Streaming motions of the gas</td><td class="border border-gray-300 px-3 py-1">up to about 10 km/s peak to peak</td><td class="border border-gray-300 px-3 py-1">real motions, which scatter the points around a smooth curve</td><td class="border border-gray-300 px-3 py-1"><a href="#app-c1">C.1</a></td></tr>
+            <tr><td class="border border-gray-300 px-3 py-1">Galactic constants R₀ and V₀</td><td class="border border-gray-300 px-3 py-1">about 4 % in distance and up to 16 km/s in V between the two sets</td><td class="border border-gray-300 px-3 py-1">systematic</td><td class="border border-gray-300 px-3 py-1"><a href="#app-c2">C.2</a></td></tr>
+            <tr><td class="border border-gray-300 px-3 py-1">Finding the centre of a peak</td><td class="border border-gray-300 px-3 py-1">given by the Gaussian fit</td><td class="border border-gray-300 px-3 py-1">random</td><td class="border border-gray-300 px-3 py-1"><a href="#app-c3">C.3</a></td></tr>
+            <tr><td class="border border-gray-300 px-3 py-1">Receiver frequency</td><td class="border border-gray-300 px-3 py-1">at most about 0.75 km/s</td><td class="border border-gray-300 px-3 py-1">same for all peaks in a spectrum, varies between spectra</td><td class="border border-gray-300 px-3 py-1"><a href="#app-c3">C.3</a></td></tr>
+            <tr><td class="border border-gray-300 px-3 py-1">LSR correction</td><td class="border border-gray-300 px-3 py-1">at most about 0.6 km/s</td><td class="border border-gray-300 px-3 py-1">same for all peaks in a spectrum, varies with direction and date</td><td class="border border-gray-300 px-3 py-1"><a href="#app-c3">C.3</a></td></tr>
+            <tr><td class="border border-gray-300 px-3 py-1">Pointing</td><td class="border border-gray-300 px-3 py-1">at most 0.4 km/s in V</td><td class="border border-gray-300 px-3 py-1">negligible</td><td class="border border-gray-300 px-3 py-1"><a href="#app-c3">C.3</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="space-y-2">
+        <h5 id="app-c1" class="font-semibold text-gray-800">C.1 Gas motions and line width</h5>
+        <p><strong>Line width.</strong> An HI line is never a sharp spike, because the
+        motions of the gas broaden it through the Doppler effect. The thermal motion of the
+        atoms alone gives a velocity spread of about 1 km/s in cold HI (around 100 K) and
+        about 8 km/s in warm HI (around 8000 K). Turbulence and the random motions of clouds
+        add to this, for a total velocity dispersion of about 9 km/s
+        (<a href="https://ui.adsabs.harvard.edu/abs/1995ApJ...448..138M">Malhotra 1995</a>).
+        The 6° beam widens the line further, because it collects gas from a range of
+        longitudes.</p>
+        <p>This broadening widens a peak without moving its centre. So measure velocities at
+        the <strong>centre of each peak</strong>, for example with a Gaussian fit, and not
+        at the outer edge of the profile, which lies 10 km/s or more further out. For the
+        rotation curve, V<sub>r,max</sub> is the centre of the highest-velocity
+        component.</p>
+        <p><strong>Streaming motions.</strong> What does move the centre is large-scale
+        streaming, which makes the gas depart from pure circular rotation by up to about 10
+        km/s peak to peak (<a href="https://doi.org/10.1086/522297">McClure-Griffiths &amp;
+        Dickey 2007</a>). Your points can therefore scatter around a smooth rotation curve
+        by several km/s, even if their error bars are smaller. That is a property of the
+        Galaxy, not a mistake in your measurement.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h5 id="app-c2" class="font-semibold text-gray-800">C.2 Galactic constants</h5>
+        <div class="overflow-x-auto">
+          <table class="text-sm border-collapse w-full max-w-2xl">
+            <thead>
+              <tr class="bg-gray-100"><th class="border border-gray-300 px-3 py-1 text-left">Set</th><th class="border border-gray-300 px-3 py-1 text-left">R₀ (kpc)</th><th class="border border-gray-300 px-3 py-1 text-left">V₀ (km/s)</th><th class="border border-gray-300 px-3 py-1 text-left">Source</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="border border-gray-300 px-3 py-1">IAU 1985</td><td class="border border-gray-300 px-3 py-1">8.5 (± 1.1)</td><td class="border border-gray-300 px-3 py-1">220 (± 20)</td><td class="border border-gray-300 px-3 py-1"><a href="https://ui.adsabs.harvard.edu/abs/1986MNRAS.221.1023K">Kerr &amp; Lynden-Bell 1986</a></td></tr>
+              <tr><td class="border border-gray-300 px-3 py-1">Modern</td><td class="border border-gray-300 px-3 py-1">8.15 ± 0.15</td><td class="border border-gray-300 px-3 py-1">236 ± 7</td><td class="border border-gray-300 px-3 py-1"><a href="https://doi.org/10.3847/1538-4357/ab4a11">Reid et al. 2019</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The IAU values are round numbers, chosen as a practical convention. The review
+        behind them averaged the determinations of the preceding decade and found 8.54 kpc
+        and 222 km/s. The ± values in brackets are the spread of those determinations. The
+        IAU values are still widely used, and match the convention of legacy HI surveys such
+        as LAB. The modern values lie within that spread, and stellar orbits around the
+        central black hole give a consistent R₀ = 8.18 kpc
+        (<a href="https://doi.org/10.1051/0004-6361/201935656">GRAVITY Collaboration
+        2019</a>).</p>
+        <p>Your choice affects all your results together. All distances, in both the
+        rotation curve and the map, scale with R₀. In the rotation curve, V also shifts by
+        ΔV₀ sin l, where ΔV₀ is the difference in V₀. So state which values you used, rather
+        than adding this to each error bar. You can also make the plot for both sets and
+        compare.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h5 id="app-c3" class="font-semibold text-gray-800">C.3 The instrument</h5>
+        <p><strong>Finding the centre of a peak.</strong> At the standard 2.5 MHz bandwidth
+        and 512 channels, each channel is 1.03 km/s wide. This limits how well two features
+        can be told apart, but not how precisely the centre of one feature can be found. A
+        Gaussian fitted to a clear peak can locate it to a fraction of a channel. The fit
+        reports this as a 1σ uncertainty, which comes from the noise in the spectrum (see
+        <a href="/support/manual#analysis">Spectral analysis tools</a> in the User's
+        manual).</p>
+        <p><strong>Receiver frequency.</strong> The receiver's internal oscillator is
+        specified to 2.5 ppm (see
+        <a href="/technical/calibration#frequency-reference">Frequency reference</a>). A
+        fractional frequency error gives a velocity error δv = c · δf / f, so this is
+        <strong>at most about 0.75 km/s</strong>. It shifts every peak in a spectrum by the
+        same amount, so it cancels when you compare velocities within one spectrum, but not
+        in absolute V<sub>LSR</sub>. The offset differs between telescopes and drifts slowly
+        with temperature. Between spectra from different times or telescopes you can
+        therefore treat it as an extra random error.</p>
+        <p><strong>LSR correction.</strong> <a href="/technical/calibration#vlsr">SALSA's
+        correction</a> leaves out the Earth's rotation and treats the Earth's orbit as a
+        circle. In the Galactic plane the two together give at most about 0.6 km/s, and
+        typically less than half of that, depending on the direction and the date. Like the
+        receiver offset, this shifts all peaks in a spectrum equally.</p>
+        <p><strong>Pointing.</strong> The rotor reads its position to 0.1°, far finer than
+        the 6° beam. In the rotation curve this changes R by at most 0.015 kpc and V by at
+        most 0.4 km/s.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h5 id="app-c4" class="font-semibold text-gray-800">C.4 Error bars for the rotation curve</h5>
+        <p>Give each V an error bar that combines the uncertainty of V<sub>r,max</sub> from
+        the fit with the receiver term:</p>
+        <div class="callout bg-gray-50 border-focus font-mono">
+          σ<sub>V</sub> = √(σ<sub>fit</sub>² + (0.75 km/s)²) &nbsp;&nbsp;&nbsp; (C.1)
+        </div>
+        <p>Using the largest possible receiver error is a cautious choice, and the other
+        instrumental terms are small enough to leave out. R needs no error bar, because it
+        has almost no random error. The uncertainty in R₀ and V₀ is systematic, and you
+        state it separately. Through equations 2.6 and 2.7 it becomes ΔR₀ sin l in R and ΔV₀
+        sin l in V, so it grows with longitude.</p>
+        <p><strong>Example.</strong> At l = 30° (sin l = 0.5) you measure V<sub>r,max</sub>
+        = 110 km/s, and the fit gives ± 1.5 km/s. Then σ<sub>V</sub> = √(1.5² + 0.75²) ≈ 1.7
+        km/s, and:</p>
+        <div class="overflow-x-auto">
+          <table class="text-sm border-collapse w-full max-w-2xl">
+            <thead>
+              <tr class="bg-gray-100"><th class="border border-gray-300 px-3 py-1 text-left"></th><th class="border border-gray-300 px-3 py-1 text-left">IAU 1985</th><th class="border border-gray-300 px-3 py-1 text-left">Modern</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="border border-gray-300 px-3 py-1">R = R₀ sin l</td><td class="border border-gray-300 px-3 py-1">8.5 × 0.5 = 4.25 kpc</td><td class="border border-gray-300 px-3 py-1">8.15 × 0.5 = 4.08 kpc</td></tr>
+              <tr><td class="border border-gray-300 px-3 py-1">V = V<sub>r,max</sub> + V₀ sin l</td><td class="border border-gray-300 px-3 py-1">110 + 220 × 0.5 = 220 km/s</td><td class="border border-gray-300 px-3 py-1">110 + 236 × 0.5 = 228 km/s</td></tr>
+              <tr><td class="border border-gray-300 px-3 py-1">Error bar in V (random)</td><td class="border border-gray-300 px-3 py-1">± 1.7 km/s</td><td class="border border-gray-300 px-3 py-1">± 1.7 km/s</td></tr>
+              <tr><td class="border border-gray-300 px-3 py-1">Systematic in R</td><td class="border border-gray-300 px-3 py-1">± 1.1 × 0.5 = ± 0.55 kpc</td><td class="border border-gray-300 px-3 py-1">± 0.15 × 0.5 ≈ ± 0.08 kpc</td></tr>
+              <tr><td class="border border-gray-300 px-3 py-1">Systematic in V</td><td class="border border-gray-300 px-3 py-1">± 20 × 0.5 = ± 10 km/s</td><td class="border border-gray-300 px-3 py-1">± 7 × 0.5 = ± 3.5 km/s</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>With the modern values you would write V = 228 ± 1.7 (random) ± 3.5 (systematic)
+        km/s at R = 4.08 ± 0.08 kpc. Only the random part belongs in the error bars. The
+        systematic part moves all points in the same direction, so it shifts or stretches
+        the whole curve rather than scattering the points.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h5 id="app-c5" class="font-semibold text-gray-800">C.5 Effect on the map</h5>
+        <p>In the map, a velocity error becomes a distance error. This is largest towards l
+        ≈ 0° and 180°, where the gas moves almost across the line of sight, so its radial
+        velocity says little about its distance. All distances also scale with R₀ (see
+        <a href="#app-c2">C.2</a>).</p>
+      </div>
+    </div>
+
   </details>
 
   <!-- Bibliography -->
@@ -655,9 +811,12 @@
       <li>Burton, W.B., in <em>Galactic and Extragalactic Radio Astronomy</em>, 1988, Verschuur G.L., Kellermann, K.I. (eds.), Springer-Verlag.</li>
       <li>Cohen-Tannoudji, C., Diu, B., Laloë, F., 1986, <em>Quantum Mechanics</em>, Vol. 1 and 2, Wiley-VCH. (See Chapters VII.C and XII.D about the hydrogen atom.)</li>
       <li>Ewen, H.I., Purcell, E.M., 1951, <em>Nature</em> 168, 356, "Radiation from galactic hydrogen at 1420 Mc/s".</li>
+      <li>GRAVITY Collaboration, 2019, <em>A&amp;A</em> 625, L10, "A geometric distance measurement to the Galactic center black hole with 0.3% uncertainty".</li>
       <li>Hulst, H.C. van de, Muller, C.A., Oort, J.H., 1954, <em>B.A.N.</em> 12, 117, "The spiral structure of the outer part of the galactic system derived from the hydrogen emission at 21-cm wavelength".</li>
       <li>Kerr, F.J., Lynden-Bell, D., 1986, <em>MNRAS</em> 221, 1023, "Review of galactic constants".</li>
       <li>Lang, K.R., 1999, <em>Astrophysical Formulae, Volume II: Space, Time, Matter, and Cosmology</em>, Springer-Verlag.</li>
+      <li>Malhotra, S., 1995, <em>ApJ</em> 448, 138, "The vertical distribution and kinematics of H I and mass models of the Galactic disk".</li>
+      <li>McClure-Griffiths, N.M., Dickey, J.M., 2007, <em>ApJ</em> 671, 427, "Milky Way kinematics. I. Measurements at the subcentral point of the fourth quadrant".</li>
       <li>Muller, C.A., Oort, J.H., 1951, <em>Nature</em> 168, 357, "The interstellar hydrogen line at 1420 Mc/s, and an estimate of galactic rotation".</li>
       <li>Peebles, P.J.E., 1992, <em>Quantum Mechanics</em>, Princeton University Press, p. 273–303.</li>
       <li>Reid, M.J., et al., 2019, <em>ApJ</em> 885, 131, "Trigonometric parallaxes of high-mass star-forming regions: our view of the Milky Way".</li>

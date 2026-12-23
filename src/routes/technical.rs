@@ -12,41 +12,26 @@ use crate::routes::index::render_main;
 pub fn routes() -> Router {
     Router::new()
         .route("/", get(get_technical))
+        .route("/receiver", get(get_receiver))
+        .route("/calibration", get(get_calibration))
+        .route("/data-formats", get(get_data_formats))
         .route("/rot2prog", get(get_rot2prog))
         .route("/lna", get(get_lna))
 }
 
-async fn get_rot2prog(
-    Extension(lang): Extension<Language>,
-    Extension(user): Extension<Option<User>>,
-    headers: HeaderMap,
-) -> impl IntoResponse {
-    let content = crate::routes::read_content_page(
-        "rot2prog",
-        lang,
-        "<p>ROT2PROG documentation not available.</p>",
-    );
-    let content = if headers.get("hx-request").is_some() {
+fn content_page(
+    name: &str,
+    fallback: &str,
+    lang: Language,
+    user: Option<User>,
+    headers: &HeaderMap,
+) -> Html<String> {
+    let content = crate::routes::read_content_page(name, lang, fallback);
+    Html(if headers.get("hx-request").is_some() {
         content
     } else {
         render_main(user, lang, content)
-    };
-    Html(content)
-}
-
-async fn get_lna(
-    Extension(lang): Extension<Language>,
-    Extension(user): Extension<Option<User>>,
-    headers: HeaderMap,
-) -> impl IntoResponse {
-    let content =
-        crate::routes::read_content_page("lna", lang, "<p>LNA documentation not available.</p>");
-    let content = if headers.get("hx-request").is_some() {
-        content
-    } else {
-        render_main(user, lang, content)
-    };
-    Html(content)
+    })
 }
 
 async fn get_technical(
@@ -54,15 +39,81 @@ async fn get_technical(
     Extension(user): Extension<Option<User>>,
     headers: HeaderMap,
 ) -> impl IntoResponse {
-    let content = crate::routes::read_content_page(
+    content_page(
         "technical",
-        lang,
         "<p>Technical information not available.</p>",
-    );
-    let content = if headers.get("hx-request").is_some() {
-        content
-    } else {
-        render_main(user, lang, content)
-    };
-    Html(content)
+        lang,
+        user,
+        &headers,
+    )
+}
+
+async fn get_receiver(
+    Extension(lang): Extension<Language>,
+    Extension(user): Extension<Option<User>>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    content_page(
+        "receiver",
+        "<p>Receiver documentation not available.</p>",
+        lang,
+        user,
+        &headers,
+    )
+}
+
+async fn get_calibration(
+    Extension(lang): Extension<Language>,
+    Extension(user): Extension<Option<User>>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    content_page(
+        "calibration",
+        "<p>Calibration documentation not available.</p>",
+        lang,
+        user,
+        &headers,
+    )
+}
+
+async fn get_data_formats(
+    Extension(lang): Extension<Language>,
+    Extension(user): Extension<Option<User>>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    content_page(
+        "data-formats",
+        "<p>Data format documentation not available.</p>",
+        lang,
+        user,
+        &headers,
+    )
+}
+
+async fn get_rot2prog(
+    Extension(lang): Extension<Language>,
+    Extension(user): Extension<Option<User>>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    content_page(
+        "rot2prog",
+        "<p>ROT2PROG documentation not available.</p>",
+        lang,
+        user,
+        &headers,
+    )
+}
+
+async fn get_lna(
+    Extension(lang): Extension<Language>,
+    Extension(user): Extension<Option<User>>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    content_page(
+        "lna",
+        "<p>LNA documentation not available.</p>",
+        lang,
+        user,
+        &headers,
+    )
 }

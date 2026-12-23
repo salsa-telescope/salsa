@@ -29,273 +29,6 @@ Onsala Space Observatory, 57°24'N, 11°55'E, approximately 5 m above sea level.
       </div>
 
       <div class="space-y-2">
-        <h3 id="tsys-calibration" class="text-lg font-semibold text-gray-800">System temperature calibration</h3>
-        <p>SALSA can observe in two modes: a raw total-power mode, and a
-frequency-switched mode in which a reference spectrum at an offset frequency is
-subtracted. In frequency-switched mode the output is the normalized difference
-(sig − ref) / ref, which is scaled to antenna temperature via
-T<sub>a</sub> = T<sub>sys</sub> · (sig − ref) / ref. The scale factor
-T<sub>sys</sub> was fixed by comparing a SALSA spectrum toward a bright HI region
-with the same region from the
-<a href="https://www.astro.uni-bonn.de/hisurvey/AllSky_profiles/">Bonn AllSky HI survey</a>
-(GASS/LAB), convolved to SALSA's 6° beam. Since the Bonn survey is on a calibrated
-brightness-temperature scale, matching the two (allowing for main-beam efficiency)
-yields T<sub>sys</sub> ≈ 300 K.</p>
-        <p>This is an approximate, single-point calibration and the absolute scale
-should be treated with caution. It assumes a fixed T<sub>sys</sub>, whereas the
-true value varies with elevation, ambient temperature and time, and it depends on
-the poorly known main-beam efficiency of the small holey dish and on stray
-radiation entering the sidelobes from sky-filling Galactic HI. A further caveat is
-the convolution itself: the Bonn server specifies that the requested effective
-FWHM should be below 1°, so asking for SALSA's 6° beam goes outside the survey's
-intended range — the resulting profile may miss flux or rest on an unreliable
-spatial mapping, adding further uncertainty to the comparison.</p>
-        <p><strong>Note:</strong> On 13 September 2026 the University of Bonn
-suspended external access to the HI survey server, after it was flooded by
-automated queries from AI bots. It is therefore no longer possible to download
-comparison spectra from it yourself. According to the
-<a href="https://www.astro.uni-bonn.de/hisurvey/AllSky_profiles/">notice on the server</a>,
-the surveys (EBHIS, HI4PI, GASS, LAB) remain available at AIfA in Bonn, and
-spectra can still be provided to interested users on request.</p>
-      </div>
-
-      <div class="space-y-2">
-        <h3 id="vlsr" class="text-lg font-semibold text-gray-800">Velocity reference frame (VLSR)</h3>
-        <p>Velocities measured from the 21 cm line are first relative to the
-telescope, which moves with the Earth and Sun. For galactic targets SALSA converts
-these to the Local Standard of Rest (LSR) frame so they are directly comparable
-with published HI data (see the experiments page for the concept). The correction
-is the sum of two terms: the Sun's 20 km/s motion toward the standard apex near
-Vega (RA 18ʰ, Dec +30°), projected onto the target direction, and the Earth's
-orbital motion about the Sun, approximated as a 30 km/s circular velocity. No
-correction is applied to non-galactic targets (Sun, satellites).</p>
-        <p>SALSA uses the classical "Standard Solar Motion" to define the LSR — the
-same convention as legacy HI surveys such as LAB — so velocities are directly
-comparable with those maps. The model is accurate to within the standard
-~1 km/s resolution (see <a href="#uncertainties">Measurement uncertainties</a>).</p>
-      </div>
-
-      <div class="space-y-2">
-        <h3 id="uncertainties" class="text-lg font-semibold text-gray-800">Measurement uncertainties</h3>
-        <p>There is no single published error budget for SALSA, but the main terms
-are known and are summarised here. It helps to sort them into two kinds.
-<em>Random</em> errors differ from one measurement to the next and average out
-over many measurements; noise, for example, also shrinks with longer
-integrations. <em>Systematic</em> errors shift every
-measurement in the same way and do not average out, however long you
-integrate.</p>
-
-        <h4 class="font-semibold text-gray-800">Velocity: resolution is not accuracy</h4>
-        <p>At the standard 2.5 MHz bandwidth and 512 channels, each channel is
-4.88 kHz wide, which is 1.03 km/s at the HI line. This channel width limits how well
-two features can be told apart. It does not limit how precisely the centre of one
-feature can be found. A Gaussian fitted to a clear peak can locate it to a
-fraction of a channel, and the fit reports this as a 1σ uncertainty (see
-<a href="/support/manual#analysis">Spectral analysis tools</a> in the User's
-manual). That uncertainty is random: it comes from the noise in the spectrum.</p>
-
-        <h4 class="font-semibold text-gray-800">Velocity: receiver frequency reference</h4>
-        <p>The USRP N210 tunes and samples using its internal crystal oscillator.
-SALSA currently runs it without an external 10 MHz reference. The manufacturer
-specifies the oscillator's accuracy as 2.5 ppm (parts per million). A fractional
-frequency error turns directly into a velocity error,
-δv = c · δf / f, so 2.5 ppm corresponds to <strong>at most about
-0.75 km/s</strong> (3.6 kHz at 1420.4 MHz). The real offset is
-unknown within that bound. It differs between the telescopes and drifts slowly
-with temperature. Within one spectrum it is in practice systematic: it shifts
-every peak by the same amount. In principle the offset can also drift during an
-integration, which would smear the lines slightly rather than shift them, but the
-2.5 ppm bound covers the oscillator's full temperature range, and over a few
-minutes the temperature changes far less than that. So it cancels when you compare velocities within a spectrum, but
-not in absolute V<sub>LSR</sub>. Over a set of spectra taken at different times,
-or with different telescopes, the drift makes the offset vary from spectrum to
-spectrum, so it can then be treated as an extra random error on each one.
-Spectra taken close together in time with the same telescope will share nearly
-the same offset. For strong HI peaks, where the fit uncertainty is well below
-1 km/s, this is often the largest instrumental term.</p>
-        <p>The rest of the observatory locks its receivers to a hydrogen maser, which
-is far more stable. Connecting the SALSA receivers to that reference is planned for
-the future, and would make this term negligible.</p>
-
-        <h4 class="font-semibold text-gray-800">Velocity: LSR correction</h4>
-        <p>The LSR correction described above leaves out the Earth's rotation, which
-contributes at most 0.25 km/s at Onsala. It also treats the Earth's orbit as a
-circle, which adds up to 0.7 km/s. Both terms depend on the direction and the
-date of the observation. Both are smaller than one channel, and like the receiver
-offset they shift all peaks in a spectrum equally.</p>
-
-        <h4 class="font-semibold text-gray-800">Interpreting HI spectra</h4>
-        <p>When you interpret HI spectra, whether a single spectrum or the rotation
-curve and map in the <a href="/experiments/hi">Milky Way lab</a>, the terms that
-come from the gas itself and from the method are usually much larger than the
-instrumental terms above:</p>
-        <ul class="list-disc pl-6 space-y-1">
-          <li><strong>Line width and gas motions.</strong> An HI line is never a sharp
-spike: the motions of the gas broaden it through the Doppler effect. The thermal
-motion of the atoms alone gives a velocity spread of about 1 km/s in cold HI
-(around 100 K) and about 8 km/s in warm HI (around 8000 K), and turbulence and
-the random motions of clouds add to this. In total the HI has a velocity
-dispersion of about 9 km/s (<a href="https://ui.adsabs.harvard.edu/abs/1995ApJ...448..138M">Malhotra 1995</a>). The 6° beam also widens the line, because it
-collects gas from a range of longitudes. This broadening widens a peak without
-moving its centre, so measure velocities at the centre of each peak, for example
-with a Gaussian fit. For the rotation curve, V<sub>r,max</sub> is the centre of
-the highest-velocity component. The outer edge of the profile would come out
-higher, by 10 km/s or more, because it includes the width of the line. What does
-move the centre is large-scale streaming motions, which make the gas depart from
-pure circular rotation by up to about 10 km/s peak to peak (<a href="https://doi.org/10.1086/522297">McClure-Griffiths &amp; Dickey 2007</a>). For the map, a
-velocity error becomes a distance error. This is largest towards l ≈ 0° and
-180°, where the gas moves almost across the line of sight, so its radial velocity
-says little about its distance.</li>
-          <li><strong>Galactic constants.</strong> The lab gives two sets of values for
-R₀ and V₀ to choose from. The first is R₀ = 8.5 kpc and V₀ = 220 km/s, the
-standard values adopted by IAU Commission 33 in 1985
-(<a href="https://ui.adsabs.harvard.edu/abs/1986MNRAS.221.1023K">Kerr &amp; Lynden-Bell 1986</a>). The review behind them took
-straight means of the determinations published in the preceding decade and found
-R₀ = 8.54 ± 1.1 kpc and V₀ = 222 ± 20 km/s. Here ± is the spread (standard
-deviation) of the individual determinations, which the authors preferred over the
-much smaller formal error of the mean because systematic errors dominated. The
-round values were then chosen as a practical convention. They are still
-widely used as a reference, and they match the convention of legacy HI surveys
-such as LAB. The second set,
-R₀ = 8.15 ± 0.15 kpc and V₀ = 236 ± 7 km/s (<a href="https://doi.org/10.3847/1538-4357/ab4a11">Reid et al. 2019</a>), comes
-from modern measurements, which fall within that spread. Stellar orbits around the
-central black hole give a consistent R₀ = 8.18 kpc
-(<a href="https://doi.org/10.1051/0004-6361/201935656">GRAVITY Collaboration 2019</a>). All distances, in both the
-rotation curve and the map, scale with R₀ (about 4 % between the old and modern
-values). In the rotation curve, V = V<sub>r,max</sub> + V₀ sin l also shifts by
-ΔV₀ sin l (up to about 16 km/s). This is systematic and moves all points
-together. State which values you used, rather than adding this to each error
-bar. You can also make the plot for both sets of constants.</li>
-          <li><strong>Pointing and rounding.</strong> The rotor reads its position to
-0.1°, far finer than the 6° beam. In the rotation curve this changes R by at most
-0.015 kpc and V by at most 0.4 km/s. Keep three significant figures in your
-results and rounding becomes negligible.</li>
-        </ul>
-
-        <h4 class="font-semibold text-gray-800">Rotation curve (tangent-point method)</h4>
-        <p>The tangent-point method in the
-<a href="/experiments/hi#s2-1">Milky Way lab</a> needs a tangent point,
-which only exists in Quadrants I and IV. Quadrant IV never rises above the
-horizon at Onsala, so the lab uses the first quadrant (0° &lt; l &lt; 90°). Close to
-l = 90° the tangent point lies close to the Sun, so V<sub>r,max</sub> is small,
-local gas dominates the spectrum, and V is set mostly by the assumed V₀.
-Within about 3 kpc of the centre (l ≲ 20°), the Galactic bar and the
-"3 kpc arm" make the gas move on elliptical orbits, so the assumption of circular
-rotation does not hold there; professional terminal-velocity studies leave this
-region out for that reason (<a href="https://doi.org/10.1086/522297">McClure-Griffiths &amp; Dickey 2007</a>).</p>
-        <p>In practice, give each V an error bar that combines the uncertainty of
-V<sub>r,max</sub> with the receiver term:
-σ<sub>V</sub> = √(σ<sub>fit</sub>² + (0.75 km/s)²). Using the worst-case
-0.75 km/s is a conservative choice. R has almost no random error, so it
-needs no error bar of its own; its uncertainty comes from the choice of R₀.</p>
-        <p>For example, suppose that at l = 30° you measure
-V<sub>r,max</sub> = 110 km/s, and the Gaussian fit gives ±1.5 km/s. With
-R₀ = 8.5 kpc and V₀ = 220 km/s (sin 30° = 0.5):</p>
-        <ul class="list-disc pl-6 space-y-1">
-          <li>R = 8.5 × 0.5 = 4.25 kpc</li>
-          <li>V = 110 + 220 × 0.5 = 220 km/s</li>
-          <li>σ<sub>V</sub> = √(1.5² + 0.75²) ≈ 1.7 km/s, so you plot
-V = 220 ± 1.7 km/s at R = 4.25 kpc.</li>
-          <li>The constants add a systematic uncertainty on top. Using the spread
-from 1986 (±1.1 kpc and ±20 km/s), R can be off by 0.5 × 1.1 = 0.55 kpc and V by
-0.5 × 20 = 10 km/s, so the full result is R = 4.25 ± 0.55 kpc and
-V = 220 ± 1.7 (random) ± 10 (systematic) km/s.</li>
-          <li>With the modern values (R₀ = 8.15 ± 0.15 kpc, V₀ = 236 ± 7 km/s), R can
-be off by 0.5 × 0.15 ≈ 0.08 kpc and V by 0.5 × 7 = 3.5 km/s, so the same
-measurement gives R = 4.08 ± 0.08 kpc and
-V = 228 ± 1.7 (random) ± 3.5 (systematic) km/s.</li>
-        </ul>
-        <p>The constants are multiplied by sin l because they enter through
-R = R₀ sin l and V₀ sin l (equations 2.6 and 2.7 in the lab). Only the part of
-the Sun's motion along the line of sight affects the measured velocity, and at the
-tangent point R is a side of a right-angled triangle with R₀ as its hypotenuse.
-Their effect therefore grows with longitude: at l = 60°, the same ±7 km/s in V₀
-gives about ±6 km/s in V.</p>
-        <p>Quote the random and systematic parts separately, as above. Only the
-random part belongs in the error bars: the systematic part moves every point in
-the same direction, so it shifts or stretches the whole curve rather than
-scattering the points.</p>
-
-        <h4 class="font-semibold text-gray-800">Amplitude</h4>
-        <p>The labs use only relative amplitudes, for example when the
-<a href="/experiments/sun">beam measurement</a> compares the Sun's power at
-different offsets. Relative amplitudes are reliable between spectra taken in one
-session with the same telescope and gain. Changing the gain changes the level by
-more than the nominal step (see <a href="#signal-path">Signal path and sampler</a>).
-The absolute scale in kelvin is much less certain (see
-<a href="#tsys-calibration">System temperature calibration</a>).</p>
-      </div>
-
-      <div class="space-y-2">
-        <h3 id="data-formats" class="text-lg font-semibold text-gray-800">Data formats</h3>
-        <p>Each observation in the archive can be downloaded as CSV or FITS. Both
-files hold the spectrum as recorded, before any baseline correction made in the
-chart, and the same description of how it was taken. A setting that was not
-recorded is left out rather than given a default: observations from before
-v1.3.12 have no receiver settings, and those from before v1.5.46 no software
-version or system temperature.</p>
-        <p><strong>Units.</strong> In frequency-switched mode the spectrum is antenna
-temperature in kelvin (see <a href="#tsys-calibration">System temperature
-calibration</a>). In raw mode it is the received power as a fraction of the
-digitiser's full scale, with no physical unit; only relative values are meaningful,
-between spectra taken with the same telescope and gain. The FITS file has a
-<code>BUNIT</code> only in frequency-switched mode, and a <code>COMMENT</code>
-saying the unit otherwise.</p>
-        <p><strong>CSV.</strong> Header lines start with <code>#</code> and are
-followed by a line of column names and one row per channel. The columns are
-<code>frequency_hz</code>, <code>amplitude</code> and, for galactic targets,
-<code>vlsr_mps</code>: the radial velocity relative to the LSR for the HI rest
-frequency, in m/s, with the <em>VLSR correction</em> from the header already
-included (see <a href="#vlsr">Velocity reference frame</a>). The header gives the
-telescope, the start time in UTC, the coordinate system and target in degrees, the
-commanded azimuth and elevation at the start, the integration time in seconds, and
-then the settings listed in the table below, with the same meaning and the unit
-written after the value.</p>
-        <p><strong>FITS.</strong> One primary HDU with the spectrum as 32-bit
-floats along axis 1. The frequency of channel <em>i</em> (counted from 1) is
-<code>CRVAL1 + (i − 1) · CDELT1</code> in Hz. Axes 2 and 3 have length one and
-give the target: <code>GLON</code>/<code>GLAT</code> for galactic,
-<code>RA</code>/<code>DEC</code> (J2000) for equatorial, and
-<code>CLON</code>/<code>CLAT</code> holding azimuth and elevation for horizontal,
-Sun and satellite targets. The other keywords are:</p>
-        <div class="overflow-x-auto">
-          <table class="text-sm w-full border-collapse">
-            <thead>
-              <tr class="border-b border-gray-300 text-left text-gray-800">
-                <th class="pr-4 py-2">Keyword</th>
-                <th class="pr-4 py-2">Meaning</th>
-                <th class="py-2">Defined by</th>
-              </tr>
-            </thead>
-            <tbody class="text-gray-700">
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">TELESCOP</td><td class="pr-4 py-2">Telescope name</td><td class="py-2">FITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">DATE-OBS</td><td class="pr-4 py-2">Start of the observation (UTC)</td><td class="py-2">FITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">DATE</td><td class="pr-4 py-2">When the file was written (UTC)</td><td class="py-2">FITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">EXPOSURE</td><td class="pr-4 py-2">Integration time (s)</td><td class="py-2">SDFITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">OBSTIME</td><td class="pr-4 py-2">Integration time (s), kept for older scripts</td><td class="py-2">SALSA</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">BUNIT</td><td class="pr-4 py-2"><code>K</code>, frequency-switched mode only</td><td class="py-2">FITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">RESTFRQ</td><td class="pr-4 py-2">HI rest frequency (Hz), whatever the target</td><td class="py-2">FITS WCS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">OBSMODE</td><td class="pr-4 py-2">Observation mode: <code>FreqSwitched</code> or <code>Raw</code></td><td class="py-2">SDFITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">OBSFREQ</td><td class="pr-4 py-2">Centre frequency (Hz)</td><td class="py-2">SDFITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">FSWFREQ</td><td class="pr-4 py-2">Reference frequency of the frequency switching (Hz), frequency-switched mode only</td><td class="py-2">SALSA</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">BANDWID</td><td class="pr-4 py-2">Bandwidth (Hz)</td><td class="py-2">SDFITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">RXGAIN</td><td class="pr-4 py-2">Nominal receiver gain (dB); see <a href="#signal-path">Signal path and sampler</a> for how it differs from the realised gain</td><td class="py-2">SALSA</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">RFIFILT</td><td class="pr-4 py-2"><code>T</code> if the RFI filter was on; a <code>HISTORY</code> entry then describes it</td><td class="py-2">SALSA</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">TSYS</td><td class="pr-4 py-2">System temperature the spectrum was scaled by (K), frequency-switched mode only</td><td class="py-2">SDFITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">AZIMUTH, ELEVATIO</td><td class="pr-4 py-2">Commanded direction at the start, offsets included (degrees)</td><td class="py-2">SDFITS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">AZOFFSET, ELOFFSET</td><td class="pr-4 py-2">Pointing offsets (degrees), only when not zero</td><td class="py-2">SALSA</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">VELOSYS, SPECSYS</td><td class="pr-4 py-2">LSR velocity correction (m/s) and <code>LSRK</code>, galactic targets only</td><td class="py-2">FITS WCS</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">VELO-LSR</td><td class="pr-4 py-2">The same correction in km/s, for older software</td><td class="py-2">Legacy</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">CREATOR</td><td class="pr-4 py-2">SALSA version that recorded the observation</td><td class="py-2">Common convention</td></tr>
-              <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">HISTORY, COMMENT</td><td class="pr-4 py-2">Processing applied, and notes such as the unit of a raw spectrum</td><td class="py-2">FITS</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>SDFITS is the single-dish FITS convention used by, among others, the
-Green Bank Telescope. The keywords marked SALSA are specific to this site.</p>
-      </div>
-
-      <div class="space-y-2">
         <h3 class="text-lg font-semibold text-gray-800">Dish, horn and optics</h3>
 	<p>The dish is 2.3 m in diameter. The surface has holes of about 5 mm
 in diameter, letting air through to reduce wind resistance. The holes do limit
@@ -309,8 +42,19 @@ below.</p>
 
       <div class="space-y-2">
         <h3 id="signal-path" class="text-lg font-semibold text-gray-800">Signal path and sampler</h3>
-        <p>The incoming electromagnetic waves are reflected in the parabolic dish and summed coherently (in-phase for 21 cm wavelength) at the feed horn. Inside the horn is a small (5 cm) metal probe which is the actual antenna, sensitive to a single linear polarisation. The probe has an N-type connector on the outside of the horn, and a short (30 cm) CNT-400 cable connects it to a small box mounted on the horn. This box contains a Low Noise Amplifier (LNA) with a Bias-T that feeds the LNA 12 V DC through the coax. On Vale and Brage the LNA is custom built by Tommy Henderson at AGO in the US, with built-in bandpass filters (see the <a href="/technical/lna">LNA page</a>). Torre currently has a <a href="https://www.radioastronomysupplies.com/">Radio Astronomy Supplies</a> wide-band LNA instead (1–2.4 GHz, 30 dB gain, 0.6 dB noise figure) — the same model as the second stage described below — with no filter. Torre's passband is therefore much flatter across 1–2 GHz, which makes it the best choice above 1620 MHz, but it is also more exposed to strong interference outside the band, so its spectra can be noisier.</p>
-        <p>After the LNA, the signal travels down the telescope through approximately 10 m of RG-400 cable to a junction box. Here a second Bias-T injects the 12 V supply onto the cable feeding the LNA above. On most of the antennas the Bias-Ts are <a href="https://www.minicircuits.com/WebStore/dashboard.html?model=ZFBT-352-FT%2B">Mini-Circuits ZFBT-352-FT+</a> (300–3500 MHz). After the junction box, the signal continues via approximately 30 m of CNT-400 coax into the building where the sampler is located. In the rack, immediately before the sampler, the signal passes through a second amplification stage: a <a href="https://www.radioastronomysupplies.com/">Radio Astronomy Supplies</a> wide-band LNA (WBLNA) covering 1–2.4 GHz, specified by the manufacturer at 30 dB gain and 0.6 dB noise figure, with N-type connectors and powered from 12 V DC. This extra gain ahead of the sampler allows the USRP to be run at a lower gain setting, where the spurious signals it generates internally stay below the noise. The wide-band LNA has no filtering of its own. On Vale and Brage it sits behind the bandpass filter in the horn LNA, so the out-of-band interference reaching it has already been suppressed; on Torre there is no such filter. The sampler is a <a href="https://files.ettus.com/manual/page_usrp2.html">USRP N210</a> equipped with a <a href="https://kb.ettus.com/DBSRX2">DBSRX2</a> daughter board, which digitizes the waveform and sends samples via 1 Gbps Ethernet to the control computer. The DBSRX2 card covers 0.8–2.3 GHz, but due to strong interference above 1.8 GHz the AGO LNAs on Vale and Brage include additional filters. They are recommended for 1350–1620 MHz; the web interface allows up to 1700 MHz, but on these two telescopes the gain falls steeply above 1620 MHz (see the <a href="/technical/lna">LNA page</a>), so only strong sources such as the Sun or satellites are practical there. The USRP supports up to 25 MHz instantaneous bandwidth; for standard HI observations the default 2.5 MHz is sufficient. At bandwidths up to 5 MHz the samples are sent as 16-bit I/Q; at 12.5 and 25 MHz they are sent as 8-bit, because the samplers of all three telescopes share a single 1 Gbps link to the control computer, and in 16-bit one 25 MHz stream alone would nearly fill it. Before each 8-bit observation, a short measurement of the incoming signal sets the 8-bit scale so that the signal sits at about 20 counts RMS out of ±127. Wide-band signals, GNSS included, are noise-like, so the quantization noise this adds lies about 37 dB below the signal, and spectra are scaled back to the same units as at 16-bit. Only one telescope at a time can observe at 25 MHz; with that rule, every combination of bandwidths on the three telescopes fits on the link, and a second 25 MHz observation is refused with a message suggesting a narrower bandwidth. Both bandwidth and channel resolution are selectable by the user. The DBSRX2 has a software-controlled gain range of 0–88 dB (73 dB RF gain plus 15 dB baseband gain); the ADC saturates at roughly −10 to 0 dBm at the SMA input depending on gain setting, so the total in-band power should be kept around −20 to −30 dBm for clean linear operation. The gain setting is nominal rather than exact: measurements on 2026-07-27 give about 1.14 dB of realised gain change per nominal dB — a nominal 10 dB step measured 11.25 dB on Vale and a nominal 20 dB step measured 23.0 dB on Brage. Levels taken at different gain settings should therefore be compared using the measured step, not the nominal one.</p>
+        <p>The dish focuses the radio waves on a feed horn, where a small metal probe picks
+        up a single linear polarisation. A low noise amplifier (LNA) at the horn amplifies
+        the signal before it is sent through about 40 m of coaxial cable into the building.
+        On Vale and Brage this LNA has built-in bandpass filters, recommended for 1350–1620
+        MHz (see the <a href="/technical/lna">LNA page</a>). Torre currently has an
+        unfiltered wide-band LNA, which makes it the best choice above 1620 MHz but more
+        exposed to interference.</p>
+        <p>In the rack, a second amplifier raises the signal again before a USRP N210
+        software-defined radio digitises it and sends the samples to the control computer.
+        The bandwidth can be up to 25 MHz, on one telescope at a time; the default 2.5 MHz
+        is sufficient for standard HI observations. The
+        <a href="/technical/receiver">Receiver page</a> describes each part in detail,
+        including the sample format and how the gain setting relates to the real gain.</p>
       </div>
 
       <div class="space-y-2">
@@ -337,6 +81,23 @@ below.</p>
         <p>The rotor and controller are manufactured by <a href="http://spid.net.pl">SPID Elektronik</a>. The rotor model is <a href="/Manual-BIG-RAS-HR-EN.pdf">BIG RAS/HR</a> with 0.1 degrees resolution and 1.5 degrees / second rotation speed. The rotor is powered by a <a href="/SPID_MD-0x_MANUAL_ENG.pdf">MD01</a> control unit which also reads the current rotor position. The MD01 accepts azimuth/elevation commands via the ROT2PROG protocol over a TCP connection. All coordinate conversions (galactic, equatorial, horizontal) are handled by the SALSA webserver before commanding the rotor.</p>
 
         <p>The MD01 has its own software limits allowing roughly 10° of travel past each end of the azimuth range, to protect the feed cabling from being wound up. The SALSA webserver never commands an azimuth outside 0–360°, so this margin is not used in normal operation and the rotor never reports a position outside that range either. The practical consequence is for observers rather than for the hardware: a target whose azimuth crosses due north cannot be followed straight through 0°/360°, and the telescope has to unwind nearly a full turn the other way before tracking resumes.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="text-lg font-semibold text-gray-800">Using the data</h3>
+        <ul class="list-disc pl-6 space-y-2">
+          <li><span id="tsys-calibration"></span><span id="vlsr"></span><a href="/technical/calibration">Calibration</a>:
+          frequency-switched spectra are scaled to antenna temperature with a fixed
+          T<sub>sys</sub> of 300 K, which is approximate, and velocities of galactic
+          targets are given relative to the Local Standard of Rest. The page describes
+          both, and the receiver's frequency reference.</li>
+          <li id="uncertainties"><a href="/experiments/hi#app-c">Measurement uncertainties</a>:
+          how accurate velocities, rotation curves and maps made from HI spectra are, in
+          Appendix C of the Milky Way lab.</li>
+          <li id="data-formats"><a href="/technical/data-formats">Data formats</a>:
+          the units, columns and keywords of the CSV and FITS files in the observation
+          archive.</li>
+        </ul>
       </div>
 
     </div>

@@ -26,8 +26,8 @@
       Four custom AGO 20cm VLNA units with integrated bandpass filters were built by Tommy Henderson (WD5AGO).
       The design addresses a key challenge: a standard 50-ohm bandpass filter placed before an LNA
       adds 0.6–1 dB of loss, degrading the noise figure. These units solve this by using an input
-      cavity filter matched directly to the transistor, keeping the noise figure below 0.5 dB
-      despite the input filtering.
+      cavity filter matched directly to the transistor, keeping the noise figure at about 0.45–0.6 dB
+      across 1400–1600 MHz despite the input filtering.
     </p>
     <p>
       Each unit's internal signal path is: input cavity filter → higher-IP transistor stages
@@ -51,6 +51,12 @@
       <p><strong>Power supply:</strong> 11–20 VDC, ~145 mA (±10 mA)</p>
       <p><strong>Connectors:</strong> SMA female input and output (LNA); SMA-M/SMA-F (external filter)</p>
     </div>
+    <p class="text-gray-700 text-sm">
+      The table is for one unit (SN 26-3-1), from the sweep below. Its gain is within 3 dB
+      of the peak from about 1300 to 1500 MHz, and at the upper end of the recommended
+      range it is about 10 dB below the peak. The sweep stops at 2 GHz; the figures above
+      that, the variation between units and the output IP are the builder's own.
+    </p>
     <div class="overflow-x-auto">
       <table class="text-sm border-collapse w-full">
         <thead>
@@ -66,7 +72,7 @@
             <td class="border border-gray-300 px-3 py-2">1230 MHz</td>
             <td class="border border-gray-300 px-3 py-2">−2.75 dB</td>
             <td class="border border-gray-300 px-3 py-2">—</td>
-            <td class="border border-gray-300 px-3 py-2">Filter 3-dB point</td>
+            <td class="border border-gray-300 px-3 py-2">About 32 dB below peak</td>
           </tr>
           <tr class="bg-gray-50">
             <td class="border border-gray-300 px-3 py-2">1385 MHz</td>
@@ -106,15 +112,15 @@
           </tr>
           <tr class="bg-gray-50">
             <td class="border border-gray-300 px-3 py-2">1750 MHz</td>
-            <td class="border border-gray-300 px-3 py-2">−2.75 dB</td>
+            <td class="border border-gray-300 px-3 py-2">~−1 dB</td>
             <td class="border border-gray-300 px-3 py-2">—</td>
-            <td class="border border-gray-300 px-3 py-2">Filter 3-dB point</td>
+            <td class="border border-gray-300 px-3 py-2">About 30 dB below peak (read from plot)</td>
           </tr>
           <tr>
             <td class="border border-gray-300 px-3 py-2">&gt;2000 MHz</td>
             <td class="border border-gray-300 px-3 py-2">&lt;−40 dB</td>
             <td class="border border-gray-300 px-3 py-2">—</td>
-            <td class="border border-gray-300 px-3 py-2">Out-of-band rejection</td>
+            <td class="border border-gray-300 px-3 py-2">Out-of-band rejection (builder's figure)</td>
           </tr>
         </tbody>
       </table>
