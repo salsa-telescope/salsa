@@ -224,6 +224,14 @@
       frekvenser. Frekvensen skiftas upp eller ner när signalen når
       oss, beroende på om gasmolnet vi observerar närmar sig eller
       avlägsnar sig från oss.</p>
+      <p>Linjen från ett gasmoln är aldrig en skarp topp i spektrumet, eftersom gasen inuti
+      molnet också rör sig. Atomernas termiska rörelse ger ensam en hastighetsspridning på
+      cirka 1 km/s i kallt väte (runt 100 K) och cirka 8 km/s i varmt väte (runt 8000 K).
+      Med turbulens och molnens slumpmässiga rörelser blir den totala spridningen cirka
+      9 km/s
+      (<a href="https://ui.adsabs.harvard.edu/abs/1995ApJ...448..138M">Malhotra 1995</a>).
+      SALSA:s 6° breda lob breddar topparna ytterligare, eftersom den samlar in gas från ett
+      intervall av riktningar.</p>
     </div>
 
     <div class="space-y-3">
@@ -287,12 +295,13 @@
       </table>
       <p>Två uppsättningar värden för R₀ och V₀ används. IAU:s standardvärden
       från 1985, R₀ = 8,5 kpc och V₀ = 220 km/s (<a href="https://ui.adsabs.harvard.edu/abs/1986MNRAS.221.1023K">Kerr &amp; Lynden-Bell 1986</a>), används
-      fortfarande ofta för jämförelser mellan studier. Moderna mätningar ger
+      fortfarande ofta för jämförelser mellan studier. De är avrundade tal, valda som en konvention; mätningarna bakom dem har en
+      spridning på ± 1,1 kpc och ± 20 km/s. Moderna mätningar ger
       R₀ = 8,15 ± 0,15 kpc och V₀ = 236 ± 7 km/s (<a href="https://doi.org/10.3847/1538-4357/ab4a11">Reid m.fl. 2019</a>). Du kan använda
       vilken uppsättning du vill, men använd samma genom hela arbetet och ange vilken
       du har valt. Exempelfigurerna med SALSA-data i den här laborationen (Fig. 2.3
       och 2.5) använder IAU-värdena. Hur valet påverkar dina resultat beskrivs i
-      <a href="#app-c2">appendix C.2</a>.</p>
+      <a href="#app-c">appendix C</a>.</p>
 
       <figure class="my-4 max-w-md">
         <img src="/experiments-hi/galgeom.png" alt="Galaxens geometri" class="rounded border border-gray-200 w-full">
@@ -411,7 +420,7 @@
         med resultaten i appendix A, och jämföra dina uppmätta spektra med referensdata
         från storskaliga HI-kartläggningar (se <a href="/technical#tsys-calibration">Tekniska specifikationer</a>).
         Ge varje V en felstapel;
-        <a href="#app-c4">appendix C.4</a> har formeln och ett räkneexempel.</p>
+        <a href="#app-c-curve">appendix C</a> har ett räkneexempel.</p>
         <figure class="my-4 max-w-md">
           <img src="/experiments-hi/SALSA_rotcurve.png" alt="Exempel på rotationskurva uppmätt med SALSA" class="rounded border border-gray-200 w-full">
           <figcaption class="text-sm text-gray-500 mt-1"><strong>Fig. 2.3.</strong> Exempel på en rotationskurva uppmätt med SALSA.</figcaption>
@@ -536,8 +545,9 @@
         <p>När du har en lista med uppmätta hastigheter för flera longituder kan du
         använda ekvation 2.12 för att hitta molnens positioner. Notera att observationer i
         kvadrant I eller IV kan kräva ytterligare observationer för att lösa eventuella
-        avståndstvetydigheter, som diskuterades i föregående avsnitt. Hur fel i hastighet och
-        i R₀ påverkar positionerna beskrivs i <a href="#app-c5">appendix C.5</a>.</p>
+        avståndstvetydigheter, som diskuterades i föregående avsnitt. I
+        <a href="#app-c-map">appendix C</a> finns ett exempel på hur du beräknar osäkerheten i
+        en position.</p>
         <p>För den slutliga kartan kan du använda ditt favoritplottprogram. Återigen är en
         enkel gratis lösning det Excel-liknande programmet LibreOffice Calc, där
         du lägger dina beräknade positioner (x, y) i ett kalkylark och plottar
@@ -654,149 +664,69 @@
 
     <div class="space-y-4">
       <h4 id="app-c" class="text-lg font-semibold text-gray-800">C. Osäkerheter i HI-mätningar</h4>
-      <p>Det finns två sorters fel. <em>Slumpmässiga</em> fel varierar från en mätning
-      till nästa och jämnas ut över många mätningar. <em>Systematiska</em> fel förskjuter
-      varje mätning på samma sätt och försvinner inte i medelvärdet, hur länge du än
-      integrerar. Tabellen visar de viktigaste bidragen för HI-mätningar med SALSA. Själva
-      gasen och de galaktiska konstanterna betyder oftast mycket mer än instrumentet.</p>
-      <div class="overflow-x-auto">
-        <table class="text-sm border-collapse w-full max-w-4xl">
-          <thead>
-            <tr class="bg-gray-100"><th class="border border-gray-300 px-3 py-1 text-left">Källa</th><th class="border border-gray-300 px-3 py-1 text-left">Storlek</th><th class="border border-gray-300 px-3 py-1 text-left">Sort</th><th class="border border-gray-300 px-3 py-1 text-left">Se</th></tr>
-          </thead>
-          <tbody>
-            <tr><td class="border border-gray-300 px-3 py-1">Gasens strömningsrörelser</td><td class="border border-gray-300 px-3 py-1">cirka 10 km/s mellan topp och dal, kanske mer</td><td class="border border-gray-300 px-3 py-1">verkliga rörelser, som sprider punkterna kring en jämn kurva</td><td class="border border-gray-300 px-3 py-1"><a href="#app-c1">C.1</a></td></tr>
-            <tr><td class="border border-gray-300 px-3 py-1">Galaktiska konstanter R₀ och V₀</td><td class="border border-gray-300 px-3 py-1">cirka 4 % i avstånd och upp till 16 km/s i V mellan de två uppsättningarna</td><td class="border border-gray-300 px-3 py-1">systematiskt</td><td class="border border-gray-300 px-3 py-1"><a href="#app-c2">C.2</a></td></tr>
-            <tr><td class="border border-gray-300 px-3 py-1">Att hitta mitten av en topp</td><td class="border border-gray-300 px-3 py-1">anges av gaussanpassningen</td><td class="border border-gray-300 px-3 py-1">slumpmässigt</td><td class="border border-gray-300 px-3 py-1"><a href="#app-c3">C.3</a></td></tr>
-            <tr><td class="border border-gray-300 px-3 py-1">Mottagarens frekvens</td><td class="border border-gray-300 px-3 py-1">högst cirka 0,75 km/s</td><td class="border border-gray-300 px-3 py-1">samma för alla toppar i ett spektrum, varierar mellan spektra</td><td class="border border-gray-300 px-3 py-1"><a href="#app-c3">C.3</a></td></tr>
-            <tr><td class="border border-gray-300 px-3 py-1">LSR-korrektionen</td><td class="border border-gray-300 px-3 py-1">högst cirka 0,6 km/s</td><td class="border border-gray-300 px-3 py-1">samma för alla toppar i ett spektrum, varierar med riktning och datum</td><td class="border border-gray-300 px-3 py-1"><a href="#app-c3">C.3</a></td></tr>
-            <tr><td class="border border-gray-300 px-3 py-1">Riktning</td><td class="border border-gray-300 px-3 py-1">högst 0,4 km/s i V</td><td class="border border-gray-300 px-3 py-1">försumbart</td><td class="border border-gray-300 px-3 py-1"><a href="#app-c3">C.3</a></td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="space-y-2">
-        <h5 id="app-c1" class="font-semibold text-gray-800">C.1 Gasens rörelser och linjebredd</h5>
-        <p><strong>Linjebredd.</strong> En HI-linje är aldrig en skarp topp, eftersom gasens
-        rörelser breddar den genom dopplereffekten. Atomernas termiska rörelse ger ensam en
-        hastighetsspridning på cirka 1 km/s i kall HI (runt 100 K) och cirka 8 km/s i varm
-        HI (runt 8000 K). Turbulens och molnens slumpmässiga rörelser bidrar ytterligare,
-        och totalt blir hastighetsspridningen cirka 9 km/s
-        (<a href="https://ui.adsabs.harvard.edu/abs/1995ApJ...448..138M">Malhotra 1995</a>).
-        Den 6° breda loben breddar linjen ännu mer, eftersom den samlar in gas från ett
-        intervall av longituder.</p>
-        <p>Den här breddningen gör en topp bredare utan att flytta dess mitt. Mät därför
-        hastigheter vid <strong>mitten av varje topp</strong>, till exempel med en
-        gaussanpassning, och inte vid profilens yttre kant, som ligger 10 km/s eller mer
-        längre ut. För rotationskurvan är V<sub>r,max</sub> mitten av komponenten med högst
-        hastighet.</p>
-        <p><strong>Strömningsrörelser.</strong> Det som däremot flyttar mitten är
-        storskaliga strömningsrörelser, som gör att gasen avviker från ren cirkulär rotation. I
-        fjärde kvadranten är det cirka 10 km/s mellan topp och dal, och det kan vara mer i
-        första kvadranten, där du observerar
+      <p>Analysen i den här laborationen använder bara hastigheterna i spektra, inte
+      intensitetsskalan. Det här appendixet handlar därför bara om noggrannheten i
+      hastigheterna och i de resultat som beräknas från dem. Läs hela appendixet
+      för att förstå den totala osäkerheten i dina resultat.</p>
+      <p>Felen kan delas in i tre grupper:</p>
+      <ol class="list-decimal pl-6 space-y-2">
+        <li><strong>Instrumentella fel</strong> kommer från teleskopet och dess mjukvara
+        och har tre delar: mottagarens frekvensnoggrannhet (högst cirka 0,75 km/s),
+        förenklingar i LSR-korrektionen (högst cirka 0,6 km/s) och teleskopets riktning. De
+        två första ger hastighetsnoggrannheten på cirka ±1 km/s i
+        <a href="/technical#key-specifications">Nyckelspecifikationer</a>.
+        Riktningsnoggrannheten på cirka 0,5° betyder att du kan se gas vid en något annan
+        longitud än du tänkt, vilket motsvarar högst cirka 2 km/s i rotationskurvan. De tre
+        är oberoende av varandra och adderas därför kvadratiskt:
+        √(0,75² + 0,6² + 2²) ≈ 2,2 km/s. Det <strong>totala instrumentella felet</strong> är
+        alltså cirka <strong>±2 km/s</strong>.</li>
+        <li><strong>Dataanalysfel</strong> uppstår när du bestämmer hastigheten för varje
+        topp i ett spektrum. Ett bra sätt är att anpassa gausskurvor, till exempel med
+        <a href="/support/manual#analysis">analysverktygen</a> i observationsarkivet. Vid
+        standardinställningen 2,5 MHz bandbredd och 512 kanaler är varje kanal 1,03 km/s
+        bred. Det begränsar hur väl två toppar kan särskiljas, men mitten av en tydlig topp
+        kan bestämmas till en bråkdel av en kanal. Anpassningen anger detta som en
+        1σ-osäkerhet, som kommer från bruset i spektrumet. Ett typiskt värde att använda är
+        <strong>±1 km/s</strong>, men den verkliga osäkerheten varierar från anpassning till
+        anpassning. Kontrollera alltid osäkerheten som anpassningen ger för den topp du
+        använder, till exempel komponent G2 i ditt spektrum. Toppar som överlappar kan ha större fel, eftersom resultatet då beror på hur många gausskurvor
+        du väljer.</li>
+        <li><strong>Modell- och antagandefel</strong> kommer från hur du räknar om
+        hastigheter till en rotationskurva och en karta. Modellen antar att gasen rör sig i
+        cirklar runt Vintergatans centrum, men verklig gas har också strömningsrörelser på
+        cirka <strong>±5 km/s</strong>, och kanske mer i första kvadranten
         (<a href="https://doi.org/10.1086/522297">McClure-Griffiths &amp; Dickey 2007</a>).
-        Dina punkter kan därför spridas kring en jämn rotationskurva med flera km/s, även om
-        felstaplarna är mindre. Det är en egenskap hos Vintergatan, inte ett fel i din
-        mätning.</p>
-      </div>
+        Dina punkter kan därför spridas kring en jämn kurva. Det är en egenskap hos
+        Vintergatan, inte ett fel i din mätning. Du måste också välja värden på R₀ och V₀,
+        som har egna osäkerheter: <strong>8,5 ± 1,1 kpc</strong> och
+        <strong>220 ± 20 km/s</strong> för IAU-värdena, eller <strong>8,15 ± 0,15 kpc</strong>
+        och <strong>236 ± 7 km/s</strong> för de moderna värdena (se
+        <a href="#s2-1">avsnitt 2.1</a>). Ett fel i R₀ skalar alla avstånd, och ett fel i V₀
+        förskjuter V i rotationskurvan med upp till lika mycket.</li>
+      </ol>
 
       <div class="space-y-2">
-        <h5 id="app-c2" class="font-semibold text-gray-800">C.2 Galaktiska konstanter</h5>
-        <div class="overflow-x-auto">
-          <table class="text-sm border-collapse w-full max-w-2xl">
-            <thead>
-              <tr class="bg-gray-100"><th class="border border-gray-300 px-3 py-1 text-left">Uppsättning</th><th class="border border-gray-300 px-3 py-1 text-left">R₀ (kpc)</th><th class="border border-gray-300 px-3 py-1 text-left">V₀ (km/s)</th><th class="border border-gray-300 px-3 py-1 text-left">Källa</th></tr>
-            </thead>
-            <tbody>
-              <tr><td class="border border-gray-300 px-3 py-1">IAU 1985</td><td class="border border-gray-300 px-3 py-1">8,5 (± 1,1)</td><td class="border border-gray-300 px-3 py-1">220 (± 20)</td><td class="border border-gray-300 px-3 py-1"><a href="https://ui.adsabs.harvard.edu/abs/1986MNRAS.221.1023K">Kerr &amp; Lynden-Bell 1986</a></td></tr>
-              <tr><td class="border border-gray-300 px-3 py-1">Moderna</td><td class="border border-gray-300 px-3 py-1">8,15 ± 0,15</td><td class="border border-gray-300 px-3 py-1">236 ± 7</td><td class="border border-gray-300 px-3 py-1"><a href="https://doi.org/10.3847/1538-4357/ab4a11">Reid m.fl. 2019</a></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>IAU-värdena är avrundade tal, valda som en praktisk konvention. Översikten bakom
-        dem tog medelvärdet av det föregående decenniets bestämningar och fann 8,54 kpc och
-        222 km/s. ±-värdena inom parentes är spridningen hos de bestämningarna. IAU-värdena
-        används fortfarande ofta och följer samma konvention som äldre HI-kartläggningar som
-        LAB. De moderna värdena ligger inom den spridningen, och stjärnbanor runt det
-        centrala svarta hålet ger ett förenligt R₀ = 8,18 kpc
-        (<a href="https://doi.org/10.1051/0004-6361/201935656">GRAVITY Collaboration
-        2019</a>).</p>
-        <p>Ditt val påverkar alla dina resultat på en gång. Alla avstånd, både i
-        rotationskurvan och i kartan, skalar med R₀. I rotationskurvan förskjuts dessutom V
-        med ΔV₀ sin l, där ΔV₀ är skillnaden i V₀. Ange därför vilka värden du har använt, i
-        stället för att lägga till detta i varje felstapel. Du kan också göra diagrammet för
-        båda uppsättningarna och jämföra.</p>
-      </div>
-
-      <div class="space-y-2">
-        <h5 id="app-c3" class="font-semibold text-gray-800">C.3 Instrumentet</h5>
-        <p><strong>Att hitta mitten av en topp.</strong> Vid standardinställningen 2,5 MHz
-        bandbredd och 512 kanaler är varje kanal 1,03 km/s bred. Det begränsar hur väl två
-        strukturer kan särskiljas, men inte hur noggrant mitten av en enskild topp kan
-        bestämmas. En gaussanpassning till en tydlig topp kan bestämma dess läge till en
-        bråkdel av en kanal. Anpassningen anger detta som en 1σ-osäkerhet, som kommer från
-        bruset i spektrumet (se <a href="/support/manual#analysis">Spektralanalysverktyg</a>
-        i användarmanualen).</p>
-        <p><strong>Mottagarens frekvens.</strong> Mottagarens interna oscillator har en
-        angiven noggrannhet på 2,5 ppm (se
-        <a href="/technical#key-specifications">Nyckelspecifikationer</a>). Ett
-        relativt frekvensfel ger ett hastighetsfel δv = c · δf / f, så detta är
-        <strong>högst cirka 0,75 km/s</strong>. Det förskjuter alla toppar i ett spektrum
-        lika mycket, så det tar ut sig när du jämför hastigheter inom ett spektrum, men inte
-        i absolut V<sub>LSR</sub>. Avvikelsen skiljer sig mellan teleskopen och driver
-        långsamt med temperaturen. Mellan spektra från olika tidpunkter eller teleskop kan
-        du därför behandla den som ett extra slumpmässigt fel.</p>
-        <p><strong>LSR-korrektionen.</strong> <a href="/technical#vlsr">SALSA:s
-        korrektion</a> tar inte med jordens rotation och behandlar jordbanan som en cirkel.
-        I det galaktiska planet ger de två tillsammans högst cirka 0,6 km/s, och oftast
-        mindre än hälften av det, beroende på riktning och datum. Liksom mottagarens
-        avvikelse förskjuter detta alla toppar i ett spektrum lika mycket.</p>
-        <p><strong>Riktning.</strong> Rotorn läser av sin position med 0,1° upplösning,
-        mycket finare än den 6° breda loben. I rotationskurvan ändrar det R med högst 0,015
-        kpc och V med högst 0,4 km/s.</p>
-      </div>
-
-      <div class="space-y-2">
-        <h5 id="app-c4" class="font-semibold text-gray-800">C.4 Felstaplar för rotationskurvan</h5>
-        <p>Ge varje V en felstapel som kombinerar osäkerheten i V<sub>r,max</sub> från
-        anpassningen med mottagarbidraget:</p>
-        <div class="callout bg-gray-50 border-focus font-mono">
-          σ<sub>V</sub> = √(σ<sub>anp</sub>² + (0,75 km/s)²) &nbsp;&nbsp;&nbsp; (C.1)
-        </div>
-        <p>Att använda det största möjliga mottagarfelet är ett försiktigt val, och de andra
-        instrumentella bidragen är så små att de kan utelämnas. R behöver ingen felstapel,
-        eftersom det nästan inte har något slumpmässigt fel. Osäkerheten i R₀ och V₀ är
-        systematisk och anges för sig. Genom ekvation 2.6 och 2.7 blir den ΔR₀ sin l i R och
-        ΔV₀ sin l i V, så den växer med longituden.</p>
-        <p><strong>Exempel.</strong> Vid l = 30° (sin l = 0,5) mäter du V<sub>r,max</sub> =
-        110 km/s, och anpassningen ger ± 1,5 km/s. Då är σ<sub>V</sub> = √(1,5² + 0,75²) ≈
-        1,7 km/s, och:</p>
-        <div class="overflow-x-auto">
-          <table class="text-sm border-collapse w-full max-w-2xl">
-            <thead>
-              <tr class="bg-gray-100"><th class="border border-gray-300 px-3 py-1 text-left"></th><th class="border border-gray-300 px-3 py-1 text-left">IAU 1985</th><th class="border border-gray-300 px-3 py-1 text-left">Moderna</th></tr>
-            </thead>
-            <tbody>
-              <tr><td class="border border-gray-300 px-3 py-1">R = R₀ sin l</td><td class="border border-gray-300 px-3 py-1">8,5 × 0,5 = 4,25 kpc</td><td class="border border-gray-300 px-3 py-1">8,15 × 0,5 = 4,08 kpc</td></tr>
-              <tr><td class="border border-gray-300 px-3 py-1">V = V<sub>r,max</sub> + V₀ sin l</td><td class="border border-gray-300 px-3 py-1">110 + 220 × 0,5 = 220 km/s</td><td class="border border-gray-300 px-3 py-1">110 + 236 × 0,5 = 228 km/s</td></tr>
-              <tr><td class="border border-gray-300 px-3 py-1">Felstapel i V (slumpmässigt)</td><td class="border border-gray-300 px-3 py-1">± 1,7 km/s</td><td class="border border-gray-300 px-3 py-1">± 1,7 km/s</td></tr>
-              <tr><td class="border border-gray-300 px-3 py-1">Systematiskt i R</td><td class="border border-gray-300 px-3 py-1">± 1,1 × 0,5 = ± 0,55 kpc</td><td class="border border-gray-300 px-3 py-1">± 0,15 × 0,5 ≈ ± 0,08 kpc</td></tr>
-              <tr><td class="border border-gray-300 px-3 py-1">Systematiskt i V</td><td class="border border-gray-300 px-3 py-1">± 20 × 0,5 = ± 10 km/s</td><td class="border border-gray-300 px-3 py-1">± 7 × 0,5 = ± 3,5 km/s</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>Med de moderna värdena skriver du V = 228 ± 1,7 (slumpmässigt) ± 3,5
-        (systematiskt) km/s vid R = 4,08 ± 0,08 kpc. Bara den slumpmässiga delen hör hemma i
-        felstaplarna. Den systematiska delen flyttar alla punkter åt samma håll, så den
-        förskjuter eller sträcker ut hela kurvan i stället för att sprida punkterna.</p>
-      </div>
-
-      <div class="space-y-2">
-        <h5 id="app-c5" class="font-semibold text-gray-800">C.5 Effekt på kartan</h5>
-        <p>I kartan blir ett hastighetsfel ett avståndsfel. Det är störst mot l ≈ 0° och
-        180°, där gasen rör sig nästan tvärs mot siktlinjen, så att dess radialhastighet
-        säger lite om avståndet. Alla avstånd skalar också med R₀ (se
-        <a href="#app-c2">C.2</a>).</p>
+        <h5 id="app-c-examples" class="font-semibold text-gray-800">Exempel med osäkerheterna ovan</h5>
+        <p>Båda exemplen kombinerar alla tre grupperna: instrumentet (2 km/s), dataanalysen
+        (1 km/s) samt modellen och antagandena (5 km/s, och osäkerheterna i R₀ och V₀).</p>
+        <p id="app-c-curve"><strong>En punkt i rotationskurvan.</strong> Vid l = 30° (sin l = 0,5) mäter du V<sub>r,max</sub> = 110 km/s. Med de moderna
+        värdena på R₀ och V₀ ger ekvation 2.6 och 2.7 R = 8,15 × 0,5 = 4,1 kpc och
+        V = 110 + 236 × 0,5 = 228 km/s. Instrumentet, dataanalysen och strömningsrörelserna adderade kvadratiskt ger
+        osäkerheten i hastigheten:
+        √(2² + 1² + 5²) ≈ 5,5 km/s. Om din anpassning ger en annan osäkerhet än 1 km/s använder du den i stället.
+        Osäkerheten i V₀ bidrar med 7 × 0,5 = 3,5 km/s, så totalt för V blir det
+        √(5,5² + 3,5²) ≈ 6,5 km/s. Osäkerheten i R₀ ger 0,15 × 0,5 ≈ 0,1 kpc i R. Resultatet är
+        <strong>V = 228 ± 7 km/s vid R = 4,1 ± 0,1 kpc</strong>.</p>
+        <p id="app-c-map"><strong>En punkt på kartan.</strong> Vid l = 120° mäter du ett moln med V<sub>r</sub> = −50 km/s. Ekvation 2.10 och 2.12
+        ger R = 10,8 kpc och r = 4,09 kpc. Osäkerheten i hastigheten är 5,5 km/s, som ovan. För
+        att se vad den betyder för avståndet upprepar du beräkningen med hastigheten ändrad så
+        mycket åt vardera hållet: −55,5 km/s ger r = 4,6 kpc, och −44,5 km/s ger r = 3,6 kpc.
+        Osäkerheterna i R₀ och V₀ ändrar r med mindre än 0,2 kpc var, så de bidrar lite här.
+        Resultatet är <strong>r = 4,1 ± 0,5 kpc</strong>. Ekvation 2.14 ger positionen, och
+        samma faktorer gäller för felen: x = r cos 30° med felet 0,5 × cos 30° ≈ 0,4 kpc, och
+        y = r sin 30° med felet 0,5 × sin 30° ≈ 0,3 kpc. Alltså är
+        <strong>x = 3,5 ± 0,4 kpc</strong> och <strong>y = 2,0 ± 0,3 kpc</strong>. De två felen
+        hör ihop: de flyttar punkten längs siktlinjen.</p>
       </div>
     </div>
 
@@ -811,7 +741,6 @@
       <li>Christiansen, W.N., Hindman, J.V., 1952, <em>Aust. J. Sci. Res. A</em> 5, 437, "A preliminary survey of 1420 Mc/s. line emission from galactic hydrogen".</li>
       <li>Cohen-Tannoudji, C., Diu, B., Laloë, F., 1986, <em>Quantum Mechanics</em>, vol. 1 och 2, Wiley-VCH. (Se kapitel VII.C och XII.D om väteatomen.)</li>
       <li>Ewen, H.I., Purcell, E.M., 1951, <em>Nature</em> 168, 356, "Radiation from galactic hydrogen at 1420 Mc/s".</li>
-      <li>GRAVITY Collaboration, 2019, <em>A&amp;A</em> 625, L10, "A geometric distance measurement to the Galactic center black hole with 0.3% uncertainty".</li>
       <li>Hulst, H.C. van de, Muller, C.A., Oort, J.H., 1954, <em>B.A.N.</em> 12, 117, "The spiral structure of the outer part of the galactic system derived from the hydrogen emission at 21-cm wavelength".</li>
       <li>Kerr, F.J., Lynden-Bell, D., 1986, <em>MNRAS</em> 221, 1023, "Review of galactic constants".</li>
       <li>Lang, K.R., 1999, <em>Astrophysical Formulae, Volume II: Space, Time, Matter, and Cosmology</em>, Springer-Verlag.</li>
