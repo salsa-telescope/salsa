@@ -15,8 +15,7 @@
     settings, and those from before v1.5.46 no software version or system
     temperature.</p>
     <p><strong>Units.</strong> In frequency-switched mode the spectrum is antenna
-    temperature in kelvin (see <a href="/technical/calibration#tsys-calibration">System
-    temperature calibration</a>). In raw mode it is the received power as a fraction of
+    temperature in kelvin (see <a href="/technical#tsys-calibration">Intensity scale</a>). In raw mode it is the received power as a fraction of
     the digitiser's full scale, with no physical unit; only relative values are
     meaningful, between spectra taken with the same telescope and gain. The FITS file
     has a <code>BUNIT</code> only in frequency-switched mode, and a <code>COMMENT</code>
@@ -26,7 +25,7 @@
     <code>frequency_hz</code>, <code>amplitude</code> and, for galactic targets,
     <code>vlsr_mps</code>: the radial velocity relative to the LSR for the HI rest
     frequency, in m/s, with the <em>VLSR correction</em> from the header already
-    included (see <a href="/technical/calibration#vlsr">Velocity reference frame</a>).
+    included (see <a href="/technical#vlsr">Frequency and velocity scale</a>).
     The header gives the telescope, the start time in UTC, the coordinate system and
     target in degrees, the commanded azimuth and elevation at the start, the integration
     time in seconds, and then the settings listed in the table below, with the same

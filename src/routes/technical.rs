@@ -13,7 +13,6 @@ pub fn routes() -> Router {
     Router::new()
         .route("/", get(get_technical))
         .route("/receiver", get(get_receiver))
-        .route("/calibration", get(get_calibration))
         .route("/data-formats", get(get_data_formats))
         .route("/rot2prog", get(get_rot2prog))
         .route("/lna", get(get_lna))
@@ -56,20 +55,6 @@ async fn get_receiver(
     content_page(
         "receiver",
         "<p>Receiver documentation not available.</p>",
-        lang,
-        user,
-        &headers,
-    )
-}
-
-async fn get_calibration(
-    Extension(lang): Extension<Language>,
-    Extension(user): Extension<Option<User>>,
-    headers: HeaderMap,
-) -> impl IntoResponse {
-    content_page(
-        "calibration",
-        "<p>Calibration documentation not available.</p>",
         lang,
         user,
         &headers,

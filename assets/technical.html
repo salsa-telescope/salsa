@@ -12,7 +12,7 @@ right as displayed on the webcam). The diagrams on this page show the signal pat
 spectrum and the control path from the webserver to the rotor.</p>
 
       <div class="space-y-1">
-        <h3 class="text-lg font-semibold text-gray-800">Key specifications</h3>
+        <h3 id="key-specifications" class="text-lg font-semibold text-gray-800">Key specifications</h3>
         <ul class="list-disc list-inside space-y-1">
           <li>Dish diameter: 2.3 m (main beam ~6° at 21 cm)</li>
           <li>Frequency range: 1350–1700 MHz (up to 25 MHz instantaneous bandwidth)</li>
@@ -78,20 +78,32 @@ below.</p>
       </div>
 
       <div class="space-y-2">
-        <h3 class="text-lg font-semibold text-gray-800">Using the data</h3>
-        <ul class="list-disc pl-6 space-y-2">
-          <li><span id="tsys-calibration"></span><span id="vlsr"></span><a href="/technical/calibration">Calibration</a>:
-          frequency-switched spectra are scaled to antenna temperature with a fixed
-          T<sub>sys</sub> of 300 K, which is approximate, and velocities of galactic
-          targets are given relative to the Local Standard of Rest. The page describes
-          both, and the receiver's frequency reference.</li>
-          <li id="uncertainties"><a href="/experiments/hi#app-c">Measurement uncertainties</a>:
-          how accurate velocities, rotation curves and maps made from HI spectra are, in
-          Appendix C of the Milky Way lab.</li>
-          <li id="data-formats"><a href="/technical/data-formats">Data formats</a>:
-          the units, columns and keywords of the CSV and FITS files in the observation
-          archive.</li>
-        </ul>
+        <h3 id="tsys-calibration" class="text-lg font-semibold text-gray-800">Intensity scale</h3>
+        <p>The default observing mode is frequency switching, intended for the HI line. A
+        reference spectrum (ref) at a nearby frequency is subtracted from the signal spectrum
+        (sig), and the result is scaled to antenna temperature in kelvin,
+        T<sub>a</sub> = T<sub>sys</sub> · (sig − ref) / ref. The value T<sub>sys</sub> = 300 K comes from a rough comparison of SALSA spectra with
+        the <a href="https://www.astro.uni-bonn.de/hisurvey/AllSky_profiles/">Bonn HI survey</a>.
+        It is uncertain, but probably good to within a factor of 2. You can look up survey
+        spectra there yourself, but with a beam of at most 1°, compared with SALSA's 6°.</p>
+        <p>In raw mode, used for example for the Sun and GNSS satellites, the spectrum is not
+        calibrated. The values are the received power as a fraction of the sampler's full scale.
+        They are only useful for relative comparisons, between spectra taken with the same
+        telescope and <a href="/technical/receiver#gain">gain</a>, not for absolute power.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h3 id="vlsr" class="text-lg font-semibold text-gray-800">Frequency and velocity scale</h3>
+        <p>Spectra are recorded as a function of frequency, with the accuracy given under
+        <a href="#key-specifications">Key specifications</a>. For targets in galactic
+        coordinates, SALSA also calculates a velocity scale from the Doppler shift relative
+        to the HI rest frequency. The velocities are given relative to the Local Standard of
+        Rest (VLSR, see <a href="/experiments/hi#s1-5">section 1.5</a> of the Milky Way lab).
+        This means correcting for two motions in the direction of the target: the Sun's
+        motion of 20 km/s toward a point near Vega (RA 18<sup>h</sup>, Dec +30°, equinox
+        1900), and the Earth's orbit around the Sun, approximated as a circle at 30 km/s.
+        The same solar motion is used in HI surveys such as LAB, so the velocities can be
+        compared directly.</p>
       </div>
 
       <div class="space-y-2">
@@ -101,6 +113,8 @@ below.</p>
           <li><a href="/technical/receiver">Receiver</a> — amplifiers, cables, sampler, bandwidth and gain</li>
           <li><a href="/technical/lna">LNA measurements</a> — low noise amplifier characterisation</li>
           <li><a href="/technical/rot2prog">ROT2PROG protocol reference</a> — TCP command protocol as implemented by the SALSA backend</li>
+          <li id="data-formats"><a href="/technical/data-formats">Data formats</a> — units, columns and keywords of the CSV and FITS files in the observation archive</li>
+          <li id="uncertainties"><a href="/experiments/hi#app-c">Measurement uncertainties</a> — accuracy of velocities, rotation curves and maps from HI spectra (Milky Way lab)</li>
         </ul>
         <h4 class="font-semibold text-gray-800">Manuals and source code</h4>
         <ul class="list-disc list-inside space-y-1">

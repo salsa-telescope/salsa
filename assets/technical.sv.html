@@ -12,7 +12,7 @@ som de visas i webbkameran). Diagrammen på den här sidan visar signalvägen fr
 och styrvägen från webbservern till rotorn.</p>
 
       <div class="space-y-1">
-        <h3 class="text-lg font-semibold text-gray-800">Nyckelspecifikationer</h3>
+        <h3 id="key-specifications" class="text-lg font-semibold text-gray-800">Nyckelspecifikationer</h3>
         <ul class="list-disc list-inside space-y-1">
           <li>Parabolens diameter: 2,3 m (huvudlob ~6° vid 21 cm)</li>
           <li>Frekvensområde: 1350–1700 MHz (upp till 25 MHz momentan bandbredd)</li>
@@ -79,20 +79,32 @@ nedan.</p>
       </div>
 
       <div class="space-y-2">
-        <h3 class="text-lg font-semibold text-gray-800">Använda datan</h3>
-        <ul class="list-disc pl-6 space-y-2">
-          <li><span id="tsys-calibration"></span><span id="vlsr"></span><a href="/technical/calibration">Kalibrering</a>:
-          frekvensväxlade spektra skalas till antenntemperatur med ett fast
-          T<sub>sys</sub> på 300 K, som är approximativt, och hastigheter för galaktiska
-          mål anges relativt Local Standard of Rest. Sidan beskriver båda delarna, samt
-          mottagarens frekvensreferens.</li>
-          <li id="uncertainties"><a href="/experiments/hi#app-c">Mätosäkerheter</a>:
-          hur noggranna hastigheter, rotationskurvor och kartor från HI-spektra är, i
-          appendix C i laborationen om Vintergatan.</li>
-          <li id="data-formats"><a href="/technical/data-formats">Dataformat</a>:
-          enheter, kolumner och nyckelord i CSV- och FITS-filerna i
-          observationsarkivet.</li>
-        </ul>
+        <h3 id="tsys-calibration" class="text-lg font-semibold text-gray-800">Intensitetsskala</h3>
+        <p>Standardläget för observationer är frekvensväxling, avsett för HI-linjen. Ett
+        referensspektrum (ref) vid en närliggande frekvens subtraheras från signalspektrumet
+        (sig), och resultatet skalas till antenntemperatur i kelvin,
+        T<sub>a</sub> = T<sub>sys</sub> · (sig − ref) / ref. Värdet T<sub>sys</sub> = 300 K kommer från en grov jämförelse av SALSA-spektra med
+        <a href="https://www.astro.uni-bonn.de/hisurvey/AllSky_profiles/">Bonns HI-kartläggning</a>.
+        Det är osäkert, men stämmer troligen inom en faktor 2. Du kan själv söka fram spektra ur
+        kartläggningen där, men med en lob på högst 1°, jämfört med SALSA:s 6°.</p>
+        <p>I rått läge, som används till exempel för solen och GNSS-satelliter, är spektrumet
+        inte kalibrerat. Värdena är den mottagna effekten som andel av samplerns fulla skala. De
+        är bara användbara för relativa jämförelser, mellan spektra tagna med samma teleskop och
+        <a href="/technical/receiver#gain">förstärkning</a>, inte för absolut effekt.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h3 id="vlsr" class="text-lg font-semibold text-gray-800">Frekvens- och hastighetsskala</h3>
+        <p>Spektra registreras som funktion av frekvens, med den noggrannhet som anges
+        under <a href="#key-specifications">Nyckelspecifikationer</a>. För mål i galaktiska
+        koordinater beräknar SALSA också en hastighetsskala från dopplerförskjutningen
+        relativt HI-linjens vilofrekvens. Hastigheterna anges relativt Local Standard of Rest (VLSR,
+        se <a href="/experiments/hi#s1-5">avsnitt 1.5</a> i laborationen om Vintergatan).
+        Det innebär att två rörelser i riktning mot målet korrigeras för: solens rörelse på
+        20 km/s mot en punkt nära Vega (RA 18<sup>h</sup>, dekl. +30°, ekvinoktium 1900),
+        och jordens bana runt solen, approximerad som en cirkel med farten 30 km/s. Samma
+        solrörelse används i HI-kartläggningar som LAB, så hastigheterna kan jämföras
+        direkt.</p>
       </div>
 
       <div class="space-y-2">
@@ -102,6 +114,8 @@ nedan.</p>
           <li><a href="/technical/receiver">Mottagare</a> — förstärkare, kablar, sampler, bandbredd och förstärkning</li>
           <li><a href="/technical/lna">LNA-mätningar</a> — karakterisering av lågbrusförstärkaren (på engelska)</li>
           <li><a href="/technical/rot2prog">ROT2PROG-protokollreferens</a> — TCP-kommandoprotokollet som det implementeras av SALSA:s backend (på engelska)</li>
+          <li id="data-formats"><a href="/technical/data-formats">Dataformat</a> — enheter, kolumner och nyckelord i CSV- och FITS-filerna i observationsarkivet</li>
+          <li id="uncertainties"><a href="/experiments/hi#app-c">Mätosäkerheter</a> — noggrannhet i hastigheter, rotationskurvor och kartor (laborationen om Vintergatan)</li>
         </ul>
         <h4 class="font-semibold text-gray-800">Manualer och källkod</h4>
         <ul class="list-disc list-inside space-y-1">
