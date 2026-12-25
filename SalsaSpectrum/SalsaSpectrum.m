@@ -13,6 +13,12 @@ classdef SalsaSpectrum<handle
     % tested, but there may still be bugs. It can be downloaded on the
     % SALSA onsala Web site at vale.oso.chalmers.se.
 
+	% version 2.5
+	% 25 december, 2026
+    % - Updated the readLab texts: the Bonn HI survey server is open again,
+    %   but since September 2026 it only accepts a beam below 1 degree. The
+    %   default beam in readLab is larger, so it may not work. Not tested.
+
 	% version 2.4
 	% 3 october, 2026
     % - readLab no longer works: the Bonn HI survey server was closed to
@@ -969,9 +975,12 @@ classdef SalsaSpectrum<handle
             % want higher angular resolution, supply the value (in
             % degrees) as an argument
             %
-            % NOTE: no longer works. The Bonn HI survey server was closed to
-            % external access on 13 September 2026 after being flooded by
-            % AI bots. Previously downloaded lab.txt files still load.
+            % NOTE: may not work. Since September 2026 the Bonn HI survey
+            % server only accepts a beam below 1 degree, and the default
+            % here is larger. You can try a smaller beam, for example
+            % readLab(0.9), but the spectrum will then differ from what
+            % SALSA sees with its larger beam. Previously downloaded
+            % lab.txt files still load.
             
             %             if ispc
             %                 disp('Sorry, dowloading LAB data does not work on Windows.')
@@ -1047,9 +1056,10 @@ classdef SalsaSpectrum<handle
                     status = 0;
                 end
                 if ~status
-                    disp(['Could not download LAB data. The Bonn HI survey ' ...
-                        'server has been closed to external access since ' ...
-                        '13 September 2026.']);
+                    disp(['Could not download LAB data. Since September ' ...
+                        '2026 the Bonn HI survey server only accepts a ' ...
+                        'beam below 1 degree. You can try a smaller ' ...
+                        'beam, for example readLab(0.9).']);
                     return
                 end
         

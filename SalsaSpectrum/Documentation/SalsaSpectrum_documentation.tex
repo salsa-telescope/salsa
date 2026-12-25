@@ -701,13 +701,14 @@ which are intended for more advanced users. They are listed here.
 \subsection{Download data from the LAB survey}
 \label{sec:download-data-from}
 
-\emph{Note: this function no longer works.} On 13 September 2026 the
-University of Bonn suspended external access to its HI survey server,
-after it was flooded by automated queries from AI bots, so
-\texttt{readLab} can no longer download LAB spectra. According to the
-notice at \url{https://www.astro.uni-bonn.de/hisurvey/AllSky_profiles/},
-the surveys remain available at AIfA in Bonn and spectra can still be
-provided on request. The description below is kept for reference.
+\emph{Note: this function may not work.} Since September 2026 the HI
+survey server at the University of Bonn only accepts a beam below
+$1^{\circ}$, because of heavy traffic from AI bots. By default
+\texttt{readLab} asks for the larger beam of the SALSA telescopes. You
+can try a smaller beam, for example \texttt{spec.readLab(0.9)}, but the
+spectrum will then differ from what SALSA sees. This has not been tested
+since the server was changed. Spectra can also be looked up by hand at
+\url{https://www.astro.uni-bonn.de/hisurvey/AllSky_profiles/}.
 
 The LAB survey is a compilation of three major HI surveys performed
 with telescopes in the Netherlands, Argentina and Australia. It covers
@@ -717,7 +718,7 @@ from the LAB survey.
 
 LAB spectra can be viewed and dowloaded at
 \url{http://www.astro.uni-bonn.de/hisurvey/profile/}. The
-high-resolution spectra can also be convolved to the resolution of the
+high-resolution spectra could earlier also be convolved to the resolution of the
 SALSA telescopes ($\sim 5.4^{\circ}$ FWHM). The LAB data are available
 for download as ascii-files.
 
@@ -1096,8 +1097,8 @@ class follows, along with the information in each functions's help file.
   
   convolved to Salsa's angular resolution
 \end{lstlisting}
-No longer works: the server has been closed to external access since
-13 September 2026 (see section~\ref{sec:download-data-from}).
+May not work: since September 2026 the server only accepts a beam below
+$1^{\circ}$ (see section~\ref{sec:download-data-from}).
 
 \subsubsection*{clipSpectrum}
 \label{sec:clipspectrum}
@@ -1149,6 +1150,13 @@ No longer works: the server has been closed to external access since
 \label{sec:changes}
 Change log for this document. Code changes are described in the code.
 
+\vspace{2ex}
+\noindent 
+\emph{version 1.93}
+\begin{itemize}
+\item 2026-12-25: Updated the note on \texttt{readLab}. The Bonn HI survey
+  server is open again, but only accepts a beam below $1^{\circ}$.
+\end{itemize}
 \vspace{2ex}
 \noindent 
 \emph{version 1.92}

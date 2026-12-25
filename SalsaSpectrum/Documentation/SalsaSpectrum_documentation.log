@@ -1,6 +1,5 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.8.12)  3 OCT 2026 20:13
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.8.12)  25 DEC 2026 18:48
 entering extended mode
- restricted \write18 enabled.
  %&-line parsing enabled.
 **SalsaSpectrum_documentation.tex
 (./SalsaSpectrum_documentation.tex
@@ -361,9 +360,12 @@ LaTeX Font Info:    ... okay on input line 52.
 \everyMPtoPDFconversion=\toks26
 ) (/usr/local/texlive/2026/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
+
+
+Package epstopdf Warning: Shell escape feature is not enabled.
+
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 85.
-
 (/usr/local/texlive/2026/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
@@ -510,24 +512,24 @@ Package pdftex.def Info: figures/confint.pdf  used on input line 600.
 <figures/SALSA_vs_LAB.pdf, id=497, 260.975pt x 212.795pt>
 File: figures/SALSA_vs_LAB.pdf Graphic file (type pdf)
 <use figures/SALSA_vs_LAB.pdf>
-Package pdftex.def Info: figures/SALSA_vs_LAB.pdf  used on input line 741.
+Package pdftex.def Info: figures/SALSA_vs_LAB.pdf  used on input line 742.
 (pdftex.def)             Requested size: 260.97437pt x 212.79446pt.
 
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
 [14] [15 <./figures/SALSA_vs_LAB.pdf>]
-Overfull \hbox (8.71909pt too wide) in paragraph at lines 834--835
+Overfull \hbox (8.71909pt too wide) in paragraph at lines 835--836
 [][][][][][][][][][][][][][][][][][][][][][][] 
  []
 
 
-Overfull \hbox (8.71909pt too wide) in paragraph at lines 837--838
+Overfull \hbox (8.71909pt too wide) in paragraph at lines 838--839
 [][][][][][][][][][][][][][][][][][][][][][][] 
  []
 
 
-Overfull \hbox (2.4191pt too wide) in paragraph at lines 839--840
+Overfull \hbox (2.4191pt too wide) in paragraph at lines 840--841
 [][][][][][][][][][][][][][][][][][][][][][][] 
  []
 
@@ -539,7 +541,7 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.1075 ...n was kindly provided by Magnus Sandén 
+l.1076 ...n was kindly provided by Magnus Sandén 
                                                   and Eskil
 The document does not appear to be in UTF-8 encoding.
 Try adding \UseRawInputEncoding as the first line of the file
@@ -554,7 +556,7 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.1075 ...n was kindly provided by Magnus Sandén 
+l.1076 ...n was kindly provided by Magnus Sandén 
                                                   and Eskil
 The document does not appear to be in UTF-8 encoding.
 Try adding \UseRawInputEncoding as the first line of the file
@@ -563,18 +565,18 @@ in the document preamble.
 Alternatively, save the file in UTF-8 using your editor or another tool
 
 [20]
-Overfull \hbox (0.83398pt too wide) in paragraph at lines 1163--1166
+Overfull \hbox (0.83398pt too wide) in paragraph at lines 1171--1174
 []\OT1/cmr/m/n/10.95 2014-12-27: Up-loaded this doc-u-ment to the SALSA github 
 repos-i-tory to track fu-ture changes.
  []
 
 [21]
-Underfull \hbox (badness 10000) in paragraph at lines 1214--1220
+Underfull \hbox (badness 10000) in paragraph at lines 1222--1228
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1221--1222
+Underfull \hbox (badness 10000) in paragraph at lines 1229--1230
 
  []
 
@@ -612,7 +614,7 @@ exlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/tex
 live/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texl
 ive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texli
 ve/2026/texmf-dist/fonts/type1/public/cm-super/sfrm1095.pfb>
-Output written on SalsaSpectrum_documentation.pdf (22 pages, 323696 bytes).
+Output written on SalsaSpectrum_documentation.pdf (22 pages, 324484 bytes).
 PDF statistics:
  1005 PDF objects out of 1200 (max. 8388607)
  913 compressed objects within 10 object streams
