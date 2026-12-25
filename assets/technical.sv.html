@@ -15,7 +15,7 @@ och styrvägen från webbservern till rotorn.</p>
         <h3 id="key-specifications" class="text-lg font-semibold text-gray-800">Nyckelspecifikationer</h3>
         <ul class="list-disc list-inside space-y-1">
           <li>Parabol: diameter 2,3 m, huvudlob ~6° vid 21 cm, rotationshastighet 1,5°/s</li>
-          <li>Riktningsnoggrannhet: cirka 0,5° (uppskattad), rotorupplösning 0,1°; stark vind kan öka felet</li>
+          <li>Riktning: noggrannhet cirka 0,5° (uppskattad, sämre i stark vind), rotorupplösning 0,1°</li>
           <li>Frekvens: 1350–1700 MHz, upp till 25 MHz bandbredd, noggrannhet 2,5 ppm (±3,6 kHz, eller ±0,75 km/s, för HI)</li>
           <li>Hastighetsupplösning (HI): ~1 km/s vid standardinställningen 2,5 MHz / 512 kanaler</li>
           <li>Systemtemperatur: T<sub>sys</sub> ≈ 300 K</li>
@@ -23,21 +23,24 @@ och styrvägen från webbservern till rotorn.</p>
       </div>
 
       <div class="space-y-2">
-        <h3 class="text-lg font-semibold text-gray-800">Parabol, horn och optik</h3>
-	<p>Parabolens yta har hål på cirka 5 mm
-i diameter som släpper igenom luft för att minska vindmotståndet. Hålen begränsar
-visserligen frekvensområdet (för korta vågor passerar igenom i stället för att reflekteras) till mindre
-än cirka 6 GHz, men det är inget problem för de längre vågor som SALSA
-observerar. Hornet sitter på ett fokalavstånd optimerat för 21 cm-vätelinjen.
-Att observera långt från 1420 MHz försämrar känsligheten mer än vad
-hålen gör. Frekvensområdet begränsas dock också av filter, se
-nedan.</p>
+        <h3 class="text-lg font-semibold text-gray-800">Parabol och rotor</h3>
+        <p>Parabolens yta har hål på cirka 5 mm, som minskar vindmotståndet. De släpper igenom
+        vågor över cirka 6 GHz, men det spelar ingen roll vid de längre våglängder som SALSA
+        observerar.</p>
+        <p>Parabolen vrids av en <a href="/Manual-BIG-RAS-HR-EN.pdf">BIG RAS/HR</a>-rotor
+        med en <a href="/SPID_MD-0x_MANUAL_ENG.pdf">MD01</a>-styrenhet, båda från
+        <a href="http://spid.net.pl">SPID Elektronik</a>. SALSA:s webbserver räknar om
+        målets koordinater till azimut och elevation och skickar dem till MD01 med
+        <a href="/technical/rot2prog">ROT2PROG-protokollet</a>. Azimut är begränsad till
+        0°–360°, så ett mål som passerar rakt norrut tvingar teleskopet att vrida sig nästan
+        ett helt varv tillbaka (se <a href="/support/manual#pointing">användarmanualen</a>).</p>
       </div>
 
       <div class="space-y-2">
         <h3 id="signal-path" class="text-lg font-semibold text-gray-800">Signalväg och sampler</h3>
-        <p>Parabolen fokuserar radiovågorna mot ett matarhorn, där en liten metallprob
-        fångar upp en enda linjär polarisation. En lågbrusförstärkare (LNA) vid hornet
+        <p>Parabolen fokuserar radiovågorna mot ett matarhorn, placerat på ett
+        fokalavstånd optimerat för 21 cm-linjen, så känsligheten avtar bort från 1420 MHz. I
+        hornet fångar en liten metallprob upp en enda linjär polarisation. En lågbrusförstärkare (LNA) vid hornet
         förstärker signalen innan den skickas genom cirka 40 m koaxialkabel in i byggnaden.
         På Vale och Brage har LNA:n inbyggda bandpassfilter, som rekommenderas för 1350–1620
         MHz (se <a href="/technical/lna">LNA-sidan</a>). Torre har för närvarande en
@@ -69,11 +72,6 @@ nedan.</p>
         för att ta emot spektra, och med MD01-rotorstyrenheten för att rikta och följa mål.
         Webbserverns källkod är öppet tillgänglig på
         <a href="https://github.com/salsa-telescope/salsa">GitHub</a>.</p>
-      </div>
-
-      <div class="space-y-2">
-        <h3 class="text-lg font-semibold text-gray-800">Rotor och styrenhet</h3>
-        <p>Rotorn och styrenheten tillverkas av <a href="http://spid.net.pl">SPID Elektronik</a>. Rotormodellen är <a href="/Manual-BIG-RAS-HR-EN.pdf">BIG RAS/HR</a>. Rotorn drivs av en <a href="/SPID_MD-0x_MANUAL_ENG.pdf">MD01</a>-styrenhet som också läser av rotorns aktuella position. MD01 tar emot azimut-/elevationskommandon via <a href="/technical/rot2prog">ROT2PROG-protokollet</a> över en TCP-anslutning. Alla koordinatomvandlingar (galaktiska, ekvatoriella, horisontella) hanteras av SALSA:s webbserver innan rotorn kommenderas. Den kommenderar bara azimut mellan 0° och 360°, så ett mål som passerar rakt norrut tvingar teleskopet att vrida sig nästan ett helt varv tillbaka (se <a href="/support/manual#pointing">användarmanualen</a>).</p>
       </div>
 
       <div class="space-y-2">

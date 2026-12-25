@@ -15,7 +15,7 @@ spectrum and the control path from the webserver to the rotor.</p>
         <h3 id="key-specifications" class="text-lg font-semibold text-gray-800">Key specifications</h3>
         <ul class="list-disc list-inside space-y-1">
           <li>Dish: 2.3 m diameter, main beam ~6° at 21 cm, rotation speed 1.5°/s</li>
-          <li>Pointing accuracy: about 0.5° (estimated), rotor resolution 0.1°; strong wind can add to this</li>
+          <li>Pointing: accuracy about 0.5° (estimated, worse in strong wind), rotor resolution 0.1°</li>
           <li>Frequency: 1350–1700 MHz, up to 25 MHz bandwidth, accuracy 2.5 ppm (±3.6 kHz, or ±0.75 km/s, for HI)</li>
           <li>Velocity resolution (HI): ~1 km/s at the standard 2.5 MHz / 512 channels</li>
           <li>System temperature: T<sub>sys</sub> ≈ 300 K</li>
@@ -23,21 +23,24 @@ spectrum and the control path from the webserver to the rotor.</p>
       </div>
 
       <div class="space-y-2">
-        <h3 class="text-lg font-semibold text-gray-800">Dish, horn and optics</h3>
-	<p>The dish surface has holes of about 5 mm
-in diameter, letting air through to reduce wind resistance. The holes do limit
-the frequency range (too short waves pass through rather than reflect) to less
-than about 6 GHz, but this is not a problem for the longer waves observed by
-SALSA. The horn is placed at a focal distance optimised for the 21 cm hydrogen
-line. Observing significantly off 1420 MHz degrades sensitivity more than the
-holes do. However, the frequency range is also restricted by filters, see
-below.</p>
+        <h3 class="text-lg font-semibold text-gray-800">Dish and rotor</h3>
+        <p>The dish surface has holes of about 5 mm, which reduce wind resistance. They let
+        waves above about 6 GHz pass through, but this does not matter at the longer
+        wavelengths SALSA observes.</p>
+        <p>The dish is moved by a <a href="/Manual-BIG-RAS-HR-EN.pdf">BIG RAS/HR</a> rotor
+        with an <a href="/SPID_MD-0x_MANUAL_ENG.pdf">MD01</a> control unit, both from
+        <a href="http://spid.net.pl">SPID Elektronik</a>. The SALSA webserver converts the
+        target coordinates to azimuth and elevation, and sends them to the MD01 using the
+        <a href="/technical/rot2prog">ROT2PROG protocol</a>. Azimuth is limited to 0°–360°,
+        so a target that crosses due north forces the telescope to unwind almost a full turn
+        (see the <a href="/support/manual#pointing">User's manual</a>).</p>
       </div>
 
       <div class="space-y-2">
         <h3 id="signal-path" class="text-lg font-semibold text-gray-800">Signal path and sampler</h3>
-        <p>The dish focuses the radio waves on a feed horn, where a small metal probe picks
-        up a single linear polarisation. A low noise amplifier (LNA) at the horn amplifies
+        <p>The dish focuses the radio waves on a feed horn, placed at a focal distance
+        optimised for the 21 cm line, so sensitivity drops away from 1420 MHz. In the horn, a
+        small metal probe picks up a single linear polarisation. A low noise amplifier (LNA) at the horn amplifies
         the signal before it is sent through about 40 m of coaxial cable into the building.
         On Vale and Brage this LNA has built-in bandpass filters, recommended for 1350–1620
         MHz (see the <a href="/technical/lna">LNA page</a>). Torre currently has an
@@ -68,11 +71,6 @@ below.</p>
         to acquire spectra, and with the MD01 rotor controller to point and track targets.
         The webserver source code is openly available on
         <a href="https://github.com/salsa-telescope/salsa">GitHub</a>.</p>
-      </div>
-
-      <div class="space-y-2">
-        <h3 class="text-lg font-semibold text-gray-800">Rotor and controller</h3>
-        <p>The rotor and controller are manufactured by <a href="http://spid.net.pl">SPID Elektronik</a>. The rotor model is <a href="/Manual-BIG-RAS-HR-EN.pdf">BIG RAS/HR</a>. The rotor is powered by a <a href="/SPID_MD-0x_MANUAL_ENG.pdf">MD01</a> control unit which also reads the current rotor position. The MD01 accepts azimuth/elevation commands via the <a href="/technical/rot2prog">ROT2PROG protocol</a> over a TCP connection. All coordinate conversions (galactic, equatorial, horizontal) are handled by the SALSA webserver before commanding the rotor. It only commands azimuths between 0° and 360°, so a target that crosses due north forces the telescope to unwind almost a full turn (see the <a href="/support/manual#pointing">User's manual</a>).</p>
       </div>
 
       <div class="space-y-2">
