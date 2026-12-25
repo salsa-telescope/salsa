@@ -396,21 +396,26 @@ fn cant_start_interferometry_with_same_telescope_twice() {
     assert_eq!(StatusCode::BAD_REQUEST, res.status());
 }
 
-/// Book `fake1` for the current hour and point it, so an observation can be
-/// started. Returns once the telescope reports it is tracking.
+/// Book `fake1` for the current and the next hour and point it, so an
+/// observation can be started. Returns once the telescope reports it is
+/// tracking.
+///
+/// Two slots, because the telescope is stopped when its booking ends: with only
+/// the current hour, a test running across the full hour would fail.
 fn book_and_point(server: &SalsaTestServer, client: &Client, azimuth_deg: &str) {
     let this_hour = Utc::now()
         .duration_trunc(TimeDelta::hours(1))
-        .expect("Should be possible to round down to closest hour")
-        .timestamp();
-    client
-        .post(server.addr() + "/bookings")
-        .form(&[
-            ("start_timestamp", format!("{this_hour}").as_str()),
-            ("telescope", "fake1"),
-        ])
-        .send()
-        .expect("Should be able to book");
+        .expect("Should be possible to round down to closest hour");
+    for start in [this_hour, this_hour + TimeDelta::hours(1)] {
+        client
+            .post(server.addr() + "/bookings")
+            .form(&[
+                ("start_timestamp", start.timestamp().to_string().as_str()),
+                ("telescope", "fake1"),
+            ])
+            .send()
+            .expect("Should be able to book");
+    }
 
     let res = client
         .post(server.addr() + "/observe/fake1/set-target")
