@@ -5,24 +5,18 @@
 
     <div class="flex-1 space-y-6 text-gray-700">
 
-      <p>Den här sidan innehåller detaljerade tekniska specifikationer för
-SALSA-teleskopen i Onsala. Det finns tre teleskop: Torre, Vale och Brage (i ordning
-från vänster till höger som de visas i webbkameran). I princip har de
-identisk hårdvara, även om det finns skillnader i kabellängder och
-anslutningar. Det viktigaste undantaget är LNA:n vid hornet: Torre har för
-närvarande en ofiltrerad bredbands-LNA i stället för den filtrerade AGO-enheten
-(se <a href="#signal-path">Signalväg och sampler</a>). Diagrammen till höger visar signalvägen från himlen till ett
-spektrum (överst) och styrvägen från webbservern
-till rotorn (under den). Teleskopen står vid
-Onsala rymdobservatorium, 57°24'N, 11°55'Ö, cirka 5 m över havet.
-</p>
+      <p>Den här sidan innehåller tekniska specifikationer för SALSA-teleskopen,
+som står vid Onsala rymdobservatorium, 57°24'N, 11°55'Ö, cirka 5 m över havet. Det finns
+tre nästan identiska teleskop: Torre, Vale och Brage (i ordning från vänster till höger
+som de visas i webbkameran). Diagrammen på den här sidan visar signalvägen från himlen till ett spektrum
+och styrvägen från webbservern till rotorn.</p>
 
       <div class="space-y-1">
         <h3 class="text-lg font-semibold text-gray-800">Nyckelspecifikationer</h3>
         <ul class="list-disc list-inside space-y-1">
           <li>Parabolens diameter: 2,3 m (huvudlob ~6° vid 21 cm)</li>
           <li>Frekvensområde: 1350–1700 MHz (upp till 25 MHz momentan bandbredd)</li>
-          <li>Hastighetsupplösning (HI): ~1 km/s vid standardinställningen 2,5 MHz bandbredd / 512 kanaler, ner till ~26 m/s vid 1 MHz / 8192 kanaler</li>
+          <li>Hastighetsupplösning (HI): ~1 km/s vid standardinställningen 2,5 MHz bandbredd / 512 kanaler</li>
           <li>Frekvensnoggrannhet: 2,5 ppm, dvs. inom ±3,6 kHz, eller ±0,75 km/s för HI</li>
           <li>Riktningsnoggrannhet: cirka 0,5° (uppskattad), med en rotorupplösning på 0,1°; stark vind kan öka felet</li>
           <li>Systemtemperatur: T<sub>sys</sub> ≈ 300 K</li>
@@ -32,7 +26,7 @@ Onsala rymdobservatorium, 57°24'N, 11°55'Ö, cirka 5 m över havet.
 
       <div class="space-y-2">
         <h3 class="text-lg font-semibold text-gray-800">Parabol, horn och optik</h3>
-	<p>Parabolen är 2,3 m i diameter. Ytan har hål på cirka 5 mm
+	<p>Parabolens yta har hål på cirka 5 mm
 i diameter som släpper igenom luft för att minska vindmotståndet. Hålen begränsar
 visserligen frekvensområdet (för korta vågor passerar igenom i stället för att reflekteras) till mindre
 än cirka 6 GHz, men det är inget problem för de längre vågor som SALSA
@@ -81,9 +75,7 @@ nedan.</p>
 
       <div class="space-y-2">
         <h3 class="text-lg font-semibold text-gray-800">Rotor och styrenhet</h3>
-        <p>Rotorn och styrenheten tillverkas av <a href="http://spid.net.pl">SPID Elektronik</a>. Rotormodellen är <a href="/Manual-BIG-RAS-HR-EN.pdf">BIG RAS/HR</a> med 0,1 graders upplösning och 1,5 graders rotationshastighet per sekund. Rotorn drivs av en <a href="/SPID_MD-0x_MANUAL_ENG.pdf">MD01</a>-styrenhet som också läser av rotorns aktuella position. MD01 tar emot azimut-/elevationskommandon via ROT2PROG-protokollet över en TCP-anslutning. Alla koordinatomvandlingar (galaktiska, ekvatoriella, horisontella) hanteras av SALSA:s webbserver innan rotorn kommenderas.</p>
-
-        <p>MD01 har egna mjukvarugränser som tillåter ungefär 10° rörelse förbi vardera änden av azimutområdet, för att skydda matarkablarna från att lindas upp. SALSA:s webbserver kommenderar aldrig en azimut utanför 0–360°, så denna marginal används inte i normal drift och rotorn rapporterar därför aldrig heller en position utanför det området. Den praktiska följden gäller observatören snarare än hårdvaran: ett mål vars azimut korsar rakt norrut kan inte följas rakt igenom 0°/360°, utan teleskopet måste vrida sig nästan ett helt varv tillbaka innan följningen kan återupptas.</p>
+        <p>Rotorn och styrenheten tillverkas av <a href="http://spid.net.pl">SPID Elektronik</a>. Rotormodellen är <a href="/Manual-BIG-RAS-HR-EN.pdf">BIG RAS/HR</a>. Rotorn drivs av en <a href="/SPID_MD-0x_MANUAL_ENG.pdf">MD01</a>-styrenhet som också läser av rotorns aktuella position. MD01 tar emot azimut-/elevationskommandon via <a href="/technical/rot2prog">ROT2PROG-protokollet</a> över en TCP-anslutning. Alla koordinatomvandlingar (galaktiska, ekvatoriella, horisontella) hanteras av SALSA:s webbserver innan rotorn kommenderas. Den kommenderar bara azimut mellan 0° och 360°, så ett mål som passerar rakt norrut tvingar teleskopet att vrida sig nästan ett helt varv tillbaka (se <a href="/support/manual#pointing">användarmanualen</a>).</p>
       </div>
 
       <div class="space-y-2">
@@ -100,6 +92,25 @@ nedan.</p>
           <li id="data-formats"><a href="/technical/data-formats">Dataformat</a>:
           enheter, kolumner och nyckelord i CSV- och FITS-filerna i
           observationsarkivet.</li>
+        </ul>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="text-lg font-semibold text-gray-800">Vidare läsning</h3>
+        <h4 class="font-semibold text-gray-800">På den här webbplatsen</h4>
+        <ul class="list-disc list-inside space-y-1">
+          <li><a href="/technical/receiver">Mottagare</a> — förstärkare, kablar, sampler, bandbredd och förstärkning</li>
+          <li><a href="/technical/lna">LNA-mätningar</a> — karakterisering av lågbrusförstärkaren (på engelska)</li>
+          <li><a href="/technical/rot2prog">ROT2PROG-protokollreferens</a> — TCP-kommandoprotokollet som det implementeras av SALSA:s backend (på engelska)</li>
+        </ul>
+        <h4 class="font-semibold text-gray-800">Manualer och källkod</h4>
+        <ul class="list-disc list-inside space-y-1">
+          <li><a href="https://files.ettus.com/manual/page_usrp2.html">USRP N210-manual</a> — mjukvarudefinierad radiosampler (på engelska)</li>
+          <li><a href="https://kb.ettus.com/DBSRX2">DBSRX2-dotterkort</a> — mottagarkort för USRP N210 (på engelska)</li>
+          <li><a href="/Manual-BIG-RAS-HR-EN.pdf">BIG RAS/HR-rotormanual</a> — parabolrotor (på engelska)</li>
+          <li><a href="/SPID_MD-0x_MANUAL_ENG.pdf">MD01-styrenhetsmanual</a> — rotorstyrenhet och ROT2PROG-gränssnitt (på engelska)</li>
+          <li><a href="/Rot2Prog_protocol_version_2.0.pdf">ROT2PROG-protokolldokumentation v2.0</a> — officiellt SPID-dokument som täcker hela kommandouppsättningen (på engelska)</li>
+          <li><a href="https://github.com/salsa-telescope/salsa">SALSA-webbserverns källkod</a> på GitHub</li>
         </ul>
       </div>
 
@@ -128,13 +139,13 @@ nedan.</p>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
         <div class="border border-gray-400 rounded-md px-5 py-1.5 bg-white text-center">LNA i racket<br><span class="text-[0.85em] text-gray-500">RAS bredband 1–2,4 GHz, 30 dB, 12 V</span></div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
-        <div class="border border-gray-400 rounded-md px-5 py-1.5 bg-white text-center">USRP N210<br><span class="text-[0.85em] text-gray-500">mjukvarudefinierad radio, med DBSRX2</span></div>
+        <div class="border border-gray-400 rounded-md px-5 py-1.5 bg-white text-center">USRP N210<br><span class="text-[0.85em] text-gray-500">mjukvarudefinierad radio, med DBSRX2<br>bandbredd väljs av användaren</span></div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
         <div class="border-2 border-link rounded-lg px-12 py-2.5 bg-brand-bg text-center font-semibold text-link">SALSA:s webbserver</div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
         <div class="border border-gray-400 rounded-md px-5 py-1.5 bg-white text-center">FFT<br><span class="text-[0.85em] text-gray-500">8192 punkter</span></div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
-        <div class="border border-gray-400 rounded-md px-5 py-1.5 bg-white text-center">Bandbredd &amp; upplösning<br><span class="text-[0.85em] text-gray-500">väljs av användaren</span></div>
+        <div class="border border-gray-400 rounded-md px-5 py-1.5 bg-white text-center">Medelvärdesbildning<br><span class="text-[0.85em] text-gray-500">antal kanaler väljs av användaren</span></div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
         <div class="border border-gray-400 rounded-md px-5 py-1.5 bg-emerald-50 text-center">Spektrum</div>
       </div>
@@ -159,20 +170,6 @@ nedan.</p>
 
     </div>
 
-  </div>
-
-  <div class="space-y-2 text-gray-700">
-    <h3 class="text-lg font-semibold text-gray-800">Vidare läsning</h3>
-    <ul class="list-disc list-inside space-y-1">
-      <li><a href="https://files.ettus.com/manual/page_usrp2.html">USRP N210-manual</a> — mjukvarudefinierad radiosampler (på engelska)</li>
-      <li><a href="https://kb.ettus.com/DBSRX2">DBSRX2-dotterkort</a> — mottagarkort för USRP N210 (på engelska)</li>
-      <li><a href="/Manual-BIG-RAS-HR-EN.pdf">BIG RAS/HR-rotormanual</a> — parabolrotor (på engelska)</li>
-      <li><a href="/SPID_MD-0x_MANUAL_ENG.pdf">MD01-styrenhetsmanual</a> — rotorstyrenhet och ROT2PROG-gränssnitt (på engelska)</li>
-      <li><a href="/technical/rot2prog">ROT2PROG-protokollreferens</a> — TCP-kommandoprotokollet som det implementeras av SALSA:s backend (på engelska)</li>
-      <li><a href="/Rot2Prog_protocol_version_2.0.pdf">ROT2PROG-protokolldokumentation v2.0</a> — officiellt SPID-dokument som täcker hela kommandouppsättningen (på engelska)</li>
-      <li><a href="/technical/lna">LNA-mätningar</a> — karakterisering av lågbrusförstärkaren (på engelska)</li>
-      <li><a href="https://github.com/salsa-telescope/salsa">SALSA-webbserverns källkod</a> på GitHub</li>
-    </ul>
   </div>
 
 </div>
