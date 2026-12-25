@@ -9,27 +9,35 @@
 located at Onsala Space Observatory, 57°24'N, 11°55'E, approximately 5 m above sea level.
 There are three nearly identical telescopes: Torre, Vale and Brage (in order from left to
 right as displayed on the webcam). The diagrams on this page show the signal path from the sky to a
-spectrum and the control path from the webserver to the rotor.</p>
+spectrum and the control path from the software to the rotor.</p>
 
       <div class="space-y-1">
         <h3 id="key-specifications" class="text-lg font-semibold text-gray-800">Key specifications</h3>
         <ul class="list-disc list-inside space-y-1">
-          <li>Dish: 2.3 m diameter, main beam ~6° at 21 cm, rotation speed 1.5°/s</li>
-          <li>Pointing: accuracy about 0.5° (estimated, worse in strong wind), rotor resolution 0.1°</li>
-          <li>Frequency: 1350–1700 MHz, up to 25 MHz bandwidth, accuracy 2.5 ppm (±3.6 kHz, or ±0.75 km/s, for HI)</li>
-          <li>Velocity resolution (HI): ~1 km/s at the standard 2.5 MHz / 512 channels</li>
-          <li>System temperature: T<sub>sys</sub> ≈ 300 K</li>
+          <li>Dish: 2.3 m diameter, main beam ~6° at 21 cm, rotor speed 1.5°/s, rotor resolution 0.1°</li>
+          <li>Pointing: accuracy about 0.5° (estimated, worse in strong wind)</li>
+          <li>Frequency: 1350–1700 MHz, up to 25 MHz bandwidth, accuracy 2.5 ppm (±3.6 kHz for HI)</li>
+          <li>Velocity (HI): resolution ~1 km/s at the standard 2.5 MHz / 512 channels, accuracy about ±1 km/s</li>
+          <li>System temperature: T<sub>sys</sub> ≈ 300 K (HI intensities estimated to be accurate to within a factor of 2)</li>
         </ul>
       </div>
 
       <div class="space-y-2">
-        <h3 class="text-lg font-semibold text-gray-800">Dish and rotor</h3>
-        <p>The dish surface has holes of about 5 mm, which reduce wind resistance. They let
+        <h3 id="signal-path" class="text-lg font-semibold text-gray-800">Telescope hardware</h3>
+        <p>The dish focuses the radio waves on a feed horn, placed at a focal distance
+        optimised for the 21 cm hydrogen (HI) line, so sensitivity drops away from 1420 MHz. In the horn, a
+        small metal probe picks up a single linear polarisation.
+        The dish surface has holes of about 5 mm, which reduce wind resistance. They let
         waves above about 6 GHz pass through, but this does not matter at the longer
         wavelengths SALSA observes.</p>
+        <p>A low noise amplifier (LNA) at the horn amplifies the signal before it is sent
+        through about 40 m of coaxial cable into the building. There, a USRP N210
+        software-defined radio works as the receiver: it digitises the signal and sends the
+        samples to the server. The <a href="/technical/receiver">Receiver page</a>
+        describes each part in detail.</p>
         <p>The dish is moved by a <a href="/Manual-BIG-RAS-HR-EN.pdf">BIG RAS/HR</a> rotor
-        with an <a href="/SPID_MD-0x_MANUAL_ENG.pdf">MD01</a> control unit, both from
-        <a href="http://spid.net.pl">SPID Elektronik</a>. The SALSA webserver converts the
+        with an <a href="/SPID_MD-0x_MANUAL_ENG.pdf">MD01</a> rotor controller, both from
+        <a href="http://spid.net.pl">SPID Elektronik</a>. The SALSA software converts the
         target coordinates to azimuth and elevation, and sends them to the MD01 using the
         <a href="/technical/rot2prog">ROT2PROG protocol</a>. Azimuth is limited to 0°–360°,
         so a target that crosses due north forces the telescope to unwind almost a full turn
@@ -37,25 +45,7 @@ spectrum and the control path from the webserver to the rotor.</p>
       </div>
 
       <div class="space-y-2">
-        <h3 id="signal-path" class="text-lg font-semibold text-gray-800">Signal path and sampler</h3>
-        <p>The dish focuses the radio waves on a feed horn, placed at a focal distance
-        optimised for the 21 cm line, so sensitivity drops away from 1420 MHz. In the horn, a
-        small metal probe picks up a single linear polarisation. A low noise amplifier (LNA) at the horn amplifies
-        the signal before it is sent through about 40 m of coaxial cable into the building.
-        On Vale and Brage this LNA has built-in bandpass filters, recommended for 1350–1620
-        MHz (see the <a href="/technical/lna">LNA page</a>). Torre currently has an
-        unfiltered wide-band LNA, which makes it the best choice above 1620 MHz but more
-        exposed to interference.</p>
-        <p>In the rack, a second amplifier raises the signal again before a USRP N210
-        software-defined radio digitises it and sends the samples to the control computer.
-        The bandwidth can be up to 25 MHz, on one telescope at a time; the default 2.5 MHz
-        is sufficient for standard HI observations. The
-        <a href="/technical/receiver">Receiver page</a> describes each part in detail,
-        including the sample format and how the gain setting relates to the real gain.</p>
-      </div>
-
-      <div class="space-y-2">
-        <h3 class="text-lg font-semibold text-gray-800">SALSA webserver</h3>
+        <h3 class="text-lg font-semibold text-gray-800">Telescope software</h3>
         <p>The telescope control and booking system is a web application written in
         <a href="https://www.rust-lang.org">Rust</a>, running on a
         server at Onsala. The web framework is
@@ -66,10 +56,10 @@ spectrum and the control path from the webserver to the rotor.</p>
         styling. Observations and bookings are stored in a
         <a href="https://www.sqlite.org">SQLite</a> database,
         and authentication is via configurable OAuth2 providers or local accounts.
-        The server communicates with each telescope's USRP sampler via the
+        The server communicates with each telescope's USRP receiver via the
         <a href="https://files.ettus.com/manual/index.html">UHD driver</a>
         to acquire spectra, and with the MD01 rotor controller to point and track targets.
-        The webserver source code is openly available on
+        The source code is openly available on
         <a href="https://github.com/salsa-telescope/salsa">GitHub</a>.</p>
       </div>
 
@@ -108,18 +98,18 @@ spectrum and the control path from the webserver to the rotor.</p>
         <ul class="list-disc list-inside space-y-1">
           <li><a href="/technical/receiver">Receiver</a> — amplifiers, cables, sampler, bandwidth and gain</li>
           <li><a href="/technical/lna">LNA measurements</a> — low noise amplifier characterisation</li>
-          <li><a href="/technical/rot2prog">ROT2PROG protocol reference</a> — TCP command protocol as implemented by the SALSA backend</li>
+          <li><a href="/technical/rot2prog">ROT2PROG protocol reference</a> — TCP command protocol as implemented by the SALSA software</li>
           <li id="data-formats"><a href="/technical/data-formats">Data formats</a> — units, columns and keywords of the CSV and FITS files in the observation archive</li>
           <li id="uncertainties"><a href="/experiments/hi#app-c">Measurement uncertainties</a> — accuracy of velocities, rotation curves and maps from HI spectra (Milky Way lab)</li>
         </ul>
         <h4 class="font-semibold text-gray-800">Manuals and source code</h4>
         <ul class="list-disc list-inside space-y-1">
-          <li><a href="https://files.ettus.com/manual/page_usrp2.html">USRP N210 manual</a> — software-defined radio sampler</li>
+          <li><a href="https://files.ettus.com/manual/page_usrp2.html">USRP N210 manual</a> — software-defined radio receiver</li>
           <li><a href="https://kb.ettus.com/DBSRX2">DBSRX2 daughter board</a> — receiver daughtercard for the USRP N210</li>
           <li><a href="/Manual-BIG-RAS-HR-EN.pdf">BIG RAS/HR rotor manual</a> — parabolic dish rotor</li>
           <li><a href="/SPID_MD-0x_MANUAL_ENG.pdf">MD01 controller manual</a> — rotor controller and ROT2PROG interface</li>
           <li><a href="/Rot2Prog_protocol_version_2.0.pdf">ROT2PROG protocol documentation v2.0</a> — official SPID document covering the full command set</li>
-          <li><a href="https://github.com/salsa-telescope/salsa">SALSA webserver source code</a> on GitHub</li>
+          <li><a href="https://github.com/salsa-telescope/salsa">SALSA software source code</a> on GitHub</li>
         </ul>
       </div>
 
@@ -150,7 +140,7 @@ spectrum and the control path from the webserver to the rotor.</p>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
         <div class="border border-gray-400 rounded-md px-5 py-1.5 bg-white text-center">USRP N210<br><span class="text-[0.85em] text-gray-500">software-defined radio, with DBSRX2<br>bandwidth selected by user</span></div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
-        <div class="border-2 border-link rounded-lg px-12 py-2.5 bg-brand-bg text-center font-semibold text-link">SALSA webserver</div>
+        <div class="border-2 border-link rounded-lg px-12 py-2.5 bg-brand-bg text-center font-semibold text-link">SALSA software</div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
         <div class="border border-gray-400 rounded-md px-5 py-1.5 bg-white text-center">FFT<br><span class="text-[0.85em] text-gray-500">8192 points</span></div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
@@ -164,7 +154,7 @@ spectrum and the control path from the webserver to the rotor.</p>
         <p class="font-semibold text-gray-500 mb-1">Control path ↓</p>
         <div class="border border-gray-400 rounded-md px-5 py-1.5 bg-sky-50 text-center">Selected coordinates</div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
-        <div class="border-2 border-link rounded-lg px-12 py-2.5 bg-brand-bg text-center font-semibold text-link">SALSA webserver</div>
+        <div class="border-2 border-link rounded-lg px-12 py-2.5 bg-brand-bg text-center font-semibold text-link">SALSA software</div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
         <div class="border border-gray-400 rounded-md px-5 py-1.5 bg-white text-center">MD01 rotor controller<br><span class="text-[0.85em] text-gray-500">with KrisTech KT-ETH-UART-1</span></div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>

@@ -9,27 +9,34 @@
 som står vid Onsala rymdobservatorium, 57°24'N, 11°55'Ö, cirka 5 m över havet. Det finns
 tre nästan identiska teleskop: Torre, Vale och Brage (i ordning från vänster till höger
 som de visas i webbkameran). Diagrammen på den här sidan visar signalvägen från himlen till ett spektrum
-och styrvägen från webbservern till rotorn.</p>
+och styrvägen från mjukvaran till rotorn.</p>
 
       <div class="space-y-1">
         <h3 id="key-specifications" class="text-lg font-semibold text-gray-800">Nyckelspecifikationer</h3>
         <ul class="list-disc list-inside space-y-1">
-          <li>Parabol: diameter 2,3 m, huvudlob ~6° vid 21 cm, rotationshastighet 1,5°/s</li>
-          <li>Riktning: noggrannhet cirka 0,5° (uppskattad, sämre i stark vind), rotorupplösning 0,1°</li>
-          <li>Frekvens: 1350–1700 MHz, upp till 25 MHz bandbredd, noggrannhet 2,5 ppm (±3,6 kHz, eller ±0,75 km/s, för HI)</li>
-          <li>Hastighetsupplösning (HI): ~1 km/s vid standardinställningen 2,5 MHz / 512 kanaler</li>
-          <li>Systemtemperatur: T<sub>sys</sub> ≈ 300 K</li>
+          <li>Parabol: diameter 2,3 m, huvudlob ~6° vid 21 cm, rotorhastighet 1,5°/s, rotorupplösning 0,1°</li>
+          <li>Riktning: noggrannhet cirka 0,5° (uppskattad, sämre i stark vind)</li>
+          <li>Frekvens: 1350–1700 MHz, upp till 25 MHz bandbredd, noggrannhet 2,5 ppm (±3,6 kHz för HI)</li>
+          <li>Hastighet (HI): upplösning ~1 km/s vid standardinställningen 2,5 MHz / 512 kanaler, noggrannhet cirka ±1 km/s</li>
+          <li>Systemtemperatur: T<sub>sys</sub> ≈ 300 K (HI-intensiteter uppskattas stämma inom en faktor 2)</li>
         </ul>
       </div>
 
       <div class="space-y-2">
-        <h3 class="text-lg font-semibold text-gray-800">Parabol och rotor</h3>
-        <p>Parabolens yta har hål på cirka 5 mm, som minskar vindmotståndet. De släpper igenom
+        <h3 id="signal-path" class="text-lg font-semibold text-gray-800">Teleskopets hårdvara</h3>
+        <p>Parabolen fokuserar radiovågorna mot ett matarhorn, placerat på ett
+        fokalavstånd optimerat för vätets 21 cm-linje (HI-linjen), så känsligheten avtar bort från 1420 MHz. I
+        hornet fångar en liten metallprob upp en enda linjär polarisation.
+        Parabolens yta har hål på cirka 5 mm, som minskar vindmotståndet. De släpper igenom
         vågor över cirka 6 GHz, men det spelar ingen roll vid de längre våglängder som SALSA
         observerar.</p>
+        <p>En lågbrusförstärkare (LNA) vid hornet förstärker signalen innan den skickas genom
+        cirka 40 m koaxialkabel in i byggnaden. Där fungerar en USRP N210 (mjukvarudefinierad
+        radio) som mottagare: den digitaliserar signalen och skickar samplen till servern. Sidan <a href="/technical/receiver">Mottagare</a> beskriver varje del i
+        detalj.</p>
         <p>Parabolen vrids av en <a href="/Manual-BIG-RAS-HR-EN.pdf">BIG RAS/HR</a>-rotor
         med en <a href="/SPID_MD-0x_MANUAL_ENG.pdf">MD01</a>-styrenhet, båda från
-        <a href="http://spid.net.pl">SPID Elektronik</a>. SALSA:s webbserver räknar om
+        <a href="http://spid.net.pl">SPID Elektronik</a>. SALSA:s mjukvara räknar om
         målets koordinater till azimut och elevation och skickar dem till MD01 med
         <a href="/technical/rot2prog">ROT2PROG-protokollet</a>. Azimut är begränsad till
         0°–360°, så ett mål som passerar rakt norrut tvingar teleskopet att vrida sig nästan
@@ -37,26 +44,7 @@ och styrvägen från webbservern till rotorn.</p>
       </div>
 
       <div class="space-y-2">
-        <h3 id="signal-path" class="text-lg font-semibold text-gray-800">Signalväg och sampler</h3>
-        <p>Parabolen fokuserar radiovågorna mot ett matarhorn, placerat på ett
-        fokalavstånd optimerat för 21 cm-linjen, så känsligheten avtar bort från 1420 MHz. I
-        hornet fångar en liten metallprob upp en enda linjär polarisation. En lågbrusförstärkare (LNA) vid hornet
-        förstärker signalen innan den skickas genom cirka 40 m koaxialkabel in i byggnaden.
-        På Vale och Brage har LNA:n inbyggda bandpassfilter, som rekommenderas för 1350–1620
-        MHz (se <a href="/technical/lna">LNA-sidan</a>). Torre har för närvarande en
-        ofiltrerad bredbands-LNA, vilket gör det till det bästa valet över 1620 MHz men
-        också mer utsatt för störningar.</p>
-        <p>I racket förstärker ett andra steg signalen igen innan en USRP N210
-        (mjukvarudefinierad radio) digitaliserar den och skickar samplen till styrdatorn.
-        Bandbredden kan vara upp till 25 MHz, på ett teleskop åt gången; standardvärdet 2,5
-        MHz räcker för vanliga HI-observationer. Sidan
-        <a href="/technical/receiver">Mottagare</a> beskriver varje del i detalj, bland
-        annat sampelformatet och hur förstärkningsinställningen förhåller sig till den
-        verkliga förstärkningen.</p>
-      </div>
-
-      <div class="space-y-2">
-        <h3 class="text-lg font-semibold text-gray-800">SALSA:s webbserver</h3>
+        <h3 class="text-lg font-semibold text-gray-800">Teleskopets mjukvara</h3>
         <p>Teleskopstyrningen och bokningssystemet är en webbapplikation skriven i
         <a href="https://www.rust-lang.org">Rust</a> som körs på en
         server i Onsala. Webbramverket är
@@ -67,10 +55,10 @@ och styrvägen från webbservern till rotorn.</p>
         formgivning. Observationer och bokningar lagras i en
         <a href="https://www.sqlite.org">SQLite</a>-databas,
         och autentisering sker via konfigurerbara OAuth2-tjänster eller lokala konton.
-        Servern kommunicerar med varje teleskops USRP-sampler via
+        Servern kommunicerar med varje teleskops USRP-mottagare via
         <a href="https://files.ettus.com/manual/index.html">UHD-drivrutinen</a>
         för att ta emot spektra, och med MD01-rotorstyrenheten för att rikta och följa mål.
-        Webbserverns källkod är öppet tillgänglig på
+        Källkoden är öppet tillgänglig på
         <a href="https://github.com/salsa-telescope/salsa">GitHub</a>.</p>
       </div>
 
@@ -109,18 +97,18 @@ och styrvägen från webbservern till rotorn.</p>
         <ul class="list-disc list-inside space-y-1">
           <li><a href="/technical/receiver">Mottagare</a> — förstärkare, kablar, sampler, bandbredd och förstärkning</li>
           <li><a href="/technical/lna">LNA-mätningar</a> — karakterisering av lågbrusförstärkaren (på engelska)</li>
-          <li><a href="/technical/rot2prog">ROT2PROG-protokollreferens</a> — TCP-kommandoprotokollet som det implementeras av SALSA:s backend (på engelska)</li>
+          <li><a href="/technical/rot2prog">ROT2PROG-protokollreferens</a> — TCP-kommandoprotokollet som det implementeras av SALSA:s mjukvara (på engelska)</li>
           <li id="data-formats"><a href="/technical/data-formats">Dataformat</a> — enheter, kolumner och nyckelord i CSV- och FITS-filerna i observationsarkivet</li>
           <li id="uncertainties"><a href="/experiments/hi#app-c">Mätosäkerheter</a> — noggrannhet i hastigheter, rotationskurvor och kartor (laborationen om Vintergatan)</li>
         </ul>
         <h4 class="font-semibold text-gray-800">Manualer och källkod</h4>
         <ul class="list-disc list-inside space-y-1">
-          <li><a href="https://files.ettus.com/manual/page_usrp2.html">USRP N210-manual</a> — mjukvarudefinierad radiosampler (på engelska)</li>
+          <li><a href="https://files.ettus.com/manual/page_usrp2.html">USRP N210-manual</a> — mjukvarudefinierad radiomottagare (på engelska)</li>
           <li><a href="https://kb.ettus.com/DBSRX2">DBSRX2-dotterkort</a> — mottagarkort för USRP N210 (på engelska)</li>
           <li><a href="/Manual-BIG-RAS-HR-EN.pdf">BIG RAS/HR-rotormanual</a> — parabolrotor (på engelska)</li>
           <li><a href="/SPID_MD-0x_MANUAL_ENG.pdf">MD01-styrenhetsmanual</a> — rotorstyrenhet och ROT2PROG-gränssnitt (på engelska)</li>
           <li><a href="/Rot2Prog_protocol_version_2.0.pdf">ROT2PROG-protokolldokumentation v2.0</a> — officiellt SPID-dokument som täcker hela kommandouppsättningen (på engelska)</li>
-          <li><a href="https://github.com/salsa-telescope/salsa">SALSA-webbserverns källkod</a> på GitHub</li>
+          <li><a href="https://github.com/salsa-telescope/salsa">SALSA-mjukvarans källkod</a> på GitHub</li>
         </ul>
       </div>
 
@@ -151,7 +139,7 @@ och styrvägen från webbservern till rotorn.</p>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
         <div class="border border-gray-400 rounded-md px-5 py-1.5 bg-white text-center">USRP N210<br><span class="text-[0.85em] text-gray-500">mjukvarudefinierad radio, med DBSRX2<br>bandbredd väljs av användaren</span></div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
-        <div class="border-2 border-link rounded-lg px-12 py-2.5 bg-brand-bg text-center font-semibold text-link">SALSA:s webbserver</div>
+        <div class="border-2 border-link rounded-lg px-12 py-2.5 bg-brand-bg text-center font-semibold text-link">SALSA:s mjukvara</div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
         <div class="border border-gray-400 rounded-md px-5 py-1.5 bg-white text-center">FFT<br><span class="text-[0.85em] text-gray-500">8192 punkter</span></div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
@@ -165,7 +153,7 @@ och styrvägen från webbservern till rotorn.</p>
         <p class="font-semibold text-gray-500 mb-1">Styrväg ↓</p>
         <div class="border border-gray-400 rounded-md px-5 py-1.5 bg-sky-50 text-center">Valda koordinater</div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
-        <div class="border-2 border-link rounded-lg px-12 py-2.5 bg-brand-bg text-center font-semibold text-link">SALSA:s webbserver</div>
+        <div class="border-2 border-link rounded-lg px-12 py-2.5 bg-brand-bg text-center font-semibold text-link">SALSA:s mjukvara</div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
         <div class="border border-gray-400 rounded-md px-5 py-1.5 bg-white text-center">MD01-rotorstyrenhet<br><span class="text-[0.85em] text-gray-500">med KrisTech KT-ETH-UART-1</span></div>
         <div class="text-gray-500 text-[1.4em] leading-tight">↓</div>
