@@ -54,12 +54,14 @@
     <p>Samplern är en <a href="https://files.ettus.com/manual/page_usrp2.html">USRP
     N210</a> utrustad med ett
     <a href="https://kb.ettus.com/DBSRX2">DBSRX2</a>-dotterkort, som digitaliserar
-    vågformen och skickar sampel via 1 Gbps Ethernet till styrdatorn. DBSRX2-kortet
-    täcker 0,8–2,3 GHz, men på grund av starka störningar över 1,8 GHz har AGO-LNA:erna
+    vågformen och skickar sampel via 1 Gbps Ethernet till servern. DBSRX2-kortet
+    täcker 0,8–2,3 GHz, men på grund av starka störningar över 1,7 GHz har AGO-LNA:erna
     på Vale och Brage extra filter. De rekommenderas för 1350–1620 MHz; webbgränssnittet
     tillåter upp till 1700 MHz, men på dessa två teleskop faller förstärkningen brant
     över 1620 MHz (se <a href="/technical/lna">LNA-sidan</a>), så där är bara starka
     källor som solen eller satelliter praktiska.</p>
+    <p>USRP:n använder sin interna oscillator, med en angiven noggrannhet på 2,5 ppm, som
+    frekvensreferens.</p>
   </div>
 
   <div class="space-y-2 text-gray-700">
@@ -67,7 +69,7 @@
     <p>USRP:n stöder upp till 25 MHz momentan bandbredd; för vanliga HI-observationer
     räcker standardvärdet 2,5 MHz. Vid bandbredder upp till 5 MHz skickas sampel som
     16-bitars I/Q; vid 12,5 och 25 MHz skickas de som 8-bitars, eftersom samplrarna på
-    alla tre teleskopen delar på en enda 1 Gbps-länk till styrdatorn, och i 16 bitar
+    alla tre teleskopen delar på en enda 1 Gbps-länk till servern, och i 16 bitar
     skulle en enda 25 MHz-ström nästan fylla den. Före varje 8-bitarsobservation mäts
     den inkommande signalen kort, och 8-bitarsskalan sätts så att signalen ligger på
     ungefär 20 steg RMS av ±127. Bredbandiga signaler, även GNSS, är brusliknande, så

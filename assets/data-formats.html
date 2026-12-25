@@ -29,7 +29,7 @@
     The header gives the telescope, the start time in UTC, the coordinate system and
     target in degrees, the commanded azimuth and elevation at the start, the integration
     time in seconds, and then the settings listed in the table below, with the same
-    meaning and the unit written after the value.</p>
+    meaning and the unit written after the value. The number of spectral channels is also given.</p>
     <p><strong>FITS.</strong> One primary HDU with the spectrum as 32-bit floats along
     axis 1. The frequency of channel <em>i</em> (counted from 1) is <code>CRVAL1 + (i −
     1) · CDELT1</code> in Hz. Axes 2 and 3 have length one and give the target:

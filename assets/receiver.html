@@ -52,13 +52,14 @@
     <h3 id="sampler" class="text-lg font-semibold text-gray-800">Sampler and frequency range</h3>
     <p>The sampler is a <a href="https://files.ettus.com/manual/page_usrp2.html">USRP
     N210</a> equipped with a <a href="https://kb.ettus.com/DBSRX2">DBSRX2</a> daughter
-    board, which digitizes the waveform and sends samples via 1 Gbps Ethernet to the
-    control computer. The DBSRX2 card covers 0.8–2.3 GHz, but due to strong interference
-    above 1.8 GHz the AGO LNAs on Vale and Brage include additional filters. They are
+    board, which digitises the waveform and sends samples via 1 Gbps Ethernet to the
+    server. The DBSRX2 card covers 0.8–2.3 GHz, but due to strong interference above 1.7 GHz the AGO LNAs on Vale and Brage include additional filters. They are
     recommended for 1350–1620 MHz; the web interface allows up to 1700 MHz, but on these
     two telescopes the gain falls steeply above 1620 MHz (see the
     <a href="/technical/lna">LNA page</a>), so only strong sources such as the Sun or
     satellites are practical there.</p>
+    <p>The USRP uses its internal oscillator, specified to 2.5 ppm, as frequency
+    reference.</p>
   </div>
 
   <div class="space-y-2 text-gray-700">
@@ -66,11 +67,10 @@
     <p>The USRP supports up to 25 MHz instantaneous bandwidth; for standard HI
     observations the default 2.5 MHz is sufficient. At bandwidths up to 5 MHz the
     samples are sent as 16-bit I/Q; at 12.5 and 25 MHz they are sent as 8-bit, because
-    the samplers of all three telescopes share a single 1 Gbps link to the control
-    computer, and in 16-bit one 25 MHz stream alone would nearly fill it. Before each
+    the samplers of all three telescopes share a single 1 Gbps link to the server, and in 16-bit one 25 MHz stream alone would nearly fill it. Before each
     8-bit observation, a short measurement of the incoming signal sets the 8-bit scale
     so that the signal sits at about 20 counts RMS out of ±127. Wide-band signals, GNSS
-    included, are noise-like, so the quantization noise this adds lies about 37 dB below
+    included, are noise-like, so the quantisation noise this adds lies about 37 dB below
     the signal, and spectra are scaled back to the same units as at 16-bit. Only one
     telescope at a time can observe at 25 MHz; with that rule, every combination of
     bandwidths on the three telescopes fits on the link, and a second 25 MHz observation
