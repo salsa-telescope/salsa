@@ -596,7 +596,16 @@ async fn security_headers_middleware(req: Request<axum::body::Body>, next: Next)
     response
 }
 
-/// Logs at WARN whenever a request takes longer than this. Helps surface
+/// How long a request may take before it is logged as slow. Stopping a run
+/// waits for the current measurement block and the receiver shutdown, which
+/// normally takes up to 2–3 s, so those calls get a higher limit.
+fn slow_request_limit(path: &str) -> std::time::Duration {
+    let is_stop = path.starts_with("/observe/")
+        && (path.ends_with("/stop") || path.ends_with("/stop-telescope"));
+    std::time::Duration::from_secs(if is_stop { 3 } else { 1 })
+}
+
+/// Logs at WARN when a request exceeds `slow_request_limit`. Helps surface
 /// the freezes users have reported: the suspicion is that long blocking
 /// FFI work in `measure()` starves the runtime, and the symptom would be
 /// otherwise-trivial requests (HTMX polls, asset fetches) ballooning into
@@ -618,7 +627,7 @@ async fn slow_request_middleware(req: Request<axum::body::Body>, next: Next) -> 
             response.status(),
             elapsed.as_millis()
         );
-    } else if elapsed > std::time::Duration::from_millis(1000) {
+    } else if elapsed > slow_request_limit(&path) {
         warn!(
             "slow request: {} {} took {} ms (status {})",
             method,
@@ -775,6 +784,21 @@ mod redirect_app_tests {
                     .and_then(|v| v.to_str().ok()),
                 Some(expected)
             );
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_stop_calls_get_the_higher_slow_request_limit() {
+        for path in ["/observe/vale/stop", "/observe/vale/stop-telescope"] {
+            assert_eq!(slow_request_limit(path).as_secs(), 3, "{path}");
+        }
+        for path in ["/", "/observe/vale", "/observe/vale/observe", "/stop"] {
+            assert_eq!(slow_request_limit(path).as_secs(), 1, "{path}");
         }
     }
 }
