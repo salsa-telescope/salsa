@@ -7,8 +7,9 @@
     <h2 class="text-3xl font-semibold">Pointing</h2>
     <p class="text-gray-700">How well the telescopes point, how it was measured, and how
     SALSA corrects for the errors. With the correction, the pointing error is expected to
-    be about 0.3°–0.8° depending on the telescope. That is small compared with the beam
-    of about 6°: a source 0.8° from the centre of the beam loses about 5% of its signal.</p>
+    be about 0.3°–0.5°, but it can be larger, perhaps 2°, in moderate or strong wind. The
+    beam is about 6° wide: a source 0.4° from its centre loses about 1% of its signal, and
+    one 2° from it about a quarter.</p>
   </div>
 
   <div class="space-y-2 text-gray-700">
@@ -78,7 +79,9 @@
       had to be sent to really point at the satellite.</li>
     </ol>
     <p>The four values were then fitted to all satellites above 20° elevation. Lower ones
-    were left out because the ground and nearby buildings can disturb them.</p>
+    were left out because the ground and nearby buildings can disturb them. For Torre,
+    satellites within 50° of the direction the wind came from were also left out, because
+    the wind can move the dish (see <a href="#limits">below</a>).</p>
   </div>
 
   <div class="space-y-2 text-gray-700">
@@ -94,41 +97,82 @@
           </tr>
         </thead>
         <tbody>
-          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Satellites used</td><td class="pr-6 py-2">17</td><td class="pr-6 py-2">24</td><td class="py-2">18</td></tr>
-          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Azimuth offset</td><td class="pr-6 py-2">−1.16°</td><td class="pr-6 py-2">−0.32°</td><td class="py-2">−0.25°</td></tr>
-          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Elevation offset</td><td class="pr-6 py-2">−0.48°</td><td class="pr-6 py-2">−0.19°</td><td class="py-2">−0.43°</td></tr>
-          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Tilt north</td><td class="pr-6 py-2">0.89°</td><td class="pr-6 py-2">−0.03°</td><td class="py-2">0.06°</td></tr>
-          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Tilt east</td><td class="pr-6 py-2">0.20°</td><td class="pr-6 py-2">−0.29°</td><td class="py-2">−0.41°</td></tr>
-          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Typical error without the model</td><td class="pr-6 py-2">1.5°</td><td class="pr-6 py-2">0.6°</td><td class="py-2">0.6°</td></tr>
-          <tr><td class="pr-6 py-2"><strong>Expected error with the model</strong></td><td class="pr-6 py-2"><strong>0.8°</strong></td><td class="pr-6 py-2"><strong>0.4°</strong></td><td class="py-2"><strong>0.3°</strong></td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Satellites used</td><td class="pr-6 py-2">20</td><td class="pr-6 py-2">36</td><td class="py-2">30</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Azimuth offset</td><td class="pr-6 py-2">−1.25°</td><td class="pr-6 py-2">−0.28°</td><td class="py-2">−0.26°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Elevation offset</td><td class="pr-6 py-2">−0.09°</td><td class="pr-6 py-2">−0.16°</td><td class="py-2">−0.42°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Tilt north</td><td class="pr-6 py-2">0.35°</td><td class="pr-6 py-2">−0.09°</td><td class="py-2">0.04°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Tilt east</td><td class="pr-6 py-2">0.59°</td><td class="pr-6 py-2">−0.25°</td><td class="py-2">−0.36°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Typical error without the model</td><td class="pr-6 py-2">1.3°</td><td class="pr-6 py-2">0.5°</td><td class="py-2">0.6°</td></tr>
+          <tr><td class="pr-6 py-2"><strong>Expected error with the model</strong></td><td class="pr-6 py-2"><strong>0.5°</strong></td><td class="pr-6 py-2"><strong>0.4°</strong></td><td class="py-2"><strong>0.3°</strong></td></tr>
         </tbody>
       </table>
     </div>
     <p>The errors are root-mean-square values. The expected error was found by predicting
     each satellite with a model fitted to all the others, so it also applies to directions
-    that were not measured.</p>
+    that were not measured. It does not include the effect of wind.</p>
+    <figure class="space-y-2 pt-4">
+      <div class="grid sm:grid-cols-3 gap-4">
+      <div>
+        <p class="text-center font-semibold text-gray-800">Torre</p>
+        <img src="/pointing/map-torre.svg" class="w-full max-w-xs mx-auto" alt="Sky map of the measured pointing errors for Torre">
+      </div>
+      <div>
+        <p class="text-center font-semibold text-gray-800">Vale</p>
+        <img src="/pointing/map-vale.svg" class="w-full max-w-xs mx-auto" alt="Sky map of the measured pointing errors for Vale">
+      </div>
+      <div>
+        <p class="text-center font-semibold text-gray-800">Brage</p>
+        <img src="/pointing/map-brage.svg" class="w-full max-w-xs mx-auto" alt="Sky map of the measured pointing errors for Brage">
+      </div>
+      </div>
+      <figcaption class="text-sm"><strong>Errors without the model.</strong> The whole sky,
+      with north (0°) at the top, east (90°) to the right and the zenith in the middle. Each
+      mark is a satellite, and the arrow shows in which direction the telescope pointed
+      wrong. The arrows are drawn 10 times too long. Orange triangles on Torre: the dish
+      faced the wind.</figcaption>
+    </figure>
+    <figure class="space-y-2 pt-4">
+      <div class="grid sm:grid-cols-3 gap-4">
+      <div>
+        <p class="text-center font-semibold text-gray-800">Torre</p>
+        <img src="/pointing/errors-torre.svg" class="w-full max-w-xs mx-auto" alt="Pointing errors with and without the model for Torre">
+      </div>
+      <div>
+        <p class="text-center font-semibold text-gray-800">Vale</p>
+        <img src="/pointing/errors-vale.svg" class="w-full max-w-xs mx-auto" alt="Pointing errors with and without the model for Vale">
+      </div>
+      <div>
+        <p class="text-center font-semibold text-gray-800">Brage</p>
+        <img src="/pointing/errors-brage.svg" class="w-full max-w-xs mx-auto" alt="Pointing errors with and without the model for Brage">
+      </div>
+      </div>
+      <figcaption class="text-sm"><strong>Errors without and with the model.</strong> Where
+      the telescope pointed compared with the satellite, which is in the middle: sideways
+      and up or down. Open grey circles: without the model. Filled circles: with it. Orange
+      triangles: with the model, but facing the wind. The dashed circle is the width of the
+      beam, 6°.</figcaption>
+    </figure>
   </div>
 
   <div class="space-y-2 text-gray-700">
     <h3 id="limits" class="text-lg font-semibold text-gray-800">What the model does not correct</h3>
     <ul class="list-disc list-inside space-y-1">
-      <li><strong>Torre towards the south-east.</strong> Between about 90° and 170° azimuth,
-      errors of up to about 1° in elevation remain. They are similar at low and high
-      elevation, so the cause is probably mechanical, such as an uneven bearing, but it is
-      not known.</li>
+      <li><strong>Wind.</strong> In moderate or strong wind the errors can be larger,
+      perhaps 2°. The wind can move the dish if there is some play in the gears. This was
+      seen on one telescope: the beam was about 2° too high when the dish faced a wind of
+      about 9 m/s, and in the same directions the error was gone when the wind had
+      turned.</li>
       <li><strong>Frequency.</strong> The satellites send at 1561–1605 MHz, and the different
       bands gave elevation offsets that differ by some tenths of a degree. The reason is not known. No
       measurement was made at the 1420 MHz hydrogen line, so the error there may be
       slightly different.</li>
       <li><strong>Low elevation.</strong> Below 20° the errors can be larger.</li>
-      <li><strong>Wind.</strong> Strong wind moves the dish. This was not measured.</li>
     </ul>
     <p>A fifth value, for a beam that is not at right angles to the elevation axis, was
     tested as well. It did not make the predictions noticeably better, so it was left
     out.</p>
     <p>It was also tested whether the position depends on which side the telescope comes
-    from, for example because of play in the gears. There was no significant effect, given
-    the rotor's resolution of 0.1°.</p>
+    from. There was no significant effect, given the rotor's resolution of 0.1°.</p>
   </div>
 
   <div class="space-y-2 text-gray-700">
@@ -137,7 +181,7 @@
     The <a href="/technical/data-formats">CSV and FITS files</a> of an observation give the
     model that was in use when it started. Older observations have
     <em>none</em>: they were made without a model and have not been changed. Their
-    actual direction can be off by the errors in the table, about 1.5° for Torre.</p>
+    actual direction can be off by the errors in the table, about 1.3° for Torre.</p>
   </div>
 
 </div>
