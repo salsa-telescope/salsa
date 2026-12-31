@@ -11,10 +11,12 @@ use serde::Deserialize;
 use tracing::info;
 
 use crate::app::AppState;
+use crate::coords::Direction;
 use crate::i18n::Language;
 use crate::models::booking::Booking;
 use crate::models::guest::GuestSession;
 use crate::models::maintenance::{fetch_maintenance_set, set_maintenance};
+use crate::models::pointing_model::{PointingCoefficients, PointingModel, controller_from_sky};
 use crate::models::support_announcement::{fetch_support_announcement, set_support_announcement};
 use crate::models::telescope_types::TelescopeError;
 use crate::models::user::User;
@@ -29,6 +31,11 @@ pub fn routes(state: AppState) -> Router {
             post(calibrate_preview_handler),
         )
         .route("/telescope/{name}/calibrate", post(calibrate_handler))
+        .route(
+            "/telescope/{name}/pointing/preview",
+            post(pointing_preview_handler),
+        )
+        .route("/telescope/{name}/pointing", post(pointing_save_handler))
         .route(
             "/telescope/{name}/restart-controller",
             post(restart_controller_handler),
@@ -57,6 +64,11 @@ const MAX_ANNOUNCEMENT_CHARS: usize = 2000;
 /// point than a measurement.
 const MAX_CALIBRATION_OFFSET_DEG: f64 = 10.0;
 
+/// Typo guard for the axis tilt of a pointing model. The mounts were set up
+/// to within about a degree.
+const MAX_TILT_DEG: f64 = 5.0;
+const MAX_POINTING_NOTE_CHARS: usize = 300;
+
 fn require_admin(user: Option<User>) -> Result<User, StatusCode> {
     let user = user.ok_or(StatusCode::UNAUTHORIZED)?;
     if !user.is_admin {
@@ -69,6 +81,8 @@ fn require_admin(user: Option<User>) -> Result<User, StatusCode> {
 #[template(path = "admin.html")]
 struct AdminTemplate {
     telescopes: Vec<(String, bool, bool, bool, Option<bool>, String)>, // (name, in_maintenance, is_booked_now, controller_connected, receiver_connected, most_recent_error)
+    /// Pointing models per telescope, the one in use first.
+    pointing: Vec<(String, Vec<PointingModel>)>,
     usage_from: NaiveDate,
     usage_to: NaiveDate,
     /// Whether the booking figures below count admin-made bookings, so the
@@ -128,6 +142,7 @@ async fn get_admin(
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     let mut telescopes = Vec::new();
+    let mut pointing = Vec::new();
     for name in telescope_names {
         let in_maintenance = maintenance.contains(&name);
         let is_booked_now = active_bookings.iter().any(|b| b.telescope_name == name);
@@ -150,6 +165,10 @@ async fn get_admin(
             .map(|e| e.to_string())
             .unwrap_or_default();
         let receiver_connected = info.and_then(|i| i.receiver_connected);
+        let models = PointingModel::fetch_history(state.database_connection.clone(), &name)
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+        pointing.push((name.clone(), models));
         telescopes.push((
             name,
             in_maintenance,
@@ -254,6 +273,7 @@ async fn get_admin(
 
     let content = AdminTemplate {
         telescopes,
+        pointing,
         usage_from,
         usage_to,
         include_admins,
@@ -534,6 +554,10 @@ async fn calibrate_preview_handler(
             "The controller has not reported a position yet.".to_string(),
         ));
     };
+    // The reported direction has the pointing model taken out; the controller's
+    // own position, which is what gets rewritten, has it in.
+    let model = active_model(&state, &name).await?;
+    let current = controller_from_sky(model.as_ref().map(|m| &m.coefficients), current);
     let content = CalibrateConfirmTemplate {
         current_az: format_deg(current.azimuth),
         current_el: format_deg(current.elevation),
@@ -583,6 +607,28 @@ async fn calibrate_handler(
                 format_deg(calibration.previous.elevation),
                 format_deg(calibration.adjusted.elevation),
             );
+            // The tilt belongs to the mount and still holds, but the offsets
+            // have to be measured again. Record that in the history.
+            let model = PointingModel {
+                valid_from: Utc::now(),
+                coefficients: active_model(&state, &name)
+                    .await?
+                    .map(|m| m.coefficients)
+                    .unwrap_or_default(),
+                accuracy_deg: None,
+                note: format!(
+                    "MD01 position rewritten: az {}° to {}°, el {}° to {}°",
+                    format_deg(calibration.previous.azimuth),
+                    format_deg(calibration.adjusted.azimuth),
+                    format_deg(calibration.previous.elevation),
+                    format_deg(calibration.adjusted.elevation),
+                ),
+                needs_check: true,
+            };
+            model
+                .insert(state.database_connection.clone(), &name)
+                .await
+                .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
             let content = CalibrateResultTemplate {
                 previous_az: format_deg(calibration.previous.azimuth),
                 previous_el: format_deg(calibration.previous.elevation),
@@ -603,6 +649,236 @@ async fn calibrate_handler(
             Ok(calibrate_error_response(&name, err.to_string()))
         }
     }
+}
+
+#[derive(Template)]
+#[template(path = "admin_pointing_preview.html")]
+struct PointingPreviewTemplate {
+    name: String,
+    error: Option<String>,
+    az_offset_deg: f64,
+    el_offset_deg: f64,
+    tilt_north_deg: f64,
+    tilt_east_deg: f64,
+    accuracy_deg: String,
+    note: String,
+    is_booked_now: bool,
+    /// (direction, correction now, correction with the new model)
+    examples: Vec<(String, String, String)>,
+}
+
+#[derive(Deserialize)]
+struct PointingForm {
+    az_offset_deg: f64,
+    el_offset_deg: f64,
+    tilt_north_deg: f64,
+    tilt_east_deg: f64,
+    /// Empty when not measured.
+    #[serde(default)]
+    accuracy_deg: String,
+    #[serde(default)]
+    note: String,
+    /// Observing offsets at which a source was found with the current model,
+    /// added to its offsets by the quick adjustment.
+    #[serde(default)]
+    add_az_deg: f64,
+    #[serde(default)]
+    add_el_deg: f64,
+}
+
+impl PointingForm {
+    /// The model described by the form, or what is wrong with it.
+    fn parse(&self, now: chrono::DateTime<Utc>) -> Result<PointingModel, String> {
+        // Rounded so that adding offsets does not leave a tail of digits.
+        let round = |x: f64| (x * 1000.0).round() / 1000.0;
+        let coefficients = PointingCoefficients {
+            az_offset_deg: round(self.az_offset_deg + self.add_az_deg),
+            el_offset_deg: round(self.el_offset_deg + self.add_el_deg),
+            tilt_north_deg: round(self.tilt_north_deg),
+            tilt_east_deg: round(self.tilt_east_deg),
+        };
+        // Written so that NaN is refused too.
+        let within = |x: f64, limit: f64| x.abs() <= limit;
+        if !within(coefficients.az_offset_deg, MAX_CALIBRATION_OFFSET_DEG)
+            || !within(coefficients.el_offset_deg, MAX_CALIBRATION_OFFSET_DEG)
+        {
+            return Err(format!(
+                "Offsets larger than ±{MAX_CALIBRATION_OFFSET_DEG}° are refused as a typo guard."
+            ));
+        }
+        if !within(coefficients.tilt_north_deg, MAX_TILT_DEG)
+            || !within(coefficients.tilt_east_deg, MAX_TILT_DEG)
+        {
+            return Err(format!(
+                "Tilts larger than ±{MAX_TILT_DEG}° are refused as a typo guard."
+            ));
+        }
+        let accuracy_deg = match self.accuracy_deg.trim() {
+            "" => None,
+            text => match text.parse::<f64>() {
+                Ok(value) if value > 0.0 && value.is_finite() => Some(value),
+                _ => return Err("Accuracy must be a positive number, or empty.".to_string()),
+            },
+        };
+        let note = self.note.trim().to_string();
+        if note.chars().count() > MAX_POINTING_NOTE_CHARS {
+            return Err(format!(
+                "The note is longer than {MAX_POINTING_NOTE_CHARS} characters."
+            ));
+        }
+        Ok(PointingModel {
+            valid_from: now,
+            coefficients,
+            accuracy_deg,
+            note,
+            needs_check: false,
+        })
+    }
+}
+
+/// The pointing model a telescope uses now.
+async fn active_model(state: &AppState, name: &str) -> Result<Option<PointingModel>, StatusCode> {
+    PointingModel::fetch_at(state.database_connection.clone(), name, Utc::now())
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
+}
+
+fn format_correction(coefficients: &PointingCoefficients, az_deg: f64, el_deg: f64) -> String {
+    let (az, el) = coefficients.correction(Direction {
+        azimuth: az_deg.to_radians(),
+        elevation: el_deg.to_radians(),
+    });
+    format!("{:+.2}° / {:+.2}°", az.to_degrees(), el.to_degrees())
+}
+
+fn pointing_error_response(name: String, error: String) -> Response {
+    let content = PointingPreviewTemplate {
+        name,
+        error: Some(error),
+        az_offset_deg: 0.0,
+        el_offset_deg: 0.0,
+        tilt_north_deg: 0.0,
+        tilt_east_deg: 0.0,
+        accuracy_deg: String::new(),
+        note: String::new(),
+        is_booked_now: false,
+        examples: Vec::new(),
+    };
+    Html(
+        content
+            .render()
+            .expect("Template rendering should always succeed"),
+    )
+    .into_response()
+}
+
+async fn pointing_preview_handler(
+    Extension(user): Extension<Option<User>>,
+    State(state): State<AppState>,
+    Path(name): Path<String>,
+    Form(form): Form<PointingForm>,
+) -> Result<Response, StatusCode> {
+    require_admin(user)?;
+    if !state.telescopes.contains_key(&name).await {
+        return Err(StatusCode::NOT_FOUND);
+    }
+    let model = match form.parse(Utc::now()) {
+        Ok(model) => model,
+        Err(message) => return Ok(pointing_error_response(name, message)),
+    };
+    let now = active_model(&state, &name)
+        .await?
+        .map(|m| m.coefficients)
+        .unwrap_or_default();
+    let new = model.coefficients;
+    let is_booked_now = Booking::fetch_active(state.database_connection.clone())
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+        .iter()
+        .any(|b| b.telescope_name == name);
+    let examples = [
+        ("North", 0.0),
+        ("East", 90.0),
+        ("South", 180.0),
+        ("West", 270.0),
+    ]
+    .into_iter()
+    .map(|(label, az)| {
+        (
+            format!("{label}, elevation 45°"),
+            format_correction(&now, az, 45.0),
+            format_correction(&new, az, 45.0),
+        )
+    })
+    .collect();
+    let content = PointingPreviewTemplate {
+        name,
+        error: None,
+        az_offset_deg: new.az_offset_deg,
+        el_offset_deg: new.el_offset_deg,
+        tilt_north_deg: new.tilt_north_deg,
+        tilt_east_deg: new.tilt_east_deg,
+        accuracy_deg: model
+            .accuracy_deg
+            .map(|a| a.to_string())
+            .unwrap_or_default(),
+        note: model.note,
+        is_booked_now,
+        examples,
+    }
+    .render()
+    .expect("Template rendering should always succeed");
+    Ok(Html(content).into_response())
+}
+
+async fn pointing_save_handler(
+    Extension(user): Extension<Option<User>>,
+    State(state): State<AppState>,
+    Path(name): Path<String>,
+    Form(form): Form<PointingForm>,
+) -> Result<Response, StatusCode> {
+    let admin = require_admin(user)?;
+    let telescope = state
+        .telescopes
+        .get(&name)
+        .await
+        .ok_or(StatusCode::NOT_FOUND)?;
+    let model = match form.parse(Utc::now()) {
+        Ok(model) => model,
+        Err(message) => return Ok(pointing_error_response(name, message)),
+    };
+    // An observation belongs to the model in use when it started, so the
+    // model must not change during one. A repeat series counts as one.
+    let measuring = match telescope.get_info().await {
+        Ok(info) => info.measurement_in_progress,
+        Err(_) => false,
+    };
+    if measuring || state.active_repeats.lock().await.contains_key(&name) {
+        return Ok(pointing_error_response(
+            name,
+            "The telescope is measuring. Try again when it has finished.".to_string(),
+        ));
+    }
+    model
+        .insert(state.database_connection.clone(), &name)
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    telescope.set_pointing_model(Some(model.coefficients)).await;
+    info!(
+        "Admin user_id={} set a new pointing model for {}: az {:+.3}°, el {:+.3}°, \
+         tilt north {:+.3}°, tilt east {:+.3}°",
+        admin.id,
+        name,
+        model.coefficients.az_offset_deg,
+        model.coefficients.el_offset_deg,
+        model.coefficients.tilt_north_deg,
+        model.coefficients.tilt_east_deg,
+    );
+    let mut response = Response::new(axum::body::Body::empty());
+    response
+        .headers_mut()
+        .insert("HX-Redirect", HeaderValue::from_static("/admin"));
+    Ok(response)
 }
 
 async fn toggle_maintenance(
@@ -771,6 +1047,39 @@ mod test {
             description: None,
             country: None,
         }
+    }
+
+    fn pointing_form(az: f64, tilt: f64, accuracy: &str) -> PointingForm {
+        PointingForm {
+            az_offset_deg: az,
+            el_offset_deg: -0.4,
+            tilt_north_deg: tilt,
+            tilt_east_deg: 0.0,
+            accuracy_deg: accuracy.to_string(),
+            note: " survey ".to_string(),
+            add_az_deg: 0.1,
+            add_el_deg: -0.2,
+        }
+    }
+
+    #[test]
+    fn pointing_form_adds_the_measured_offsets() {
+        let model = pointing_form(-1.2, 0.8, "0.7").parse(Utc::now()).unwrap();
+        assert_eq!(model.coefficients.az_offset_deg, -1.1);
+        assert_eq!(model.coefficients.el_offset_deg, -0.6);
+        assert_eq!(model.coefficients.tilt_north_deg, 0.8);
+        assert_eq!(model.accuracy_deg, Some(0.7));
+        assert_eq!(model.note, "survey");
+    }
+
+    #[test]
+    fn pointing_form_refuses_unlikely_values() {
+        let now = Utc::now();
+        assert!(pointing_form(12.0, 0.0, "").parse(now).is_err());
+        assert!(pointing_form(f64::NAN, 0.0, "").parse(now).is_err());
+        assert!(pointing_form(0.0, 8.0, "").parse(now).is_err());
+        assert!(pointing_form(0.0, 0.0, "good").parse(now).is_err());
+        assert!(pointing_form(0.0, 0.0, "").parse(now).is_ok());
     }
 
     #[test]

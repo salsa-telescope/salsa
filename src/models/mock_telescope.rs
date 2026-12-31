@@ -21,6 +21,7 @@ use chrono::Utc;
 use tokio_util::sync::CancellationToken;
 
 use crate::coords::{Direction, Location};
+use crate::models::pointing_model::PointingCoefficients;
 use crate::models::telescope::Telescope;
 use crate::models::telescope_types::{
     CalibrationResult, IqBlock, ObservedSpectra, ReceiverConfiguration, ReceiverError,
@@ -206,6 +207,9 @@ impl Telescope for MockTelescope {
             adjusted: direction(-az_offset_rad, -el_offset_rad),
         })
     }
+
+    /// The simulated telescope points perfectly, so there is nothing to correct.
+    async fn set_pointing_model(&self, _model: Option<PointingCoefficients>) {}
 
     async fn restart_controller(&self) -> Result<(), TelescopeError> {
         Ok(())

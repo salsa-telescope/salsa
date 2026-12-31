@@ -6,6 +6,7 @@ pub mod maintenance;
 #[cfg(test)]
 pub mod mock_telescope;
 pub mod observation;
+pub mod pointing_model;
 pub mod salsa_telescope;
 pub mod session;
 pub mod stats;

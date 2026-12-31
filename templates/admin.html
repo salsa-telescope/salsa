@@ -82,14 +82,148 @@
   </table>
   </div>
 
-  <h3 class="font-semibold mt-12 mb-2">Adjust pointing offsets</h3>
+  <h3 class="font-semibold mt-12 mb-2">Pointing models</h3>
   <p class="text-gray-500 text-sm mb-4">
-    If observations of a strong source (e.g. the Sun) show the peak at an az/el
-    offset, enter that offset here to correct the MD01 controller's stored
-    position. The reported position decreases by the entered values; the rotor
-    does not move. The telescope must be in maintenance mode and not currently
-    booked. See the <a href="/technical/rot2prog">ROT2PROG protocol reference</a>
-    for details on the calibration command.
+    The correction added to every position sent to the MD01 controller, on top
+    of atmospheric refraction. The newest model is used; nothing is edited or deleted, so the table is also the
+    history. The <a href="/technical/pointing">pointing page</a> explains the
+    values and how they are measured.
+  </p>
+  {% for (name, models) in pointing %}
+  <div class="mb-8 text-sm">
+    <p class="font-medium mb-1">{{ name }}</p>
+    {% if models.is_empty() %}
+    <p class="text-gray-500">No model: only atmospheric refraction is corrected for.</p>
+    {% else %}
+    {% if models[0].needs_check %}
+    <div class="callout bg-warning-bg border-warning-border text-warning mb-2">
+      The controller's position was rewritten after the last survey. Measure the
+      offsets again and add them below.
+    </div>
+    {% endif %}
+    <div class="overflow-x-auto">
+    <table class="w-full max-w-3xl">
+      <thead>
+        <tr class="text-left text-gray-500 border-b">
+          <th class="pb-1 pr-4">Valid from (UTC)</th>
+          <th class="pb-1 pr-4">Az offset</th>
+          <th class="pb-1 pr-4">El offset</th>
+          <th class="pb-1 pr-4">Tilt north</th>
+          <th class="pb-1 pr-4">Tilt east</th>
+          <th class="pb-1 pr-4">Accuracy</th>
+          <th class="pb-1 pr-4">Note</th>
+          <th class="pb-1"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in models %}
+        <tr class="border-b last:border-0">
+          <td class="py-1 pr-4 whitespace-nowrap">{{ m.valid_from.format("%Y-%m-%d %H:%M") }}</td>
+          <td class="py-1 pr-4">{{ m.coefficients.az_offset_deg }}&deg;</td>
+          <td class="py-1 pr-4">{{ m.coefficients.el_offset_deg }}&deg;</td>
+          <td class="py-1 pr-4">{{ m.coefficients.tilt_north_deg }}&deg;</td>
+          <td class="py-1 pr-4">{{ m.coefficients.tilt_east_deg }}&deg;</td>
+          <td class="py-1 pr-4">{% if let Some(a) = m.accuracy_deg %}{{ a }}&deg;{% else %}&mdash;{% endif %}</td>
+          <td class="py-1 pr-4">{{ m.note }}</td>
+          <td class="py-1 whitespace-nowrap">
+            {% if loop.first %}
+            <span class="text-success font-semibold">In use</span>
+            {% else %}
+            <form hx-post="/admin/telescope/{{ name }}/pointing/preview" hx-target="#pointing-panel-{{ name }}">
+          <input type="hidden" name="az_offset_deg" value="{{ m.coefficients.az_offset_deg }}">
+          <input type="hidden" name="el_offset_deg" value="{{ m.coefficients.el_offset_deg }}">
+          <input type="hidden" name="tilt_north_deg" value="{{ m.coefficients.tilt_north_deg }}">
+          <input type="hidden" name="tilt_east_deg" value="{{ m.coefficients.tilt_east_deg }}">
+              <input type="hidden" name="accuracy_deg" value="{% if let Some(a) = m.accuracy_deg %}{{ a }}{% endif %}">
+              <input type="hidden" name="note" value="Same as {{ m.valid_from.format("%Y-%m-%d %H:%M") }}">
+              <button type="submit" class="btn">Use again&hellip;</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endif %}
+    {% if let Some(current) = models.first() %}
+    <form
+      hx-post="/admin/telescope/{{ name }}/pointing/preview"
+      hx-target="#pointing-panel-{{ name }}"
+      class="flex items-end gap-3 flex-wrap mt-3">
+      <span class="pb-2 w-full">Small adjustment: observing offsets at which a source was strongest, added to the model in use</span>
+          <input type="hidden" name="az_offset_deg" value="{{ current.coefficients.az_offset_deg }}">
+          <input type="hidden" name="el_offset_deg" value="{{ current.coefficients.el_offset_deg }}">
+          <input type="hidden" name="tilt_north_deg" value="{{ current.coefficients.tilt_north_deg }}">
+          <input type="hidden" name="tilt_east_deg" value="{{ current.coefficients.tilt_east_deg }}">
+        <label class="flex flex-col gap-1">
+          <span class="text-gray-500">Az offset (&deg;)</span>
+          <input type="number" name="add_az_deg" value="0" step="any" min="-10" max="10" required
+            class="border rounded px-2 py-1 w-24 focus:outline-none focus:ring-1 focus:ring-accent-focus">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-gray-500">El offset (&deg;)</span>
+          <input type="number" name="add_el_deg" value="0" step="any" min="-10" max="10" required
+            class="border rounded px-2 py-1 w-24 focus:outline-none focus:ring-1 focus:ring-accent-focus">
+        </label>
+        <input type="hidden" name="note" value="Offsets adjusted">
+      <button type="submit" class="btn">Preview&hellip;</button>
+    </form>
+    {% endif %}
+    <details class="mt-3">
+      <summary class="cursor-pointer">Add a model from a survey</summary>
+      <form
+        hx-post="/admin/telescope/{{ name }}/pointing/preview"
+        hx-target="#pointing-panel-{{ name }}"
+        class="flex items-end gap-3 flex-wrap mt-2">
+        <label class="flex flex-col gap-1">
+          <span class="text-gray-500">Az offset (&deg;)</span>
+          <input type="number" name="az_offset_deg" value="" step="any" min="-10" max="10" required
+            class="border rounded px-2 py-1 w-24 focus:outline-none focus:ring-1 focus:ring-accent-focus">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-gray-500">El offset (&deg;)</span>
+          <input type="number" name="el_offset_deg" value="" step="any" min="-10" max="10" required
+            class="border rounded px-2 py-1 w-24 focus:outline-none focus:ring-1 focus:ring-accent-focus">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-gray-500">Tilt north (&deg;)</span>
+          <input type="number" name="tilt_north_deg" value="" step="any" min="-5" max="5" required
+            class="border rounded px-2 py-1 w-24 focus:outline-none focus:ring-1 focus:ring-accent-focus">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-gray-500">Tilt east (&deg;)</span>
+          <input type="number" name="tilt_east_deg" value="" step="any" min="-5" max="5" required
+            class="border rounded px-2 py-1 w-24 focus:outline-none focus:ring-1 focus:ring-accent-focus">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-gray-500">Accuracy (&deg;)</span>
+          <input type="number" name="accuracy_deg" step="any" min="0"
+            class="border rounded px-2 py-1 w-24 focus:outline-none focus:ring-1 focus:ring-accent-focus">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-gray-500">Note</span>
+          <input type="text" name="note" maxlength="300"
+            class="border rounded px-2 py-1 w-64 focus:outline-none focus:ring-1 focus:ring-accent-focus">
+        </label>
+        <button type="submit" class="btn">Preview&hellip;</button>
+      </form>
+    </details>
+    <div id="pointing-panel-{{ name }}"></div>
+  </div>
+  {% endfor %}
+
+  <h3 class="font-semibold mt-12 mb-2">Reset controller position</h3>
+  <details>
+  <summary class="cursor-pointer text-sm mb-2">Only if the MD01 has lost its position, for example after a power problem or work on the mount</summary>
+  <p class="text-gray-500 text-sm mb-4">
+    This rewrites the position stored in the controller, without moving the
+    rotor: the reported position decreases by the entered values. For ordinary
+    pointing errors, add a pointing model above instead. Afterwards the offsets
+    in the pointing model have to be measured again, which the history will show.
+    The telescope must be in maintenance mode and not currently booked. See the
+    <a href="/technical/rot2prog">ROT2PROG protocol reference</a> for details on
+    the calibration command.
   </p>
   {% for (name, in_maintenance, is_booked_now, is_connected, receiver_connected, error) in telescopes %}
   <div class="mb-4">
@@ -119,6 +253,7 @@
     <div id="calibrate-panel-{{ name }}"></div>
   </div>
   {% endfor %}
+  </details>
 
   <h3 class="font-semibold mt-12 mb-2">Restart MD01 controller</h3>
   <p class="text-gray-500 text-sm mb-4">

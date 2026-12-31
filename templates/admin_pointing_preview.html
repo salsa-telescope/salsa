@@ -1,0 +1,46 @@
+{% if let Some(error) = error %}
+<div class="border border-danger-border bg-danger-bg rounded p-4 mt-3 max-w-xl text-sm">
+  <p class="font-semibold text-danger">Pointing model for {{ name }} not changed</p>
+  <p>{{ error }}</p>
+</div>
+{% else %}
+<div class="border border-warning-border bg-warning-bg rounded p-4 mt-3 max-w-xl space-y-2 text-sm">
+  <p class="font-semibold">Confirm new pointing model for {{ name }}</p>
+  <p>
+    Azimuth offset {{ az_offset_deg }}&deg;, elevation offset {{ el_offset_deg }}&deg;,
+    tilt north {{ tilt_north_deg }}&deg;, tilt east {{ tilt_east_deg }}&deg;.
+  </p>
+  <p>Correction sent to the controller, in azimuth / elevation:</p>
+  <table class="text-sm">
+    <thead>
+      <tr class="text-left text-gray-500">
+        <th class="pr-6">Direction</th><th class="pr-6">Now</th><th>New</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for (direction, now, new) in examples %}
+      <tr><td class="pr-6">{{ direction }}</td><td class="pr-6">{{ now }}</td><td><strong>{{ new }}</strong></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="text-gray-500">
+    It takes effect at once, and is stored as a new row in the history.
+    {% if is_booked_now %}<strong>{{ name }} is booked right now</strong>, so the user's pointing will change.{% endif %}
+  </p>
+  <div class="flex gap-2 pt-1">
+    <form hx-post="/admin/telescope/{{ name }}/pointing" hx-target="#pointing-panel-{{ name }}">
+      <input type="hidden" name="az_offset_deg" value="{{ az_offset_deg }}">
+      <input type="hidden" name="el_offset_deg" value="{{ el_offset_deg }}">
+      <input type="hidden" name="tilt_north_deg" value="{{ tilt_north_deg }}">
+      <input type="hidden" name="tilt_east_deg" value="{{ tilt_east_deg }}">
+      <input type="hidden" name="accuracy_deg" value="{{ accuracy_deg }}">
+      <input type="hidden" name="note" value="{{ note }}">
+      <button type="submit" class="btn">Use this model</button>
+    </form>
+    <button type="button" class="btn bg-neutral-500 hover:bg-neutral-700"
+      onclick="document.getElementById('pointing-panel-{{ name }}').innerHTML=''">
+      Cancel
+    </button>
+  </div>
+</div>
+{% endif %}

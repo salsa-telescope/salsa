@@ -1,4 +1,5 @@
 use crate::coords::{Direction, Location};
+use crate::models::pointing_model::PointingCoefficients;
 use crate::models::telescope::Telescope;
 use crate::models::telescope_types::{
     CalibrationResult, IQ_BLOCK_SIZE, IqBlock, Measurement, ObservationMode, ObservedSpectra,
@@ -410,6 +411,10 @@ impl Telescope for SalsaTelescope {
                 "Calibration timed out".to_string(),
             )),
         }
+    }
+
+    async fn set_pointing_model(&self, model: Option<PointingCoefficients>) {
+        self.inner.lock().await.controller.set_pointing_model(model);
     }
 
     async fn restart_controller(&self) -> Result<(), TelescopeError> {

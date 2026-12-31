@@ -12,7 +12,9 @@ const EC: f64 = 0.40909260052;
 // compared with. This is the LSRK frame of FITS and astropy.
 const ARA: f64 = 270.959398 * PI / 180.0;
 const ADE: f64 = 30.004677 * PI / 180.0;
-const R_EARTH: f64 = 6378.135; // Earth radius in km
+// WGS84 ellipsoid: equatorial radius in km and eccentricity squared
+const R_EARTH: f64 = 6378.137;
+const E2_EARTH: f64 = 0.00669437999014;
 const FULL_CIRCLE: f64 = 2.0 * PI;
 
 #[derive(Serialize, Deserialize, PartialEq, Debug, Copy, Clone)]
@@ -46,7 +48,7 @@ pub struct Direction {
 // Function to calculate satellite position for observe at given time
 // from https://celestrak.org/columns/v02n02/
 // satellite ECI xs,ys,zs in km
-// observer lat,long in radians, el in km
+// observer geodetic lat,long in radians, el in km
 pub fn horizontal_from_sat_eci(
     xs: f64,
     ys: f64,
@@ -58,10 +60,14 @@ pub fn horizontal_from_sat_eci(
 ) -> (f64, f64) {
     // Calculate ECI coordinates of observer position
     let theta = (gmst(when) + lon) % FULL_CIRCLE;
-    let r = (R_EARTH + el) * lat.cos();
+    // Distance from the Earth's axis and height above the equatorial plane, on
+    // the ellipsoid that geodetic latitudes refer to. A sphere puts the
+    // observer about 25 km off: up to 0.07° for a navigation satellite.
+    let n = R_EARTH / (1.0 - E2_EARTH * lat.sin().powi(2)).sqrt();
+    let r = (n + el) * lat.cos();
     let xo = r * theta.cos();
     let yo = r * theta.sin();
-    let zo = (R_EARTH + el) * lat.sin();
+    let zo = (n * (1.0 - E2_EARTH) + el) * lat.sin();
     // Form difference vector between satellite and observer
     let rx = xs - xo;
     let ry = ys - yo;
@@ -99,6 +105,27 @@ pub fn horizontal_from_elements(
         azimuth: az,
         elevation: el,
     })
+}
+
+/// How much higher than its true position a source appears because the
+/// atmosphere bends its radiation. Bennett/Sæmundsson formula (Meeus,
+/// Astronomical Algorithms, ch. 16), for visible light; radio waves are bent
+/// slightly more in humid air, a difference of about 0.01° at 10° elevation.
+/// Input is the true elevation, all in radians. Past the zenith the sign
+/// flips, since the source is still lifted towards it.
+pub fn refraction(elevation: f64) -> f64 {
+    let past_zenith = elevation > PI / 2.0;
+    let el = if past_zenith {
+        PI - elevation
+    } else {
+        elevation
+    }
+    .to_degrees()
+    .max(-1.0);
+    let lift = (1.02 / 60.0 / (el + 10.3 / (el + 5.11)).to_radians().tan())
+        .to_radians()
+        .max(0.0);
+    if past_zenith { -lift } else { lift }
 }
 
 fn julian_day(when: DateTime<Utc>) -> f64 {
@@ -430,6 +457,16 @@ mod test {
     }
 
     #[test]
+    fn refraction_matches_tables_and_mirrors_at_the_zenith() {
+        let at = |el: f64| refraction(el.to_radians()).to_degrees();
+        // Arcminutes for true elevations at 1010 hPa and 10 °C.
+        assert_similar!(at(10.0) * 60.0, 5.4, 0.1);
+        assert_similar!(at(45.0) * 60.0, 1.0, 0.05);
+        assert_similar!(at(90.0), 0.0, 1e-4);
+        assert_similar!(at(170.0), -at(10.0), 1e-9);
+    }
+
+    #[test]
     fn test_horizontal_from_sat_eci() {
         //fn horizontal_from_sat_eci(xs: f64, ys: f64, zs: f64, lat: f64, lon: f64, el: f64, when: DateTime<Utc>) -> (f64, f64) {
         // Test that we get the correct horizontal position for a satellite
@@ -439,9 +476,11 @@ mod test {
         let lat: f64 = 1.00170457462; // Obs lat
         let el: f64 = 0.0; // Obs el in km
         let eci = (-22923.01754858807, 6273.375502631187, 17649.65857168936);
-        let expected_hor = (54.385157764497684, 8.823870387817111);
+        // Independent calculation on the WGS84 ellipsoid. On a sphere this was
+        // (54.38515, 8.82387).
+        let expected_hor = (54.35239, 8.85102);
         let hor = horizontal_from_sat_eci(eci.0, eci.1, eci.2, lat, lon, el, jdref);
-        assert_similar!(hor.0.to_degrees(), expected_hor.0, 1e-6);
-        assert_similar!(hor.1.to_degrees(), expected_hor.1, 1e-6);
+        assert_similar!(hor.0.to_degrees(), expected_hor.0, 1e-4);
+        assert_similar!(hor.1.to_degrees(), expected_hor.1, 1e-4);
     }
 }

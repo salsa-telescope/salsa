@@ -1,4 +1,5 @@
 use crate::coords::{Direction, Location};
+use crate::models::pointing_model::PointingCoefficients;
 use crate::models::telescope_types::{
     CalibrationResult, IqBlock, ObservedSpectra, ReceiverConfiguration, ReceiverError,
     TelescopeDefinition, TelescopeError, TelescopeInfo, TelescopeTarget, TelescopeType,
@@ -39,6 +40,8 @@ pub trait Telescope: Send + Sync {
     /// latched error such as the MD-01's TIME OUT. Returns once the
     /// controller has acknowledged the command; it restarts 5 s later.
     async fn restart_controller(&self) -> Result<(), TelescopeError>;
+    /// Use this pointing model from now on; `None` applies no model.
+    async fn set_pointing_model(&self, model: Option<PointingCoefficients>);
     async fn set_receiver_configuration(
         &self,
         receiver_configuration: ReceiverConfiguration,

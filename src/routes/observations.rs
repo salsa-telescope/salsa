@@ -3,6 +3,7 @@ use crate::fits::{Keyword, SpectrumMeta, write_spectrum_fits};
 use crate::i18n::Language;
 use crate::models::interferometry::InterferometrySession;
 use crate::models::observation::{Observation, ObservationFilter, ObservationSummary};
+use crate::models::pointing_model::PointingModel;
 use crate::models::telescope_types::ObservationMode;
 use crate::models::user::User;
 use crate::routes::index::render_main;
@@ -459,10 +460,19 @@ async fn get_observation_csv(
 ) -> Result<Response, StatusCode> {
     let user = user.ok_or(StatusCode::UNAUTHORIZED)?;
     let user_id_filter = if user.is_admin { None } else { Some(user.id) };
-    let observation =
-        Observation::fetch_one(state.database_connection, observation_id, user_id_filter)
-            .await?
-            .ok_or(StatusCode::NOT_FOUND)?;
+    let observation = Observation::fetch_one(
+        state.database_connection.clone(),
+        observation_id,
+        user_id_filter,
+    )
+    .await?
+    .ok_or(StatusCode::NOT_FOUND)?;
+    let pointing = PointingModel::fetch_at(
+        state.database_connection,
+        &observation.telescope_id,
+        observation.start_time,
+    )
+    .await?;
 
     let frequencies =
         parse_stored_values(&observation.frequencies_json, observation_id, "frequencies")?;
@@ -500,6 +510,18 @@ async fn get_observation_csv(
         "# Integration time: {:.0} s\n",
         observation.integration_time_secs
     ));
+    csv.push_str(&match &pointing {
+        Some(m) => format!(
+            "# Pointing model: from {}, az offset {} deg, el offset {} deg, \
+             tilt north {} deg, tilt east {} deg\n",
+            m.valid_from.format("%Y-%m-%dT%H:%M:%SZ"),
+            m.coefficients.az_offset_deg,
+            m.coefficients.el_offset_deg,
+            m.coefficients.tilt_north_deg,
+            m.coefficients.tilt_east_deg,
+        ),
+        None => "# Pointing model: none\n".to_string(),
+    });
     // Receiver settings, so a spectrum can be told apart from one taken at a
     // different gain or in a different mode. Shared with the FITS header.
     for setting in observation.settings() {
@@ -542,10 +564,19 @@ async fn get_observation_fits(
 ) -> Result<Response, StatusCode> {
     let user = user.ok_or(StatusCode::UNAUTHORIZED)?;
     let user_id_filter = if user.is_admin { None } else { Some(user.id) };
-    let observation =
-        Observation::fetch_one(state.database_connection, observation_id, user_id_filter)
-            .await?
-            .ok_or(StatusCode::NOT_FOUND)?;
+    let observation = Observation::fetch_one(
+        state.database_connection.clone(),
+        observation_id,
+        user_id_filter,
+    )
+    .await?
+    .ok_or(StatusCode::NOT_FOUND)?;
+    let pointing = PointingModel::fetch_at(
+        state.database_connection,
+        &observation.telescope_id,
+        observation.start_time,
+    )
+    .await?;
 
     let frequencies =
         parse_stored_values(&observation.frequencies_json, observation_id, "frequencies")?;
@@ -556,7 +587,8 @@ async fn get_observation_fits(
     let filename = format!("SALSA-{}-{}.fits", observation.telescope_id, tag);
 
     let horizontal = observation.horizontal();
-    let notes = FitsNotes::for_observation(&observation);
+    let mut notes = FitsNotes::for_observation(&observation);
+    notes.keywords.extend(pointing_keywords(pointing.as_ref()));
     let fits_bytes = write_spectrum_fits(&SpectrumMeta {
         frequencies: &frequencies,
         amplitudes: &amplitudes,
@@ -589,6 +621,45 @@ async fn get_observation_fits(
         fits_bytes,
     )
         .into_response())
+}
+
+/// The pointing model an observation was made with, as FITS keywords.
+fn pointing_keywords(model: Option<&PointingModel>) -> Vec<Keyword> {
+    let Some(model) = model else {
+        return vec![Keyword::text(
+            "PNTMODEL",
+            "none",
+            "pointing model valid from",
+        )];
+    };
+    let c = &model.coefficients;
+    vec![
+        Keyword::text(
+            "PNTMODEL",
+            &model.valid_from.format("%Y-%m-%dT%H:%M:%S").to_string(),
+            "pointing model valid from (UTC)",
+        ),
+        Keyword::float(
+            "PNTAZ",
+            c.az_offset_deg,
+            "[deg] pointing model azimuth offset",
+        ),
+        Keyword::float(
+            "PNTEL",
+            c.el_offset_deg,
+            "[deg] pointing model elevation offset",
+        ),
+        Keyword::float(
+            "PNTTILTN",
+            c.tilt_north_deg,
+            "[deg] pointing model tilt to north",
+        ),
+        Keyword::float(
+            "PNTTILTE",
+            c.tilt_east_deg,
+            "[deg] pointing model tilt to east",
+        ),
+    ]
 }
 
 /// Where the FITS keywords and CSV header lines are explained.

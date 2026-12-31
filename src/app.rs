@@ -24,6 +24,7 @@ use crate::login_rate_limiter::LoginRateLimiterHandle;
 use crate::middleware::cookies::cookies_middleware;
 use crate::middleware::language::language_middleware;
 use crate::middleware::session::session_middleware;
+use crate::models::pointing_model::PointingModel;
 use crate::models::session::{purge_expired_pending_oauth2, purge_expired_sessions};
 use crate::models::telescope::{TelescopeCollectionHandle, create_telescope_collection};
 use crate::oauth_rate_limiter::OauthStartLimiterHandle;
@@ -206,6 +207,23 @@ pub async fn create_app(config_dir: &Path, database_dir: &Path) -> (Router, AppS
             .expect("Config path should be convertible to string"),
         tle_cache.clone(),
     );
+
+    // Before anything can point a telescope: use its newest pointing model.
+    for name in telescopes.get_names().await {
+        let history = PointingModel::fetch_history(database_connection.clone(), &name)
+            .await
+            .expect("Reading pointing models should always succeed");
+        match (history.first(), telescopes.get(&name).await) {
+            (Some(model), Some(telescope)) => {
+                info!(
+                    "{name} uses the pointing model from {}",
+                    model.valid_from.to_rfc3339()
+                );
+                telescope.set_pointing_model(Some(model.coefficients)).await;
+            }
+            _ => info!("{name} has no pointing model"),
+        }
+    }
 
     // A misspelled name in guests.telescope_priority just fails to match and
     // silently does nothing, which looks exactly like the order not taking

@@ -1,5 +1,8 @@
 use crate::coords::{Direction, Location};
 use crate::coords::{horizontal_from_equatorial, horizontal_from_galactic, horizontal_from_sun};
+use crate::models::pointing_model::{
+    PointingCoefficients, controller_from_sky, sky_from_controller,
+};
 use crate::models::telescope_types::{
     CalibrationResult, TelescopeError, TelescopeStatus, TelescopeTarget,
 };
@@ -77,6 +80,7 @@ impl TelescopeTracker {
             location,
             min_elevation_rad,
             max_elevation_rad,
+            pointing_model: None,
         }));
         let task = tokio::spawn(tracker_task_function(state.clone(), controller_address));
         TelescopeTracker {
@@ -129,6 +133,11 @@ impl TelescopeTracker {
         state.az_offset_rad = az_offset_rad;
         state.el_offset_rad = el_offset_rad;
         Ok(target)
+    }
+
+    /// Use this pointing model from the next cycle on.
+    pub fn set_pointing_model(&self, model: Option<PointingCoefficients>) {
+        self.state.lock().unwrap().pointing_model = model;
     }
 
     pub fn stop(&mut self) -> Result<(), TelescopeError> {
@@ -233,6 +242,8 @@ impl TelescopeTracker {
     }
 }
 
+/// All directions here are directions in the sky. The pointing model is
+/// applied only when talking to the controller.
 struct TelescopeTrackerState {
     target: Option<TelescopeTarget>,
     az_offset_rad: f64,
@@ -249,6 +260,7 @@ struct TelescopeTrackerState {
     location: Location,
     min_elevation_rad: f64,
     max_elevation_rad: f64,
+    pointing_model: Option<PointingCoefficients>,
 }
 
 struct PendingCalibration {
@@ -363,7 +375,11 @@ async fn tracker_task_function(
                     calibration.adjusted.azimuth.to_degrees(),
                     calibration.adjusted.elevation.to_degrees(),
                 );
-                state.lock().unwrap().current_direction = Some(calibration.adjusted);
+                let mut state = state.lock().unwrap();
+                state.current_direction = Some(sky_from_controller(
+                    state.pointing_model.as_ref(),
+                    calibration.adjusted,
+                ));
             }
             // The requester may have timed out and dropped the receiver;
             // nothing to do about it, the calibration already happened.
@@ -515,6 +531,7 @@ fn update_direction(
         min_elevation_rad,
         max_elevation_rad,
         tle_cache,
+        pointing_model,
     ) = {
         let state_guard = state.lock().unwrap();
         (
@@ -525,15 +542,17 @@ fn update_direction(
             state_guard.min_elevation_rad,
             state_guard.max_elevation_rad,
             state_guard.tle_cache.clone(),
+            state_guard.pointing_model,
         )
     };
 
-    let current_horizontal = match controller.execute(TelescopeCommand::GetDirection)? {
+    let current_controller = match controller.execute(TelescopeCommand::GetDirection)? {
         TelescopeResponse::CurrentDirection(direction) => Ok(direction),
         _ => Err(TelescopeError::TelescopeIOError(
             "Telescope did not respond with current direction".to_string(),
         )),
     }?;
+    let current_horizontal = sky_from_controller(pointing_model.as_ref(), current_controller);
 
     let Some(target) = target else {
         *stall = StallDetector::default();
@@ -565,18 +584,37 @@ fn update_direction(
         return Err(err);
     }
 
+    // Where the controller has to go for the beam to point at the target. The
+    // model must not push the rotor past the telescope's elevation limits.
+    let mut target_controller = controller_from_sky(pointing_model.as_ref(), target_horizontal);
+    target_controller.elevation = target_controller
+        .elevation
+        .clamp(min_elevation_rad, max_elevation_rad);
+
     // Check if more than 1 tolerance off, if so we need to send track command
-    if !directions_are_close(target_horizontal, current_horizontal, 1.0) {
-        controller.execute(TelescopeCommand::SetDirection(target_horizontal))?;
+    if !directions_are_close(target_controller, current_controller, 1.0) {
+        controller.execute(TelescopeCommand::SetDirection(target_controller))?;
     }
 
     let far_from_target = !directions_are_close(
-        target_horizontal,
-        current_horizontal,
+        target_controller,
+        current_controller,
         STALL_MIN_ERROR_DEG / 0.1,
     );
+    // Close to the target, report the same distance from it as the controller
+    // has, so that whether we are tracking does not depend on how exactly the
+    // model can be inverted.
+    let current_horizontal = if far_from_target {
+        current_horizontal
+    } else {
+        apply_offset(
+            target_horizontal,
+            current_controller.azimuth - target_controller.azimuth,
+            current_controller.elevation - target_controller.elevation,
+        )
+    };
     stall.update(
-        current_horizontal,
+        current_controller,
         far_from_target,
         std::time::Instant::now(),
     );
@@ -763,6 +801,67 @@ mod tests {
             0x57, 0xEF, 0xBE, 0xAD, 0xDE, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xEE, 0x20,
         ];
         assert!(received.lock().unwrap().iter().any(|c| c == &restart));
+        tracker.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn pointing_model_changes_what_is_sent_but_not_what_is_reported() {
+        let (address, received) = fake_md01_with(true);
+        let mut tracker = TelescopeTracker::new(
+            address,
+            Location {
+                longitude: 0.0,
+                latitude: 0.0,
+            },
+            0.0,
+            std::f64::consts::PI,
+            TleCacheHandle::new(),
+        );
+        tracker.set_pointing_model(Some(PointingCoefficients {
+            az_offset_deg: -1.0,
+            el_offset_deg: 0.5,
+            tilt_north_deg: 0.0,
+            tilt_east_deg: 1.0,
+        }));
+        // The fake rotor only follows commands after a restart.
+        tracker.request_restart().unwrap();
+        let target = deg(90.0, 40.0);
+        tracker
+            .set_target(
+                TelescopeTarget::Horizontal {
+                    azimuth: target.azimuth,
+                    elevation: target.elevation,
+                },
+                0.0,
+                0.0,
+            )
+            .unwrap();
+        tokio::time::sleep(RESTART_SETTLE + Duration::from_secs(7)).await;
+        let info = tracker.info().unwrap();
+        assert_eq!(info.commanded_horizontal, Some(target));
+        assert_eq!(info.status, TelescopeStatus::Tracking);
+        assert!(directions_are_close(
+            info.current_horizontal.unwrap(),
+            target,
+            1.0
+        ));
+        // Due east: az 90 - 1, el 40 + 0.5 + 1 + refraction 0.02.
+        let commands = received.lock().unwrap().clone();
+        let set = commands.iter().rev().find(|c| c[11] == 0x5F).unwrap();
+        let angle = |digits: &[u8]| {
+            let n = digits.iter().fold(0, |n, d| n * 10 + i32::from(d - 0x30));
+            f64::from(n) / 100.0 - 360.0
+        };
+        assert!(
+            (angle(&set[1..6]) - 89.0).abs() < 0.02,
+            "{}",
+            angle(&set[1..6])
+        );
+        assert!(
+            (angle(&set[6..11]) - 41.52).abs() < 0.02,
+            "{}",
+            angle(&set[6..11])
+        );
         tracker.shutdown().await;
     }
 
