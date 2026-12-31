@@ -14,6 +14,7 @@ pub fn routes() -> Router {
         .route("/", get(get_technical))
         .route("/receiver", get(get_receiver))
         .route("/data-formats", get(get_data_formats))
+        .route("/pointing", get(get_pointing))
         .route("/rot2prog", get(get_rot2prog))
         .route("/lna", get(get_lna))
 }
@@ -69,6 +70,20 @@ async fn get_data_formats(
     content_page(
         "data-formats",
         "<p>Data format documentation not available.</p>",
+        lang,
+        user,
+        &headers,
+    )
+}
+
+async fn get_pointing(
+    Extension(lang): Extension<Language>,
+    Extension(user): Extension<Option<User>>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    content_page(
+        "pointing",
+        "<p>Pointing documentation not available.</p>",
         lang,
         user,
         &headers,

@@ -28,7 +28,7 @@
     included (see <a href="/technical#vlsr">Frequency and velocity scale</a>).
     The header gives the telescope, the start time in UTC, the coordinate system and
     target in degrees, the commanded azimuth and elevation at the start, the integration
-    time in seconds, and then the settings listed in the table below, with the same
+    time in seconds, the <a href="/technical/pointing#observations">pointing model</a>, and then the settings listed in the table below, with the same
     meaning and the unit written after the value. The number of spectral channels is also given.</p>
     <p><strong>FITS.</strong> One primary HDU with the spectrum as 32-bit floats along
     axis 1. The frequency of channel <em>i</em> (counted from 1) is <code>CRVAL1 + (i −
@@ -62,6 +62,8 @@
           <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">TSYS</td><td class="pr-4 py-2">System temperature the spectrum was scaled by (K), frequency-switched mode only</td><td class="py-2">SDFITS</td></tr>
           <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">AZIMUTH, ELEVATIO</td><td class="pr-4 py-2">Commanded direction at the start, offsets included (degrees)</td><td class="py-2">SDFITS</td></tr>
           <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">AZOFFSET, ELOFFSET</td><td class="pr-4 py-2">Pointing offsets (degrees), only when not zero</td><td class="py-2">SALSA</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">PNTMODEL</td><td class="pr-4 py-2">Time from which the <a href="/technical/pointing">pointing model</a> in use was valid (UTC), or <code>none</code></td><td class="py-2">SALSA</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">PNTAZ, PNTEL, PNTTILTN, PNTTILTE</td><td class="pr-4 py-2">Values of the pointing model: azimuth and elevation offset, tilt north and east (degrees)</td><td class="py-2">SALSA</td></tr>
           <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">VELOSYS, SPECSYS</td><td class="pr-4 py-2">LSR velocity correction (m/s) and <code>LSRK</code>, galactic targets only</td><td class="py-2">FITS WCS</td></tr>
           <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">VELO-LSR</td><td class="pr-4 py-2">The same correction in km/s, for older software</td><td class="py-2">Legacy</td></tr>
           <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">CREATOR</td><td class="pr-4 py-2">SALSA version that recorded the observation</td><td class="py-2">Common convention</td></tr>

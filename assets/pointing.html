@@ -1,0 +1,143 @@
+<div class="section light space-y-8">
+
+  <div class="space-y-2">
+    <p class="text-sm text-gray-500">
+      <a href="/technical">← Technical specifications</a>
+    </p>
+    <h2 class="text-3xl font-semibold">Pointing</h2>
+    <p class="text-gray-700">How well the telescopes point, how it was measured, and how
+    SALSA corrects for the errors. With the correction, the pointing error is expected to
+    be about 0.3°–0.8° depending on the telescope. That is small compared with the beam
+    of about 6°: a source 0.8° from the centre of the beam loses about 5% of its signal.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="why" class="text-lg font-semibold text-gray-800">Why a correction is needed</h3>
+    <p>SALSA calculates where a target is in the sky, as azimuth and elevation, and sends
+    that position to the rotor controller. The dish only ends up there if the mount is
+    exactly vertical and the controller's zero points are exactly right. The controller
+    cannot notice if they are not: it reports the position it was asked for. The error has
+    to be measured on the sky.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="history" class="text-lg font-semibold text-gray-800">How the telescopes were aligned</h3>
+    <p>The alignment has been improved in steps:</p>
+    <ol class="list-decimal list-inside space-y-1">
+      <li><strong>Levelling.</strong> The tilt was measured when the rotor was mounted,
+      to within perhaps a few degrees.</li>
+      <li><strong>The shadow of the horn.</strong> With the telescope following the Sun,
+      offsets in azimuth and elevation were added until the shadow of the horn fell on the
+      centre of the dish. This gave the first zero points.</li>
+      <li><strong>Radio measurements of the Sun.</strong> A few spot checks of where the
+      signal was strongest gave better zero points. They assumed that the mount had no
+      tilt and that there were no other errors.</li>
+      <li><strong>Navigation satellites.</strong> On 31 December 2026, the pointing was
+      measured over most of the sky for the first time. This showed the tilt of each
+      telescope and gave the model described below.</li>
+    </ol>
+    <p>From step 2 on, the directions were calculated for a position taken from Google
+    Maps, the same for all three telescopes. That is more than accurate enough: an error
+    of 100 m would change the direction to the Sun or a satellite by about 0.001° at
+    most.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="model" class="text-lg font-semibold text-gray-800">The pointing model</h3>
+    <p>Each telescope has a pointing model with four values:</p>
+    <ul class="list-disc list-inside space-y-1">
+      <li><strong>Azimuth offset</strong> A<sub>0</sub> and <strong>elevation offset</strong>
+      E<sub>0</sub>: errors in the zero points</li>
+      <li><strong>Tilt north</strong> T<sub>N</sub> and <strong>tilt east</strong>
+      T<sub>E</sub>: how far the vertical axis leans towards north and east. Negative
+      values mean south and west.</li>
+    </ul>
+    <p>For a target at azimuth A and elevation E, this is added to the position sent to the
+    controller:</p>
+    <p class="pl-4">ΔA = A<sub>0</sub> + (T<sub>N</sub> sin A − T<sub>E</sub> cos A) tan E<br>
+    ΔE = E<sub>0</sub> + T<sub>N</sub> cos A + T<sub>E</sub> sin A</p>
+    <p>Two further corrections are the same for all telescopes. The atmosphere bends radio
+    waves, so a source appears slightly higher than it is: 0.05° at 20° elevation and 0.16°
+    at 5°. The directions to satellites are calculated for the Earth's flattened shape
+    rather than a sphere, which changes them by up to 0.07°.</p>
+    <p>The correction is made only in what is sent to the controller. Positions shown on
+    the site and stored with observations are directions in the sky.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="measurement" class="text-lg font-semibold text-gray-800">How it was measured</h3>
+    <p>The telescopes were pointed at navigation satellites (GPS, Galileo, GLONASS and
+    BeiDou). They are strong, their positions are well known, and they
+    are spread over most of the sky. For each satellite:</p>
+    <ol class="list-decimal list-inside space-y-1">
+      <li>One was chosen that was far from other satellites sending in the same band,
+      normally by 10° or more.</li>
+      <li>The received power was recorded with the telescope on the satellite, and 2° and 4°
+      to each side of it, across and in elevation.</li>
+      <li>A Gaussian beam was fitted to these values. Its centre shows where the telescope
+      had to be sent to really point at the satellite.</li>
+    </ol>
+    <p>The four values were then fitted to all satellites above 20° elevation. Lower ones
+    were left out because the ground and nearby buildings can disturb them.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="results" class="text-lg font-semibold text-gray-800">Results</h3>
+    <div class="overflow-x-auto">
+      <table class="text-sm border-collapse">
+        <thead>
+          <tr class="border-b border-gray-300 text-left text-gray-800">
+            <th class="pr-6 py-2"></th>
+            <th class="pr-6 py-2">Torre</th>
+            <th class="pr-6 py-2">Vale</th>
+            <th class="py-2">Brage</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Satellites used</td><td class="pr-6 py-2">17</td><td class="pr-6 py-2">24</td><td class="py-2">18</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Azimuth offset</td><td class="pr-6 py-2">−1.16°</td><td class="pr-6 py-2">−0.32°</td><td class="py-2">−0.25°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Elevation offset</td><td class="pr-6 py-2">−0.48°</td><td class="pr-6 py-2">−0.19°</td><td class="py-2">−0.43°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Tilt north</td><td class="pr-6 py-2">0.89°</td><td class="pr-6 py-2">−0.03°</td><td class="py-2">0.06°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Tilt east</td><td class="pr-6 py-2">0.20°</td><td class="pr-6 py-2">−0.29°</td><td class="py-2">−0.41°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Typical error without the model</td><td class="pr-6 py-2">1.5°</td><td class="pr-6 py-2">0.6°</td><td class="py-2">0.6°</td></tr>
+          <tr><td class="pr-6 py-2"><strong>Expected error with the model</strong></td><td class="pr-6 py-2"><strong>0.8°</strong></td><td class="pr-6 py-2"><strong>0.4°</strong></td><td class="py-2"><strong>0.3°</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The errors are root-mean-square values. The expected error was found by predicting
+    each satellite with a model fitted to all the others, so it also applies to directions
+    that were not measured.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="limits" class="text-lg font-semibold text-gray-800">What the model does not correct</h3>
+    <ul class="list-disc list-inside space-y-1">
+      <li><strong>Torre towards the south-east.</strong> Between about 90° and 170° azimuth,
+      errors of up to about 1° in elevation remain. They are similar at low and high
+      elevation, so the cause is probably mechanical, such as an uneven bearing, but it is
+      not known.</li>
+      <li><strong>Frequency.</strong> The satellites send at 1561–1605 MHz, and the different
+      bands gave elevation offsets that differ by some tenths of a degree. The reason is not known. No
+      measurement was made at the 1420 MHz hydrogen line, so the error there may be
+      slightly different.</li>
+      <li><strong>Low elevation.</strong> Below 20° the errors can be larger.</li>
+      <li><strong>Wind.</strong> Strong wind moves the dish. This was not measured.</li>
+    </ul>
+    <p>A fifth value, for a beam that is not at right angles to the elevation axis, was
+    tested as well. It did not make the predictions noticeably better, so it was left
+    out.</p>
+    <p>It was also tested whether the position depends on which side the telescope comes
+    from, for example because of play in the gears. There was no significant effect, given
+    the rotor's resolution of 0.1°.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="observations" class="text-lg font-semibold text-gray-800">Which model was used for an observation?</h3>
+    <p>When a telescope is measured again, a new model is added and the old ones are kept.
+    The <a href="/technical/data-formats">CSV and FITS files</a> of an observation give the
+    model that was in use when it started. Older observations have
+    <em>none</em>: they were made without a model and have not been changed. Their
+    actual direction can be off by the errors in the table, about 1.5° for Torre.</p>
+  </div>
+
+</div>
