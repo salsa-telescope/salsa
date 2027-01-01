@@ -6,8 +6,8 @@
     </p>
     <h2 class="text-3xl font-semibold">Optics: the dish and the horn</h2>
     <p class="text-gray-700">How the dish and the horn work together, and what decides the size
-    and shape of the beam. The page collects design notes by Lars Pettersson (2003), a
-    simulation by Jonas Flygare (2018) and measurements of the horn with a ruler by Eskil Varenius
+    and shape of the beam. The page collects design notes by Lars Pettersson (2003), simulations by
+    Jonas Flygare (2018) and Bo Wästberg, and measurements of the horn with a ruler by Eskil Varenius
     (2019), all at Onsala Space Observatory, together with later calculations.</p>
   </div>
 
@@ -95,16 +95,20 @@
         </tbody>
       </table>
     </div>
-    <p>The dish is 2 × 67° = 135° wide seen from the horn, so the horn with a ring fits it
-    well. The edge is about 9 dB weaker than the centre because of the horn, and another 3 dB
-    because it is further away. With this pattern, about 87% of the horn's sensitivity falls on the dish. The rest passes the
-    edge and picks up noise from the ground.</p>
+    <p>The dish is 2 × 67° = 135° wide seen from the horn. A <a href="#field-2027">new simulation in
+    2027</a> gives a wider pattern for the horn with a ring than the one from 2003: 155–190°, depending on the direction
+    relative to the probe. The reason for the difference is not known, but the new simulation agrees
+    with two other later ones (see below). The edge of the dish is then 3–7 dB weaker than the centre
+    because of the horn, and another 3 dB because it is further away. About 85% of the
+    horn's sensitivity falls on the dish. The rest passes the edge and picks up noise from the
+    ground.</p>
+    <p>A wide pattern uses the whole dish, which gives a narrow beam, but also stronger sidelobes.</p>
   </div>
 
   <div class="space-y-2 text-gray-700">
     <h3 id="beam" class="text-lg font-semibold text-gray-800">The beam</h3>
-    <p>The beam can be calculated from the geometry and the sensitivity of the horn. Its full
-    width at half the power (FWHM) is then 6.1° at 1420 MHz and 5.4–5.6° at the satellite
+    <p>The beam has been calculated with the <a href="#field-2027">simulation from 2027</a>. Its full width at
+    half the power (FWHM) is 5.5° along the direction of the probe and 6.1° across it at 1420 MHz, and 5.0–5.5° at the satellite
     frequencies. Measured widths come from fitting a Gaussian curve, and the result depends on how
     far out the measurement goes. In the table, the calculated beam has therefore been fitted in
     the same way as the measurements:</p>
@@ -118,13 +122,14 @@
           </tr>
         </thead>
         <tbody>
-          <tr class="border-b border-gray-100"><td class="pr-6 py-2">1561–1605 MHz, satellites, out to 4° (all three telescopes, 2026)</td><td class="pr-6 py-2">5.8–5.9°</td><td class="py-2">5.4–6.3°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">1561–1605 MHz, satellites, out to 4° (all three telescopes, 2026)</td><td class="pr-6 py-2">4.9–5.4°</td><td class="py-2">5.4–6.3°</td></tr>
         </tbody>
       </table>
     </div>
-    <p>The first sidelobe is calculated to be about 10° from the centre, at just under 1% of the
-    peak. The calculation includes the shadow of the horn, but not the struts or waves scattered by
-    the horn and struts, so the real sidelobes can be stronger. A new measurement with the Sun, of
+    <p>The measured beam is thus somewhat wider than calculated. The reason is not known, but the
+    simulation assumes a perfect dish with the horn exactly on the centre line.</p>
+    <p>The first sidelobe is calculated to be about 9° from the centre, at 2–4% of the peak at 1420 MHz.
+    The struts are not included, so the real sidelobes can be stronger. A new measurement with the Sun, of
     both the width and the sidelobes, is planned for 2027.</p>
     <p>The horn must also be centred. If it is 1 cm off to the side, the beam moves by about 0.5°
     the other way. A few millimetres are therefore enough to explain part of the
@@ -141,6 +146,21 @@
       has the same beam when it transmits as when it receives. The waves spread from the horn to the
       dish, and leave upwards as flat wavefronts. Simulation: Jonas Flygare.</figcaption>
     </figure>
+    <p id="field-2027">Only the results of that simulation have been kept, not the model. A new
+    simulation was therefore made in 2027 for this page, by solving Maxwell's equations directly for the
+    horn, the ring and the dish with the dimensions above. The struts, the holes in the dish and the
+    probe are not included.</p>
+    <figure class="space-y-2 pt-2">
+      <img src="/optics/field-new.png" class="w-full rounded" alt="Two cross-sections through the dish and the horn: the strength of the field, and the waves at one instant, leaving the dish as flat wavefronts">
+      <figcaption class="text-sm"><strong>New simulation at 1420 MHz</strong>, in a cross-section along
+      the direction of the probe. Left: the strength of the field. Right: the waves at one instant, where red and blue are
+      opposite directions of the field. Behind the horn there is a shadow, and above the dish the wavefronts are flat
+      (<a href="/optics/fieldsim.c">source code, C</a>).</figcaption>
+    </figure>
+    <p>The two simulations agree well, although they were made with different programs. At 1420 MHz both
+    give an efficiency of 67% for a perfect surface, and the curve below has the same peaks and dips
+    in both up to 1600 MHz, within about 20 MHz. In a third simulation, by Bo Wästberg at Onsala Space
+    Observatory, the first sidelobe is about 2% of the peak at 1400 MHz, as in the new one.</p>
     <figure class="space-y-2 pt-2">
       <img src="/optics/efficiency.svg" class="w-full max-w-3xl" alt="Simulated aperture efficiency against frequency from 1100 to 1800 MHz">
       <figcaption class="text-sm"><strong>Simulated aperture efficiency</strong>, the share of the
@@ -150,13 +170,12 @@
     <ul class="list-disc list-inside space-y-1">
       <li><strong>At 1420 MHz</strong> the efficiency is 47% if the surface of the dish deviates
       by 1 cm (rms) from a perfect paraboloid. That value was an assumption; the surface has not
-      been measured. With a perfect surface it is 67%, the same as calculated from the
-      geometry. The effective area is then 1.9–2.7 m².</li>
+      been measured. With a perfect surface it is 67%. The effective area is then 1.9–2.7 m².</li>
       <li><strong>The ripple</strong> repeats about every 180 MHz. This is what one expects when
       some of the signal bounces between the horn and the dish: the extra path is twice the focal
       length, which gives c/2f = 175 MHz.</li>
       <li><strong>At 1600–1610 MHz</strong> the efficiency drops sharply in the simulation. The cause is
-      not known. The real telescopes do receive satellites at 1602 MHz.</li>
+      not known. The new simulation has a similar drop, but at 1660–1680 MHz. The real telescopes do receive satellites at 1602 MHz.</li>
       <li><strong>The match</strong> between the probe and the cable was poor in the simulation: about half
       of the power was reflected at 1420 MHz. This depends on the details of the probe and has not been
       measured on the telescopes.</li>
@@ -194,6 +213,8 @@
       telescope, August–September 2003 (not published).</li>
       <li>Jonas Flygare, Onsala Space Observatory: simulation of the horn, dish and struts, 2018
       (not published).</li>
+      <li>Bo Wästberg, Onsala Space Observatory: simulations of the telescope with this horn and
+      with another type of horn (not published).</li>
       <li>H. Paul Shuch: <em>Care and Feeding of a SETI Dish</em>, The SETI League, 1997.</li>
       <li>Eskil Varenius, Onsala Space Observatory: photos and measurements of the horn and the
       dish, October 2019.</li>

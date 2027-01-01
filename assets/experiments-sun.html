@@ -109,8 +109,8 @@
     <p>For SALSA at 1408 MHz (λ = 21.3 cm) this gives FWHM ≈ 1.02 × 0.213 / 2.3 ≈ 0.094 rad ≈ 5.4°.</p>
 
     <p>A real dish is not uniformly illuminated: SALSA's feed horn is less sensitive towards the edge of the dish, which
-    makes the beam somewhat wider. A <a href="/technical/optics#beam">calculation with the horn included</a> gives about
-    6.1° FWHM at 1420 MHz. This is the "about 6°" beam mentioned on other pages.</p>
+    makes the beam somewhat wider. A <a href="/technical/optics#beam">calculation with the horn included</a> gives
+    a FWHM of 5.5–6.1° at 1420 MHz, depending on the direction. This is the "about 6°" beam mentioned on other pages.</p>
 
     <p>Beyond the main lobe, the Airy pattern has sidelobes at roughly 1.7%, 0.4%, and 0.2% of the peak sensitivity.
     The sidelobes of a real telescope can be stronger, because the horn and its struts block and scatter part of the
@@ -289,7 +289,7 @@
     <p>Your measured value may differ from this for a few reasons:</p>
     <ul class="list-disc list-inside space-y-1 ml-2">
       <li>The dish illumination is not perfectly uniform — the feed horn illuminates the dish with a taper towards
-      the edges, which widens the beam, to about 6° in <a href="/technical/optics#beam">our calculation</a>.</li>
+      the edges, which widens the beam, to 5.5–6.1° in <a href="/technical/optics#beam">our calculation</a>.</li>
       <li>If you plot azimuth offsets without the factor cos(el), the beam looks wider than it is.</li>
       <li>The Sun is not a perfect point source (it is ~0.5° in diameter), which broadens the measured beam
       by a small amount.</li>
@@ -301,8 +301,8 @@
 
     <p>If you measured sidelobes, compare their positions and heights to the theoretical Airy pattern. The first
     sidelobe of the Airy function peaks at roughly 1.63 × (λ/D) from centre, with about 1.7% of the main lobe
-    power — or about 17.6 dB below the peak. In Fig. 3.1 they are much stronger, about 10% of the peak. The reason for this
-    is not known, so your own measurement is interesting!</p>
+    power — or about 17.6 dB below the peak. In Fig. 3.1 they are much stronger, about 10% of the peak. The struts and the horn scatter some of the waves, but the
+    full reason is not known, so your own measurement is interesting!</p>
 
   </details>
 

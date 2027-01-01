@@ -6,8 +6,8 @@
     </p>
     <h2 class="text-3xl font-semibold">Optik: parabolen och hornet</h2>
     <p class="text-gray-700">Hur parabolen och hornet samverkar, och vad som bestämmer lobens storlek
-    och form. Sidan samlar konstruktionsanteckningar av Lars Pettersson (2003), en simulering av
-    Jonas Flygare (2018) och mätningar av hornet med tumstock av Eskil Varenius (2019), alla från
+    och form. Sidan samlar konstruktionsanteckningar av Lars Pettersson (2003), simuleringar av
+    Jonas Flygare (2018) och Bo Wästberg, och mätningar av hornet med tumstock av Eskil Varenius (2019), alla från
     Onsala rymdobservatorium, tillsammans med senare beräkningar.</p>
   </div>
 
@@ -95,16 +95,20 @@
         </tbody>
       </table>
     </div>
-    <p>Parabolen är 2 × 67° = 135° bred sedd från hornet, så hornet med krage passar den bra. Kanten
-    är cirka 9 dB svagare än mitten på grund av hornet, och ytterligare 3 dB för att den är längre
-    bort. Med det här strålningsdiagrammet hamnar cirka 87 % av hornets känslighet på parabolen. Resten går utanför kanten och tar
-    emot brus från marken.</p>
+    <p>Parabolen är 2 × 67° = 135° bred sedd från hornet. En <a href="#field-2027">ny simulering från
+    2027</a> ger ett bredare strålningsdiagram för hornet med krage än den från 2003: 155–190°, beroende på riktningen i
+    förhållande till proben. Orsaken till skillnaden är inte känd, men den nya simuleringen stämmer
+    med två andra senare (se nedan). Parabolens kant är då 3–7 dB svagare än mitten på grund av
+    hornet, och ytterligare 3 dB för att den är längre bort. Cirka 85 % av hornets känslighet hamnar
+    på parabolen. Resten går utanför kanten och tar emot brus från marken.</p>
+    <p>Ett brett strålningsdiagram utnyttjar hela parabolen, vilket ger en smal lob men också starkare
+    sidolober.</p>
   </div>
 
   <div class="space-y-2 text-gray-700">
     <h3 id="beam" class="text-lg font-semibold text-gray-800">Loben</h3>
-    <p>Loben kan beräknas ur geometrin och hornets känslighet. Dess bredd vid halva effekten (FWHM)
-    blir då 6,1° vid 1420 MHz och 5,4–5,6° vid satelliternas frekvenser. Uppmätta bredder kommer
+    <p>Loben har beräknats med <a href="#field-2027">simuleringen från 2027</a>. Dess bredd vid halva effekten
+    (FWHM) är 5,5° längs probens riktning och 6,1° tvärs den vid 1420 MHz, och 5,0–5,5° vid satelliternas frekvenser. Uppmätta bredder kommer
     från anpassning av en gausskurva, och resultatet beror på hur långt ut mätningen går. I
     tabellen har den beräknade loben därför anpassats på samma sätt som mätningarna:</p>
     <div class="overflow-x-auto">
@@ -117,13 +121,14 @@
           </tr>
         </thead>
         <tbody>
-          <tr class="border-b border-gray-100"><td class="pr-6 py-2">1561–1605 MHz, satelliter, ut till 4° (alla tre teleskopen, 2026)</td><td class="pr-6 py-2">5,8–5,9°</td><td class="py-2">5,4–6,3°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">1561–1605 MHz, satelliter, ut till 4° (alla tre teleskopen, 2026)</td><td class="pr-6 py-2">4,9–5,4°</td><td class="py-2">5,4–6,3°</td></tr>
         </tbody>
       </table>
     </div>
-    <p>Den första sidoloben är enligt beräkningen cirka 10° från mitten, med knappt 1 % av toppens
-    styrka. Beräkningen tar hänsyn till skuggan från hornet, men inte till stagen eller till vågor som
-    sprids av hornet och stagen, så de verkliga sidoloberna kan vara starkare. En ny mätning med
+    <p>Den uppmätta loben är alltså något bredare än den beräknade. Orsaken är inte känd, men
+    simuleringen antar en perfekt parabol med hornet exakt på mittlinjen.</p>
+    <p>Den första sidoloben är enligt beräkningen cirka 9° från mitten, med 2–4 % av toppens styrka vid
+    1420 MHz. Stagen ingår inte, så de verkliga sidoloberna kan vara starkare. En ny mätning med
     solen, av både bredden och sidoloberna, planeras under 2027.</p>
     <p>Hornet måste också sitta mitt i. Om det sitter 1 cm åt sidan flyttas loben cirka 0,5° åt andra
     hållet. Några millimeter räcker alltså för att förklara en del av
@@ -140,6 +145,20 @@
       lob när det sänder som när det tar emot. Vågorna sprids från hornet till parabolen och lämnar
       den uppåt som plana vågfronter. Simulering: Jonas Flygare.</figcaption>
     </figure>
+    <p id="field-2027">Bara resultaten av den simuleringen finns kvar, inte modellen. Därför gjordes
+    en ny simulering 2027 för den här sidan, genom att lösa Maxwells ekvationer direkt för hornet,
+    kragen och parabolen med måtten ovan. Stagen, hålen i parabolen och proben ingår inte.</p>
+    <figure class="space-y-2 pt-2">
+      <img src="/optics/field-new.sv.png" class="w-full rounded" alt="Två snitt genom parabolen och hornet: fältets styrka, och vågorna i ett ögonblick, som lämnar parabolen som plana vågfronter">
+      <figcaption class="text-sm"><strong>Ny simulering vid 1420 MHz</strong>, i ett snitt längs probens
+      riktning. Till vänster: fältets styrka. Till höger: vågorna i ett ögonblick, där rött och blått är motsatta
+      riktningar på fältet. Bakom hornet finns en skugga, och ovanför parabolen är vågfronterna plana
+      (<a href="/optics/fieldsim.c">källkod, C</a>).</figcaption>
+    </figure>
+    <p>De två simuleringarna stämmer väl överens, trots att de gjordes med olika program. Vid 1420 MHz
+    ger båda verkningsgraden 67 % för en perfekt yta, och kurvan nedan har samma toppar och dalar i
+    båda upp till 1600 MHz, inom cirka 20 MHz. I en tredje simulering, av Bo Wästberg vid Onsala rymdobservatorium,
+    är den första sidoloben cirka 2 % av toppen vid 1400 MHz, liksom i den nya.</p>
     <figure class="space-y-2 pt-2">
       <img src="/optics/efficiency.sv.svg" class="w-full max-w-3xl" alt="Simulerad aperturverkningsgrad mot frekvens från 1100 till 1800 MHz">
       <figcaption class="text-sm"><strong>Simulerad aperturverkningsgrad</strong>, den andel av
@@ -149,12 +168,12 @@
     <ul class="list-disc list-inside space-y-1">
       <li><strong>Vid 1420 MHz</strong> är verkningsgraden 47 % om parabolens yta avviker 1 cm (rms)
       från en perfekt paraboloid. Det värdet var ett antagande; ytan har inte mätts. Med en perfekt yta
-      är den 67 %, samma som beräknat ur geometrin. Den effektiva arean är då 1,9–2,7 m².</li>
+      är den 67 %. Den effektiva arean är då 1,9–2,7 m².</li>
       <li><strong>Vågorna i kurvan</strong> upprepas ungefär var 180:e MHz. Det är vad man väntar sig
       när en del av signalen studsar mellan hornet och parabolen: den extra vägen är två gånger
       brännvidden, vilket ger c/2f = 175 MHz.</li>
       <li><strong>Vid 1600–1610 MHz</strong> faller verkningsgraden brant i simuleringen. Orsaken är
-      inte känd. De verkliga teleskopen tar emot satelliter vid 1602 MHz.</li>
+      inte känd. Den nya simuleringen har en liknande nedgång, men vid 1660–1680 MHz. De verkliga teleskopen tar emot satelliter vid 1602 MHz.</li>
       <li><strong>Anpassningen</strong> mellan proben och kabeln var dålig i simuleringen: ungefär halva
       effekten reflekterades vid 1420 MHz. Det beror på probens detaljer och har inte mätts på
       teleskopen.</li>
@@ -191,6 +210,8 @@
       teleskopet, augusti–september 2003 (ej publicerat).</li>
       <li>Jonas Flygare, Onsala rymdobservatorium: simulering av horn, parabol och stag, 2018 (ej
       publicerat).</li>
+      <li>Bo Wästberg, Onsala rymdobservatorium: simuleringar av teleskopet med det här hornet och med
+      en annan typ av horn (ej publicerat).</li>
       <li>H. Paul Shuch: <em>Care and Feeding of a SETI Dish</em>, The SETI League, 1997.</li>
       <li>Eskil Varenius, Onsala rymdobservatorium: foton och mätningar av hornet och parabolen,
       oktober 2019.</li>
