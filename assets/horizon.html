@@ -6,57 +6,99 @@
     </p>
     <h2 class="text-3xl font-semibold">The local horizon</h2>
     <p class="text-gray-700">What the telescopes see near the horizon. Buildings, other
-    telescopes and the ground are much warmer than the sky, and add noise when they are in the
-    beam. We recommend observing above 15° elevation, and somewhat higher towards the large
-    telescopes nearby.</p>
+    telescopes and a nearby hill block the signal from the sky, and also add noise. We recommend observing above 15° elevation, and higher in the directions below.</p>
   </div>
 
   <div class="space-y-2 text-gray-700">
-    <h3 id="map" class="text-lg font-semibold text-gray-800">Noise around the horizon</h3>
-    <p>The figure shows the received power all the way round, at one low elevation for each
-    telescope. The value 1 is the level high up in the sky, so 1.5 means 50% more noise.</p>
-    <figure class="space-y-2 pt-2">
-      <img src="/horizon/horizon.svg" class="w-full" alt="Received power against azimuth near the horizon for Brage, Vale and Torre, with peaks towards the Onsala Twin Telescopes, the 25 m telescope, the building and the hill">
-      <figcaption class="text-sm"><strong>Noise at 1413 MHz on 31 December 2026, after sunset.</strong> Shaded: the directions
-      of the Onsala Twin Telescopes (OTT) North (OTTN) and South (OTTS), the 25 m telescope, the
-      building and the hill. Note that the elevations and the vertical scales are different.</figcaption>
-    </figure>
-  </div>
-
-  <div class="space-y-2 text-gray-700">
-    <h3 id="directions" class="text-lg font-semibold text-gray-800">Directions with extra noise</h3>
+    <h3 id="directions" class="text-lg font-semibold text-gray-800">Directions to avoid at low elevation</h3>
+    <p>The table gives the azimuth range of each obstacle, and the elevation up to which it adds
+    more than 10% noise, compared with open sky at the same elevation. OTTN and OTTS are the Onsala Twin Telescopes (OTT), North and South.</p>
     <div class="overflow-x-auto">
       <table class="text-sm border-collapse">
         <thead>
           <tr class="border-b border-gray-300 text-left text-gray-800">
-            <th class="pr-6 py-2">Azimuth</th>
+            <th class="pr-6 py-2">Obstacle</th>
             <th class="pr-6 py-2">Torre</th>
             <th class="pr-6 py-2">Vale</th>
             <th class="py-2">Brage</th>
           </tr>
         </thead>
         <tbody>
-          <tr class="border-b border-gray-100"><td class="pr-6 py-2">OTTN</td><td class="pr-6 py-2">87–101°</td><td class="pr-6 py-2">65–88°</td><td class="py-2">62–82°</td></tr>
-          <tr class="border-b border-gray-100"><td class="pr-6 py-2">OTTS</td><td class="pr-6 py-2">154–170°</td><td class="pr-6 py-2">160–175°</td><td class="py-2">173–193°</td></tr>
-          <tr class="border-b border-gray-100"><td class="pr-6 py-2">25 m telescope</td><td class="pr-6 py-2">210–231°</td><td class="pr-6 py-2">232–250°</td><td class="py-2">233–252°</td></tr>
-          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Building</td><td class="pr-6 py-2">188–207°</td><td class="pr-6 py-2">268–294°</td><td class="py-2">–</td></tr>
-          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Hill</td><td class="pr-6 py-2">319–28°</td><td class="pr-6 py-2">325–25°</td><td class="py-2">325–22°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">OTTN</td><td class="pr-6 py-2">87–101°, above 13°</td><td class="pr-6 py-2">65–88°, up to 18°</td><td class="py-2">62–82°, up to 18°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">OTTS</td><td class="pr-6 py-2">154–170°, above 9°</td><td class="pr-6 py-2">160–175°, up to 25°</td><td class="py-2">173–193°, up to 23°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">25 m telescope</td><td class="pr-6 py-2">210–231°, above 9°</td><td class="pr-6 py-2">232–250°, up to 23°</td><td class="py-2">233–252°, up to 18°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Building</td><td class="pr-6 py-2">188–207°, above 9°</td><td class="pr-6 py-2">268–294°, up to 13°</td><td class="py-2">–</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Hill</td><td class="pr-6 py-2">319–28°, up to 13°</td><td class="pr-6 py-2">325–25°, up to 12°</td><td class="py-2">325–22°, up to 10°</td></tr>
         </tbody>
       </table>
     </div>
-    <p>In other directions, Brage had at most about 10% more noise at 13° than high up. The hill is
-    low: at 13° it is hardly noticeable. The large telescopes reach higher. From Brage, OTTS
-    still gave about 30% more noise at 18°. The large telescopes move,
-    so what they add can change.</p>
+    <p>“Above” means that the obstacle still added more than 10% at the highest elevation measured,
+    so it reaches higher than that. In all other directions, 15° is enough from Vale and Brage.
+    The large telescopes move, so how much they block, and how much noise they add, can change.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="blocking" class="text-lg font-semibold text-gray-800">What happens to an observation</h3>
+    <p>Something in front of the telescope affects an observation in two ways:</p>
+    <ul class="list-disc list-inside space-y-1">
+      <li><strong>It blocks the signal.</strong> If part of the beam is covered, less of the signal
+      from the sky reaches the telescope. A spectral line then looks weaker than it is, and a
+      longer observation does not help.</li>
+      <li><strong>It adds noise.</strong> Buildings and the ground are much warmer than the sky. This
+      also makes lines in frequency-switched spectra look weaker, because the intensity scale
+      assumes a fixed noise level.</li>
+    </ul>
+    <p>A weak line in one of the directions above may therefore be caused by the surroundings and
+    not by the sky. To check, observe the same target again when it has moved to another azimuth.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="map" class="text-lg font-semibold text-gray-800">Map of the horizon</h3>
+    <p>The maps show the received power in each direction from the three telescopes. Brighter
+    colours are quiet sky, and darker colours show where something is in the way.</p>
+    <ul class="list-disc list-inside space-y-1">
+      <li><strong>Colour:</strong> the value 1 is the level high up in the sky, so 1.5 means 50% more
+      noise.</li>
+      <li><strong>Green line:</strong> 10% more noise than high up in the sky.</li>
+      <li><strong>Small dots:</strong> the measurements. The colours between them are filled in, and
+      empty areas were not measured.</li>
+    </ul>
+    <p>The maps start at different heights because the telescopes have different lowest elevations: 5°
+    for Torre, 0° for Vale and 8° for Brage. This depends on how each dish was mounted on its rotor
+    (where the screws are placed), and not on the surroundings.</p>
+    <p>The maps show noise, and not directly how much of the signal is blocked.</p>
+    <figure class="space-y-2 pt-2">
+      <img src="/horizon/map.svg" class="w-full" alt="Maps of received power against azimuth and elevation for Torre, Vale and Brage, with more power towards the Onsala Twin Telescopes, the 25 m telescope, the building and the hill">
+      <figcaption class="text-sm"><strong>Noise at 1413 MHz in each direction</strong>, 31 December 2026 and
+      1 January 2027, after sunset.</figcaption>
+    </figure>
+    <p>To plan observations offline, download
+    <a href="/horizon/horizon.csv" download="salsa-horizon.csv">the measurements as a CSV file</a>: the
+    telescope, azimuth, elevation, power (1 = high up in the sky) and date of each point. The
+    directions in the file are corrected with the <a href="/technical/pointing">pointing model</a>, so
+    they are the same as the coordinates you enter when observing.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="curves" class="text-lg font-semibold text-gray-800">Noise at 10°, 15° and 20° elevation</h3>
+    <p>The same kind of measurement as curves, all the way round at three elevations. OTTS is stronger
+    at 15° than at 10°, because its dish is high up, on a narrower tower. At 20° it is still clear,
+    while OTTN is almost gone. The
+    shaded directions are those in the table.</p>
+    <figure class="space-y-2 pt-2">
+      <img src="/horizon/curves.svg" class="w-full" alt="Received power against azimuth at 10, 15 and 20 degrees elevation, with peaks towards the Onsala Twin Telescopes and the 25 m telescope">
+      <figcaption class="text-sm"><strong>Noise at 1413 MHz against azimuth</strong>, 1 January 2027, after
+      sunset.</figcaption>
+    </figure>
   </div>
 
   <div class="space-y-2 text-gray-700">
     <h3 id="measurement" class="text-lg font-semibold text-gray-800">How it was measured</h3>
     <p>The power was recorded every 4° in azimuth, at 1413 MHz, where there are no strong
-    spectral lines. The directions are corrected with the <a href="/technical/pointing">pointing
-    model</a>. What causes each peak was worked out from the directions seen from the three
-    telescopes and from a map. The 25 m telescope and the building are the most likely
-    explanations of their peaks, but this has not been checked on site.</p>
+    spectral lines. The figures show the directions sent to the telescopes, without the
+    <a href="/technical/pointing">pointing model</a>, as if the telescopes had no tilt or offset. The true
+    directions differ by less than 2°. The table and the CSV file are corrected. What causes each peak was worked out from the directions seen from the three
+    telescopes and from a map.</p>
   </div>
 
 </div>
