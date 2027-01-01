@@ -1,6 +1,6 @@
 [package]
 name = "salsa"
-version = "1.5.47"
+version = "1.5.48"
 edition = "2024"
 default-run = "salsa"
 
