@@ -744,6 +744,14 @@ function loadObservation(id) {
       const existing = container.querySelector("svg");
       if (existing) existing.remove();
 
+      // Elevation at the start, offsets included. Mirrors
+      // PRACTICAL_ELEVATION_LIMIT_DEG in src/coords.rs.
+      const LOW_ELEVATION_DEG = 15;
+      const hasAzEl = data.elevation_deg !== null && data.elevation_deg !== undefined;
+      const lowElevation = hasAzEl && data.elevation_deg < LOW_ELEVATION_DEG;
+      const lowNote = document.getElementById("low-elevation-note");
+      if (lowNote) lowNote.classList.toggle("hidden", !lowElevation);
+
       // A spectrum with no finite values cannot be drawn (before v1.5.38 a
       // dropped receiver block could leave every channel NaN, stored as
       // null). Say so instead of drawing an empty frame; the downloads still
@@ -790,14 +798,10 @@ function loadObservation(id) {
       const offsetStr = offsetParts.length > 0 ? ` + offset ${offsetParts.join(", ")}` : "";
       // Commanded az/el at observation start (server-computed, offsets
       // included). Elevations below the recommended limit usually explain
-      // a weird spectrum, so they get highlighted. Mirrors
-      // PRACTICAL_ELEVATION_LIMIT_DEG in src/coords.rs.
-      const LOW_ELEVATION_DEG = 15;
-      const hasAzEl = data.elevation_deg !== null && data.elevation_deg !== undefined;
+      // a weird spectrum, so they get highlighted.
       const azElStr = hasAzEl
         ? `az ${data.azimuth_deg.toFixed(1)}°, el ${data.elevation_deg.toFixed(1)}°`
         : "";
-      const lowElevation = hasAzEl && data.elevation_deg < LOW_ELEVATION_DEG;
       const titlePre = `${data.telescope_id} — ${coordLabel} ${coordStr}${offsetStr} — ${intTime}s  |  `;
       const titlePost = `${hasAzEl ? "  |  " : ""}Avg. power: ${powerLevel.toFixed(2)}`;
       const titleLine2 = startTime;

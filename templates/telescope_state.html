@@ -34,5 +34,6 @@
 
 {% if let Some(el) = low_elevation_deg %}
 <p class="text-warning text-sm mb-2">{{ lang.t("state-low-elevation-1") }}
-{{ el|fmt("{:.1}") }}&deg; {{ lang.t("state-low-elevation-2") }}</p>
+{{ el|fmt("{:.1}") }}&deg; {{ lang.t("state-low-elevation-2") }}
+<a href="/technical/horizon" target="_blank" rel="noopener">{{ lang.t("horizon-link") }}</a></p>
 {% endif %}

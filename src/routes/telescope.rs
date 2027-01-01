@@ -316,6 +316,7 @@ pub async fn telescope_state(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Direction;
     use crate::models::mock_telescope::{MockTelescope, mock_info, observed_for};
 
     /// A telescope reporting a controller error alongside a live receiver — a
@@ -409,6 +410,29 @@ mod tests {
             rendered.contains("has not moved for 10 s"),
             "got: {rendered}"
         );
+    }
+
+    /// The warning follows the recommended limit and links to the page that
+    /// shows what is in the way.
+    #[tokio::test]
+    async fn low_elevation_warning_links_to_the_horizon_page() {
+        for (elevation, warned) in [(14.9_f64, true), (15.1, false)] {
+            let telescope = MockTelescope::returning(Ok(TelescopeInfo {
+                status: TelescopeStatus::Tracking,
+                commanded_horizontal: Some(Direction {
+                    azimuth: 0.0,
+                    elevation: elevation.to_radians(),
+                }),
+                ..mock_info()
+            }));
+            let rendered =
+                telescope_state("vale", telescope.as_ref(), Language::default(), None).await;
+            assert_eq!(
+                rendered.contains(r#"href="/technical/horizon""#),
+                warned,
+                "elevation {elevation}: {rendered}"
+            );
+        }
     }
 
     #[tokio::test]
