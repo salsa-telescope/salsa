@@ -1,0 +1,64 @@
+<div class="section light space-y-8">
+
+  <div class="space-y-2">
+    <p class="text-sm text-gray-500">
+      <a href="/technical">← Tekniska specifikationer</a>
+    </p>
+    <h2 class="text-3xl font-semibold">Den lokala horisonten</h2>
+    <p class="text-gray-700">Vad teleskopen ser nära horisonten. Byggnader, andra teleskop och
+    marken är mycket varmare än himlen och ger extra brus när de finns i loben. Vi
+    rekommenderar att observera över 15° elevation, och något högre i riktning mot de stora
+    teleskopen i närheten.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="map" class="text-lg font-semibold text-gray-800">Brus runt horisonten</h3>
+    <p>Figuren visar den mottagna effekten hela varvet runt, vid en låg elevation för varje
+    teleskop. Värdet 1 är nivån högt upp på himlen, så 1,5 betyder 50 % mer brus.</p>
+    <figure class="space-y-2 pt-2">
+      <img src="/horizon/horizon.sv.svg" class="w-full" alt="Mottagen effekt mot azimut nära horisonten för Brage, Vale och Torre, med toppar mot Onsalas tvillingteleskop, 25 m-teleskopet, byggnaden och kullen">
+      <figcaption class="text-sm"><strong>Brus vid 1413 MHz den 31 december 2026, efter solnedgången.</strong> Skuggat:
+      riktningarna till Onsalas tvillingteleskop (Onsala Twin Telescopes, OTT) norr (OTTN)
+      och söder (OTTS), 25 m-teleskopet, byggnaden och kullen. Observera att elevationerna och de lodräta skalorna
+      är olika.</figcaption>
+    </figure>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="directions" class="text-lg font-semibold text-gray-800">Riktningar med extra brus</h3>
+    <div class="overflow-x-auto">
+      <table class="text-sm border-collapse">
+        <thead>
+          <tr class="border-b border-gray-300 text-left text-gray-800">
+            <th class="pr-6 py-2">Azimut</th>
+            <th class="pr-6 py-2">Torre</th>
+            <th class="pr-6 py-2">Vale</th>
+            <th class="py-2">Brage</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">OTTN</td><td class="pr-6 py-2">87–101°</td><td class="pr-6 py-2">65–88°</td><td class="py-2">62–82°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">OTTS</td><td class="pr-6 py-2">154–170°</td><td class="pr-6 py-2">160–175°</td><td class="py-2">173–193°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">25 m-teleskopet</td><td class="pr-6 py-2">210–231°</td><td class="pr-6 py-2">232–250°</td><td class="py-2">233–252°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Byggnaden</td><td class="pr-6 py-2">188–207°</td><td class="pr-6 py-2">268–294°</td><td class="py-2">–</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Kullen</td><td class="pr-6 py-2">319–28°</td><td class="pr-6 py-2">325–25°</td><td class="py-2">325–22°</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>I andra riktningar hade Brage högst cirka 10 % mer brus vid 13° än högt upp. Kullen är låg:
+    vid 13° märks den knappt. De stora teleskopen når högre. Från Brage gav OTTS
+    fortfarande cirka 30 % mer brus vid 18°. De stora teleskopen rör sig, så
+    bruset från dem kan variera.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="measurement" class="text-lg font-semibold text-gray-800">Hur det mättes</h3>
+    <p>Effekten registrerades var 4:e grad i azimut, vid 1413 MHz, där det inte finns några starka
+    spektrallinjer. Riktningarna är korrigerade med
+    <a href="/technical/pointing">riktningsmodellen</a>. Vad som orsakar varje topp räknades ut
+    från riktningarna sedda från de tre teleskopen och från en karta. 25 m-teleskopet och
+    byggnaden är de troligaste förklaringarna till sina toppar, men det har inte kontrollerats
+    på plats.</p>
+  </div>
+
+</div>
