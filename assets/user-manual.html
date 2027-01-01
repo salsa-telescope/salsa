@@ -158,7 +158,12 @@ movement through space. </p>
       to fine-tune the pointing, for example when measuring the beam pattern. These will be added to the calculation after your input coordinates have been converted to a horizontal position.</p>
 
       <p>The telescope will not move below its minimum elevation limit. If your target is
-      too low, an error will be shown.</p>
+      too low, an error will be shown. Above that limit, low targets can still have extra noise from
+      the ground, trees and buildings. We recommend observing above 15° elevation; see
+      <a href="/technical/horizon">the local horizon</a>.</p>
+
+      <p>The telescopes do not point perfectly, but the error is normally small compared with the 6° beam. See
+      <a href="/technical/pointing">Pointing</a> for the numbers, and for how strong wind affects them.</p>
 
       <p>The same limits apply <em>while</em> you observe, not just when you start. A target
       that is high enough now will eventually set, and once it drops below the minimum
@@ -194,11 +199,13 @@ you may also change the settings if you want.</p>
         <strong>End</strong> manually. <em>Fixed</em> auto-stops after a set number
         of seconds; useful when you want to walk away from the telescope while it
         records, or when you want a precise duration for comparable observations.</li>
-        <li><strong>Center frequency</strong> — The frequency tuned to by the receiver,
+        <li><strong>Centre frequency</strong> — The frequency tuned to by the receiver,
         in MHz. The hydrogen line rest frequency is 1420.4 MHz.</li>
         <li><strong>Bandwidth</strong> — The total frequency range recorded: 1.0, 2.5, 5.0,
         12.5, or 25.0 MHz. Wider bandwidth covers more velocity range; narrower gives
-        better resolution for a given number of channels.</li>
+        better resolution for a given number of channels. The telescopes share one network link, so
+        only one of them at a time can use 25 MHz. If there is not enough room, a message
+        shows the widest bandwidth you can choose.</li>
         <li><strong>Channels</strong> — Number of spectral channels: 64 to 8192. More channels
         give finer frequency resolution. The resulting resolution in MHz is shown
         automatically.</li>
@@ -207,20 +214,23 @@ you may also change the settings if you want.</p>
         standing waves; the spectrum is calibrated against the system temperature and the
         y-axis is in <strong>antenna temperature (K)</strong>. Use this mode for the HI line.
         <em>Raw</em> mode records without switching, so no calibration is applied; the y-axis
-        is the received power as a <strong>fraction of the digitiser's full-scale range</strong>
-        (dimensionless), and only relative differences between observations are meaningful.</li>
+        is the received power on a <strong>scale without physical unit</strong>, set by the digitiser, and only relative
+        differences between observations with the same telescope and gain are meaningful.</li>
+        <li><strong>Gain</strong> — The amplification in the receiver. It is fixed for each telescope and cannot be
+        changed here, but it is saved with each observation (see
+        <a href="/technical/receiver#gain">Receiver</a>).</li>
         <li><strong>RFI filter</strong> — A sliding-window robust statistical filter
         that removes narrow radio-frequency interference spikes from each cycle's
         spectrum. The site has some local RFI (most noticeably on <em>vale</em>),
         so the filter is <strong>enabled by default</strong> and should normally
-        be left on. It builds a baseline tracking the bandpass shape and any broad
+        be left on, except for satellites: their signals look like interference to the
+        filter, so it is turned off automatically when you choose one. It builds a baseline tracking the bandpass shape and any broad
         real signal (such as the HI line), then flags channels deviating more than
         a few MAD-σ above that baseline and replaces them with the baseline value
         — narrow spikes go away, broad emission is preserved. It works on the
         full 8192-point spectrum before that is averaged down to the number of
         channels you chose, so it treats a line the same whatever channel count
-        you pick. Disable only if you
-        specifically want to inspect raw, unfiltered data.</li>
+        you pick. Otherwise, disable it only if you specifically want to inspect raw, unfiltered data.</li>
       </ul>
     </div>
 

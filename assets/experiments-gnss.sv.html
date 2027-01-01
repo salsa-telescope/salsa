@@ -189,8 +189,8 @@
       av en satellitväljare som visar alla satelliter som just nu är över horisonten, grupperade per konstellation
       (GPS, Galileo, GLONASS, BeiDou) med aktuell azimut och elevation.</li>
       <li>Välj en satellit i listan. Försök välja en med elevation gott och väl över horisonten — högre satelliter
-      ger starkare och renare signaler eftersom signalen färdas genom mindre atmosfär och mindre markstörningar.
-      En elevation över 20° är en bra utgångspunkt.</li>
+      ger renare signaler, eftersom teleskopet då tar emot mindre brus från marken och
+      <a href="/technical/horizon">omgivningen</a>. En elevation över 20° är en bra utgångspunkt.</li>
       <li>Klicka på <strong>Följ</strong>. Teleskopet rör sig till satelliten och följer den när den rör sig över himlen.
       Vänta tills teleskopet nått målpositionen innan du mäter.</li>
     </ol>
@@ -205,10 +205,13 @@
       <li><strong>Centerfrekvens</strong>: sätts till den primära frekvensen för satellitens konstellation
       (t.ex. 1575,42 MHz för GPS och Galileo, ~1602 MHz för GLONASS G1, 1561,10 MHz för BeiDou B1).</li>
       <li><strong>Bandbredd</strong>: sätts till 25 MHz — brett nog att fånga hela spektralformen hos en GNSS-signal
-      inklusive dess sidolober.</li>
+      inklusive dess sidolober. Bara ett teleskop i taget kan använda 25 MHz; om ett annat redan gör det, välj
+      12,5 MHz.</li>
       <li><strong>Läge</strong>: sätts till <em>rått</em> (totaleffekt), i stället för det frekvensväxlade läge som används för
       HI-observationer. GNSS-signaler är inga spektrallinjer som vi behöver subtrahera en referens från — vi vill se den råa
       mottagna effekten som funktion av frekvens.</li>
+      <li><strong>RFI-filter</strong>: stängs av, eftersom det skulle ta bort delar av satellitsignalen som om
+      den vore en störning.</li>
     </ul>
 
     <p>Du kan kontrollera och justera inställningarna under <em>avancerade mottagarinställningar</em> vid behov, men
@@ -218,11 +221,12 @@
 
     <p>När teleskopet följer satelliten, klicka på <strong>Starta</strong> för att börja integrera. GNSS-signaler är starka —
     <strong>1–2 sekunders integration räcker</strong>. Du behöver inga långa observationer som för svaga
-    astronomiska källor.</p>
+    astronomiska källor. Klicka på <strong>Avsluta</strong> för att stoppa.</p>
 
-    <p>Det resulterande spektrumet visas i diagrammet. Den horisontella axeln visar frekvens (eller hastighet, som du kan
-    växla till); den vertikala axeln visar okalibrerad antenntemperatur i kelvin. Värdena är relativa, inte absoluta —
-    du kan jämföra spektra från olika satelliter med varandra, men inte direkt med en kalibrerad flödestäthet.</p>
+    <p>Det resulterande spektrumet visas i diagrammet. Den horisontella axeln visar frekvens; den vertikala axeln
+    visar den mottagna effekten, som saknar fysikalisk enhet i rått läge. Värdena är relativa, inte absoluta —
+    du kan jämföra spektra tagna med samma teleskop och inställningar med varandra, men inte med en kalibrerad
+    flödestäthet.</p>
 
     <figure class="my-4 max-w-xl">
       <img src="/gps_example.png" alt="Exempel på GPS L1-signalspektrum inspelat med SALSA" class="rounded-lg w-full">
@@ -253,42 +257,46 @@
     men de är konstruerade att se olika ut så att mottagare kan skilja dem åt. BOC-designen valdes också
     medvetet för att göra Galileo kompatibelt med GPS (de delar samma band) och samtidigt minimera störningar mellan dem.</p>
 
-    <p>Observera att eftersom GPS använder CDMA syns alla GPS-satelliter på samma frekvens — om flera GPS-satelliter är
-    över horisonten adderas deras signaler i SALSA:s lob. Detsamma gäller Galileo. Det är därför byte
-    mellan enskilda namngivna GPS- eller Galileo-satelliter kanske inte ändrar spektrumet särskilt mycket: signalen är summan av
-    alla synliga satelliter i den konstellationen.</p>
+    <p>Eftersom GPS använder CDMA sänder alla GPS-satelliter på samma frekvens, och detsamma gäller alla Galileo-satelliter.
+    SALSA skiljer dem i stället åt genom riktningen: loben är bara cirka 6° bred, så spektrumet domineras normalt av den
+    satellit du riktar teleskopet mot. Satelliter utanför loben är mycket svagare men inte helt borta, eftersom de tas
+    emot av sidoloberna. Om en annan GPS- eller Galileo-satellit råkar vara inom några grader adderas de två signalerna och kan inte skiljas
+    åt via frekvensen. Titta på azimut och elevation i satellitlistan och välj en satellit som är långt från de andra.</p>
 
     <h4 id="s3-2" class="text-xl font-semibold text-gray-800 mt-6">3.2 GLONASS: varje satellit på sin egen frekvens</h4>
 
-    <p>Observera nu en GLONASS-satellit. Centerfrekvensen sätts automatiskt till just den satellitens individuella
-    G1-frekvens, som ligger nära 1602 MHz men varierar något (varje GLONASS-satellit använder ett eget
-    kanalnummer, i steg om 562,5 kHz). Med SALSA:s 25 MHz bandbredd ser du en skiva av G1-bandet.</p>
+    <p>Observera nu en GLONASS-satellit. Centerfrekvensen sätts till 1602 MHz för alla, men varje satellit sänder på
+    sin egen kanal, från cirka 4 MHz under till 3,4 MHz över den frekvensen, i steg om 562,5 kHz. Med SALSA:s 25 MHz
+    bandbredd ser du alla kanalerna samtidigt.</p>
 
-    <p>GLONASS-signalen framträder som en smalare topp, placerad vid satellitens egen kanalfrekvens i stället
-    för vid ett fast värde för hela konstellationen. Eftersom varje satellit ligger på en något annorlunda frekvens (FDMA)
-    kan GLONASS-spektrumet inom ett 25 MHz-fönster innehålla bidrag från flera satelliter på urskiljbara
-    positioner — även om de kan överlappa vid SALSA:s spektralupplösning.</p>
+    <p>GLONASS-signalen framträder därför som en smalare topp, oftast vid sidan av spektrumets mitt. Två satelliter
+    på motsatta sidor av jorden kan dela kanal, men de är aldrig över horisonten samtidigt. Om en annan GLONASS-satellit
+    är nära loben kan den synas som en andra, svagare topp på en annan frekvens.</p>
 
     <p>Jämför GLONASS-spektrumets totala bredd och form med GPS-spektrumet. GLONASS-signalen använder
     0,511 MHz chipfrekvens (jämfört med 1,023 MHz för GPS L1 C/A), så dess centrala lob är smalare.</p>
 
     <h4 id="s3-3" class="text-xl font-semibold text-gray-800 mt-6">3.3 Hur elevationen påverkar signalstyrkan</h4>
 
-    <p>Styrkan hos en mottagen GNSS-signal beror på satellitens elevation över horisonten. Det finns två
-    huvudorsaker:</p>
+    <p>Styrkan hos en mottagen GNSS-signal beror på satellitens elevation över horisonten, men mindre än man kan
+    tro:</p>
 
     <p><strong>Frirumsdämpning</strong>: En satellit nära horisonten är längre bort än en rakt ovanför
-    (signalvägen genom rymden är längre), så signalen anländer svagare. Vägen till en satellit på 10°
-    elevation är ungefär 2–3 gånger längre än till en satellit på 90°, vilket minskar den mottagna effekten med upp till 10 dB.</p>
+    (signalvägen genom rymden är längre), så signalen anländer svagare. Vägen till en GPS-satellit på 10°
+    elevation är cirka 1,2 gånger längre än till en rakt ovanför, vilket minskar den mottagna effekten med knappt
+    2 dB. Satelliternas antenner är dessutom formade för att sända mer effekt mot jordens kant, vilket uppväger en
+    stor del av detta.</p>
 
     <p><strong>Atmosfärs- och markeffekter</strong>: En lågt stående satellits signal passerar genom en mycket
-    tjockare skiva av atmosfären, vilket ökar absorption och spridning. Nära horisonten kan teleskopet också
-    ta emot extra brus från markstrålning som kommer in i sidoloberna.</p>
+    tjockare skiva av atmosfären, men vid de här frekvenserna är absorptionen bara några tiondels dB vid 10°. Nära
+    horisonten tar teleskopet också emot extra brus från mark, träd och byggnader (se
+    <a href="/technical/horizon">den lokala horisonten</a>).</p>
 
     <p>För att se effekten: hitta samma satellitkonstellation vid två olika elevationer (eller jämför två satelliter
-    av samma typ vid olika elevationer) och jämför spektrumens toppamplituder. Du bör se en tydlig
-    skillnad i signalstyrka. För en rättvis jämförelse, se till att alla andra inställningar (integrationstid, bandbredd,
-    förstärkning) är identiska.</p>
+    av samma typ vid olika elevationer) och jämför spektrumens toppamplituder. Skillnaden
+    kan vara liten, och annat kan spela lika stor roll: satelliter av samma typ sänder inte alla med samma effekt, och
+    ett <a href="/technical/pointing">riktningsfel</a> på 1–2° sänker också signalen. Den mest rättvisa jämförelsen är
+    samma satellit vid olika tidpunkter, med samma teleskop och inställningar.</p>
 
   </details>
 

@@ -1,0 +1,284 @@
+<div class="section light space-y-8">
+
+  <div class="space-y-2">
+    <p class="text-sm text-gray-500"><a href="/technical">← Tekniska specifikationer</a></p>
+    <h2 class="text-3xl font-semibold">ROT2PROG-protokollet</h2>
+    <p class="text-sm text-gray-500">TCP-kommandoprotokoll som används av rotorstyrenheten SPID MD01.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <p>
+      Styrenheten MD01 tar emot kommandon över en TCP-anslutning (standardport 23). Alla paket är 13 byte i kommandoriktningen och 12 byte i svarsriktningen. Vinklarnas siffror är ASCII i kommandoriktningen, men hårdvaran returnerar råa siffervärden i svaren — se avsnittet om vinkelkodning.
+    </p>
+    <p>
+      Varje utbyte av kommando och svar sker synkront: klienten skickar 13 byte och läser sedan ett svar på 12 byte innan nästa kommando skickas.
+    </p>
+    <p>
+      SPID:s officiella
+      <a href="/Rot2Prog_protocol_version_2.0.pdf">ROT2PROG Protocol Documentation v2.0</a> (på engelska)
+      beskriver hela kommandouppsättningen. Protokollet finns i två generationer: de
+      ursprungliga kommandona kodar vinklar som fyra siffror skalade med en divisorbyte
+      (0,1° upplösning med divisorn 10), medan senare firmware lade till
+      <code>_100</code>-varianter som kodar vinklar som fem siffror med fast
+      upplösning 0,01°. SALSA använder <code>_100</code>-kommandona för att läsa och sätta position;
+      den här sidan beskriver dem, samt kalibreringskommandot i det äldre formatet.
+      Där det officiella dokumentet och den verkliga hårdvaran skiljer sig åt beskriver
+      sidan hur hårdvaran faktiskt beter sig.
+    </p>
+  </div>
+
+  <div class="space-y-3">
+    <h3 class="text-lg font-semibold text-gray-800">Kommandopaket (13 byte)</h3>
+    <div class="overflow-x-auto">
+      <table class="text-sm border-collapse w-full">
+        <thead>
+          <tr class="bg-gray-100 text-gray-700">
+            <th class="border border-gray-300 px-3 py-2 text-left">Byte</th>
+            <th class="border border-gray-300 px-3 py-2 text-left">Fält</th>
+            <th class="border border-gray-300 px-3 py-2 text-left">Värde</th>
+            <th class="border border-gray-300 px-3 py-2 text-left">Kommentar</th>
+          </tr>
+        </thead>
+        <tbody class="text-gray-700">
+          <tr>
+            <td class="border border-gray-300 px-3 py-2">0</td>
+            <td class="border border-gray-300 px-3 py-2">S (start)</td>
+            <td class="border border-gray-300 px-3 py-2"><code>0x57</code></td>
+            <td class="border border-gray-300 px-3 py-2">Alltid <code>'W'</code></td>
+          </tr>
+          <tr class="bg-gray-50">
+            <td class="border border-gray-300 px-3 py-2">1–5</td>
+            <td class="border border-gray-300 px-3 py-2">H1–H5 (azimut)</td>
+            <td class="border border-gray-300 px-3 py-2">kodad vinkel</td>
+            <td class="border border-gray-300 px-3 py-2">
+      Fem sifferbyte, se kodningen nedan. Används bara av Sätt position; använd <code>0x00</code> för Stopp och Läs position. Omstart har i stället sitt bekräftelsevärde <code>0xEF 0xBE 0xAD 0xDE</code> i byte 1–4.
+    </td>
+          </tr>
+          <tr>
+            <td class="border border-gray-300 px-3 py-2">6–10</td>
+            <td class="border border-gray-300 px-3 py-2">V1–V5 (elevation)</td>
+            <td class="border border-gray-300 px-3 py-2">kodad vinkel</td>
+            <td class="border border-gray-300 px-3 py-2">
+      Fem sifferbyte, se kodningen nedan. Används bara av Sätt position; använd <code>0x00</code> annars.
+    </td>
+          </tr>
+          <tr class="bg-gray-50">
+            <td class="border border-gray-300 px-3 py-2">11</td>
+            <td class="border border-gray-300 px-3 py-2">K (kommando)</td>
+            <td class="border border-gray-300 px-3 py-2">se tabellen nedan</td>
+            <td class="border border-gray-300 px-3 py-2">Bestämmer typen av kommando.</td>
+          </tr>
+          <tr>
+            <td class="border border-gray-300 px-3 py-2">12</td>
+            <td class="border border-gray-300 px-3 py-2">END</td>
+            <td class="border border-gray-300 px-3 py-2"><code>0x20</code></td>
+            <td class="border border-gray-300 px-3 py-2">Alltid <code>' '</code> (mellanslag)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="overflow-x-auto mt-3">
+      <table class="text-sm border-collapse">
+        <thead>
+          <tr class="bg-gray-100 text-gray-700">
+            <th class="border border-gray-300 px-3 py-2 text-left">K-byte</th>
+            <th class="border border-gray-300 px-3 py-2 text-left">Kommando</th>
+          </tr>
+        </thead>
+        <tbody class="text-gray-700">
+          <tr>
+            <td class="border border-gray-300 px-3 py-2"><code>0x0F</code></td>
+            <td class="border border-gray-300 px-3 py-2">Stopp (<code>ROTn_CMD_STOP</code>) — stoppa rörelsen och returnera aktuell position</td>
+          </tr>
+          <tr class="bg-gray-50">
+            <td class="border border-gray-300 px-3 py-2"><code>0x6F</code></td>
+            <td class="border border-gray-300 px-3 py-2">Läs position (<code>ROTn_CMD_GET_ANGLES_100</code>) — returnera aktuell position utan att röra sig</td>
+          </tr>
+          <tr>
+            <td class="border border-gray-300 px-3 py-2"><code>0x5F</code></td>
+            <td class="border border-gray-300 px-3 py-2">Sätt position (<code>ROTn_CMD_SET_ANGLES_100</code>) — gå till azimut och elevation i H1–H5, V1–V5</td>
+          </tr>
+          <tr class="bg-gray-50">
+            <td class="border border-gray-300 px-3 py-2"><code>0xEE</code></td>
+            <td class="border border-gray-300 px-3 py-2">
+      Omstart (<code>ROTn_CMD_RESTART_DEVICE</code>) — starta om styrenheten efter 5 sekunders fördröjning; kräver bekräftelsevärdet <code>0xEF 0xBE 0xAD 0xDE</code> i byte 1–4
+    </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="space-y-3">
+    <h3 class="text-lg font-semibold text-gray-800">Svarspaket (12 byte)</h3>
+    <p class="text-gray-700">
+      Stopp, Läs position och Sätt position returnerar ett positionssvar på 12 byte. Omstart returnerar i stället en bekräftelse (ACK) på 12 byte som börjar med <code>0x57</code>.
+    </p>
+    <div class="overflow-x-auto">
+      <table class="text-sm border-collapse w-full">
+        <thead>
+          <tr class="bg-gray-100 text-gray-700">
+            <th class="border border-gray-300 px-3 py-2 text-left">Byte</th>
+            <th class="border border-gray-300 px-3 py-2 text-left">Fält</th>
+            <th class="border border-gray-300 px-3 py-2 text-left">Värde</th>
+            <th class="border border-gray-300 px-3 py-2 text-left">Kommentar</th>
+          </tr>
+        </thead>
+        <tbody class="text-gray-700">
+          <tr>
+            <td class="border border-gray-300 px-3 py-2">0</td>
+            <td class="border border-gray-300 px-3 py-2">S (start)</td>
+            <td class="border border-gray-300 px-3 py-2"><code>0x58</code></td>
+            <td class="border border-gray-300 px-3 py-2">
+      Alltid <code>'X'</code> i ett positionssvar. Stopp kan också svara med <code>0x57</code> (<code>'W'</code>) som bekräftelse (ACK) när rotorn var i rörelse.
+    </td>
+          </tr>
+          <tr class="bg-gray-50">
+            <td class="border border-gray-300 px-3 py-2">1–5</td>
+            <td class="border border-gray-300 px-3 py-2">H1–H5 (azimut)</td>
+            <td class="border border-gray-300 px-3 py-2">kodad vinkel</td>
+            <td class="border border-gray-300 px-3 py-2">Aktuell azimut som fem sifferbyte. Se kodningen nedan.</td>
+          </tr>
+          <tr>
+            <td class="border border-gray-300 px-3 py-2">6–10</td>
+            <td class="border border-gray-300 px-3 py-2">V1–V5 (elevation)</td>
+            <td class="border border-gray-300 px-3 py-2">kodad vinkel</td>
+            <td class="border border-gray-300 px-3 py-2">Aktuell elevation som fem sifferbyte. Se kodningen nedan.</td>
+          </tr>
+          <tr class="bg-gray-50">
+            <td class="border border-gray-300 px-3 py-2">11</td>
+            <td class="border border-gray-300 px-3 py-2">END</td>
+            <td class="border border-gray-300 px-3 py-2"><code>0x20</code></td>
+            <td class="border border-gray-300 px-3 py-2">Alltid <code>' '</code> (mellanslag)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="space-y-3">
+    <h3 class="text-lg font-semibold text-gray-800">Vinkelkodning</h3>
+    <p class="text-gray-700">
+      Vinklar kodas som ett femsiffrigt heltal som motsvarar <code>(vinkel_grader + 360) × 100</code>, där varje byte är en decimal siffra i talet:
+    </p>
+    <div class="bg-gray-50 border border-gray-200 rounded p-4 font-mono text-sm text-gray-800 space-y-1">
+      <div>värde = H1×10000 + H2×1000 + H3×100 + H4×10 + H5</div>
+      <div>vinkel_grader = värde / 100.0 − 360.0</div>
+    </div>
+    <p class="text-gray-700">
+      Till exempel kodas azimut 5,54° som
+      <code>(5.54 + 360) × 100 = 36554</code>. I kommandoriktningen skickas
+      siffrorna som ASCII (<code>0x33 0x36 0x35 0x35 0x34</code>), som i
+      exemplen i den officiella dokumentationen. Den visar
+      ASCII-siffror även i svaren, men hårdvaran returnerar i själva verket råa
+      bytevärden 0–9 (<code>[3, 6, 5, 5, 4]</code>). Detta gäller båda
+      generationerna av protokollet: SALSA:s mjukvara förlitar sig på det när den tolkar
+      <code>_100</code>-svar, och styrprogrammet som användes före 2026 förlitade sig
+      på det när det avkodade äldre <code>0x1F</code>-svar.
+    </p>
+  </div>
+
+  <div class="space-y-3">
+    <h3 class="text-lg font-semibold text-gray-800">Kalibrering (äldre format)</h3>
+    <p class="text-gray-700">
+      Kalibreringskommandot (<code>ROTn_CMD_CALIBRATION</code>,
+      <code>0xF9</code>) skriver över styrenhetens lagrade aktuella position
+      <em>utan att rotorn rör sig</em>. Det används för att korrigera riktningsfel
+      som hittats genom att observera en stark källa, till exempel solen. Det finns ingen
+      <code>_100</code>-variant av kommandot; det finns bara i det äldre
+      formatet, där varje vinkel är fyra ASCII-siffror
+      (<code>0x30</code>–<code>0x39</code>) av
+      <code>(vinkel_grader + 360) × divisor</code> följt av en divisorbyte.
+      Fyra siffror begränsar divisorn till 10 (<code>0x0A</code>), vilket ger
+      kalibreringen en upplösning på 0,1°:
+    </p>
+    <div class="overflow-x-auto">
+      <table class="text-sm border-collapse w-full">
+        <thead>
+          <tr class="bg-gray-100 text-gray-700">
+            <th class="border border-gray-300 px-3 py-2 text-left">Byte</th>
+            <th class="border border-gray-300 px-3 py-2 text-left">Fält</th>
+            <th class="border border-gray-300 px-3 py-2 text-left">Värde</th>
+            <th class="border border-gray-300 px-3 py-2 text-left">Kommentar</th>
+          </tr>
+        </thead>
+        <tbody class="text-gray-700">
+          <tr>
+            <td class="border border-gray-300 px-3 py-2">0</td>
+            <td class="border border-gray-300 px-3 py-2">S (start)</td>
+            <td class="border border-gray-300 px-3 py-2"><code>0x57</code></td>
+            <td class="border border-gray-300 px-3 py-2">Alltid <code>'W'</code></td>
+          </tr>
+          <tr class="bg-gray-50">
+            <td class="border border-gray-300 px-3 py-2">1–4</td>
+            <td class="border border-gray-300 px-3 py-2">H1–H4 (azimut)</td>
+            <td class="border border-gray-300 px-3 py-2">ASCII-siffror</td>
+            <td class="border border-gray-300 px-3 py-2"><code>(azimut_grader + 360) × 10</code> som fyra ASCII-siffror</td>
+          </tr>
+          <tr>
+            <td class="border border-gray-300 px-3 py-2">5</td>
+            <td class="border border-gray-300 px-3 py-2">PH (divisor)</td>
+            <td class="border border-gray-300 px-3 py-2"><code>0x0A</code></td>
+            <td class="border border-gray-300 px-3 py-2">Azimutdivisor: 10 enheter per grad</td>
+          </tr>
+          <tr class="bg-gray-50">
+            <td class="border border-gray-300 px-3 py-2">6–9</td>
+            <td class="border border-gray-300 px-3 py-2">V1–V4 (elevation)</td>
+            <td class="border border-gray-300 px-3 py-2">ASCII-siffror</td>
+            <td class="border border-gray-300 px-3 py-2"><code>(elevation_grader + 360) × 10</code> som fyra ASCII-siffror</td>
+          </tr>
+          <tr>
+            <td class="border border-gray-300 px-3 py-2">10</td>
+            <td class="border border-gray-300 px-3 py-2">PV (divisor)</td>
+            <td class="border border-gray-300 px-3 py-2"><code>0x0A</code></td>
+            <td class="border border-gray-300 px-3 py-2">Elevationsdivisor: 10 enheter per grad</td>
+          </tr>
+          <tr class="bg-gray-50">
+            <td class="border border-gray-300 px-3 py-2">11</td>
+            <td class="border border-gray-300 px-3 py-2">K (kommando)</td>
+            <td class="border border-gray-300 px-3 py-2"><code>0xF9</code></td>
+            <td class="border border-gray-300 px-3 py-2">Kalibrering</td>
+          </tr>
+          <tr>
+            <td class="border border-gray-300 px-3 py-2">12</td>
+            <td class="border border-gray-300 px-3 py-2">END</td>
+            <td class="border border-gray-300 px-3 py-2"><code>0x20</code></td>
+            <td class="border border-gray-300 px-3 py-2">Alltid <code>' '</code> (mellanslag)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-gray-700">
+      Exempel från den officiella dokumentationen: <code>0x57 "3610" 0x0A "3590"
+      0x0A 0xF9 0x20</code> sätter den aktuella positionen till azimut 1° och
+      elevation −1°. Svaret är det äldre positionssvaret på 12 byte
+      (startbyte <code>0x57</code>, fyra siffror + divisor per vinkel,
+      <code>vinkel = värde / divisor − 360</code>) — inte det
+      <code>0x58</code>-svar som <code>_100</code>-kommandona ger.
+      Det är samma kommando som SALSA:s gamla styrprogram använde i funktionen
+      <code>_set_current_azel</code>, och det har verifierats på MD01-hårdvaran.
+    </p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 class="text-lg font-semibold text-gray-800">TCP-anslutning</h3>
+    <p>
+      Styrenheten tar emot en enda bestående TCP-anslutning på port 23. SALSA:s mjukvara håller anslutningen öppen mellan kommandona för att undvika fördröjningar vid återanslutning under följning. En tidsgräns på 1 sekund gäller för både läsning och skrivning. Om anslutningen bryts återansluter mjukvaran automatiskt i nästa varv av styrslingan (1 Hz).
+    </p>
+    <p>
+      Ett stoppkommando skickas en gång när mjukvaran först ansluter, för att säkerställa att rotorn inte rör sig från en tidigare session.
+    </p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 class="text-lg font-semibold text-gray-800">Referenser</h3>
+    <ul class="list-disc list-inside space-y-1">
+      <li>
+      <a href="/Rot2Prog_protocol_version_2.0.pdf">ROT2PROG Protocol Documentation v2.0</a> — SPID:s officiella dokument som beskriver hela kommandouppsättningen (på engelska; lokal kopia, bevarad i <a href="https://github.com/Microwave-Antenna-Engineering-Group-HWU/SPID-MD-01-Python-Controller">Heriot-Watt Universitys kodförråd för MD-01-styrenheten</a>)
+    </li>
+      <li><a href="https://ryeng.name/blog/3">ryeng.name/blog/3</a> — beskrivning av protokollet genom baklängeskonstruktion, med genomräknade exempel (på engelska)</li>
+    </ul>
+  </div>
+
+</div>

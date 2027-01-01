@@ -83,9 +83,9 @@
     hundreds of nanometres. This means that to achieve the same angular resolution, a radio telescope must be vastly
     larger. SALSA's dish is 2.3 m in diameter, and it observes near 1420 MHz (λ ≈ 21 cm). Applying the formula:</p>
 
-    <p class="font-mono text-center my-4">θ ≈ 1.22 × 0.21 m / 2.3 m ≈ 0.11 rad ≈ 6°</p>
+    <p class="font-mono text-center my-4">θ ≈ 1.22 × 0.21 m / 2.3 m ≈ 0.11 rad ≈ 6.4°</p>
 
-    <p>So SALSA can only distinguish features separated by about 5–6° on the sky. This is quite coarse by optical
+    <p>So SALSA can only distinguish features separated by about 6° on the sky. This is quite coarse by optical
     standards — the full Moon is only 0.5° across — but it is sufficient to map the large-scale structure of the
     Milky Way's hydrogen emission, as in the HI experiment.</p>
 
@@ -108,8 +108,13 @@
 
     <p>For SALSA at 1408 MHz (λ = 21.3 cm) this gives FWHM ≈ 1.02 × 0.213 / 2.3 ≈ 0.094 rad ≈ 5.4°.</p>
 
+    <p>A real dish is not uniformly illuminated: SALSA's feed horn is less sensitive towards the edge of the dish, which
+    makes the beam somewhat wider. A <a href="/technical/optics#beam">calculation with the horn included</a> gives about
+    6.1° FWHM at 1420 MHz. This is the "about 6°" beam mentioned on other pages.</p>
+
     <p>Beyond the main lobe, the Airy pattern has sidelobes at roughly 1.7%, 0.4%, and 0.2% of the peak sensitivity.
-    Although small in relative terms, sidelobes can pick up emission from directions far from where the telescope
+    The sidelobes of a real telescope can be stronger, because the horn and its struts block and scatter part of the
+    waves. Although small in relative terms, sidelobes can pick up emission from directions far from where the telescope
     is nominally pointed, which is important to keep in mind when interpreting observations.</p>
 
     <h4 id="s1-3" class="text-xl font-semibold text-gray-800 mt-6">1.3 Why use the Sun?</h4>
@@ -122,8 +127,7 @@
       <li><strong>Bright</strong>: The Sun is by far the strongest radio source in the sky accessible to SALSA —
       a short integration of just a few seconds gives a clear detection, making it practical to measure many offset
       positions without a long observing session.</li>
-      <li><strong>Small enough</strong>: The Sun's angular diameter is about 0.5°, which is much smaller than SALSA's
-      ~5° beam. It is not a perfect point source, but small enough that it barely broadens the measured beam pattern.</li>
+      <li><strong>Small enough</strong>: The Sun's angular diameter is about 0.5°, which is much smaller than SALSA's ~6° beam. It is not a perfect point source, but small enough that it barely broadens the measured beam pattern.</li>
       <li><strong>Easy to track</strong>: The Sun moves across the sky predictably, and SALSA can track it automatically
       — no coordinates need to be entered manually.</li>
     </ul>
@@ -141,9 +145,9 @@
 
     <p>This experiment requires the Sun to be above the horizon at Onsala, Sweden — so observations must be made
     during daytime. To get the strongest, cleanest signal, observe when the Sun is as high as possible in the sky.
-    The Sun reaches its highest elevation around 11:00 UT (noon local Swedish time). Earlier or later times also
+    The Sun reaches its highest elevation around 11:10 UT (about 12:10 Swedish time in winter and 13:10 in summer). Earlier or later times also
     work well, particularly during the long Swedish summer days. Avoid observing when the Sun is below about 15°
-    elevation, as the signal becomes weaker and ground emission starts to contaminate the beam sidelobes.
+    elevation, as the signal becomes weaker and ground emission starts to contaminate the beam sidelobes (see <a href="/technical/horizon">the local horizon</a>).
     Before booking your observation slot, use the <a href="/visibility?coord=sun">visibility planner</a> with the
     Sun as target to see its elevation across the chosen day.</p>
 
@@ -158,8 +162,9 @@
     elevation offsets in degrees. For example, entering an azimuth offset of +3° will point the telescope to a
     position 3° away from the Sun in azimuth.</p>
 
-    <p>A typical scan strategy is to hold the elevation offset at 0° and step the azimuth offset from −10° to +10°
-    in steps of 0.5° or 1°, making one measurement at each position. This gives a one-dimensional cut through the
+    <p>A typical scan strategy is to hold the elevation offset at 0° and step the azimuth offset from −15° to +15°
+    in steps of 1°, making one measurement at each position. The sidelobes are about 10° from the centre, so the
+    outermost points are needed to measure the background outside them. This gives a one-dimensional cut through the
     beam. You can also scan in elevation, or make a two-dimensional grid to map the full beam shape.</p>
 
     <p>Each time you want to change the offset, click Stop, enter the new offset values, and click Track again.
@@ -180,7 +185,7 @@
     <p>When you select Sun as the target, SALSA automatically switches to <em>Raw</em> mode, which measures total
     received power directly — exactly what is needed for this experiment. The default centre frequency is
     <strong>1408 MHz</strong> with a bandwidth of <strong>2.5 MHz</strong>. The Sun is very bright at radio
-    wavelengths, so the narrow bandwidth gives a perfectly clear detection — just click <strong>Start</strong>
+    wavelengths, so the narrow bandwidth gives a perfectly clear detection — just click <strong>Begin</strong>
     and 1 second of integration is enough.</p>
 
     <p>Keep the frequency at 1408 MHz rather than tuning to the hydrogen line at 1420.405 MHz. At 1420 MHz the
@@ -190,9 +195,10 @@
 
     <h4 id="s2-4" class="text-xl font-semibold text-gray-800 mt-6">2.4 Measuring and recording power</h4>
 
-    <p>For each offset position, click <strong>Start</strong>, wait a few seconds, then click <strong>Stop</strong>.
+    <p>For each offset position, click <strong>Begin</strong>, wait a few seconds, then click <strong>End</strong>.
     The key quantity to record is the <strong>average power</strong>, shown in the chart subtitle as "Avg. power: …".
-    This is the mean antenna temperature across the observed bandwidth, and it is what
+    This is the mean received power across the observed bandwidth. It has no physical unit in Raw mode, but
+    values taken with the same telescope and settings can be compared, and it is what
     you will plot against the offset angle to get the beam pattern.</p>
 
     <p>Keep a table of your measurements as you go, for example:</p>
@@ -207,17 +213,17 @@
           </tr>
         </thead>
         <tbody class="text-gray-600">
-          <tr class="border-b border-gray-100"><td class="pr-8 py-1">−10</td><td class="pr-8 py-1">0</td><td class="py-1">…</td></tr>
-          <tr class="border-b border-gray-100"><td class="pr-8 py-1">−9</td><td class="pr-8 py-1">0</td><td class="py-1">…</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-8 py-1">−15</td><td class="pr-8 py-1">0</td><td class="py-1">…</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-8 py-1">−14</td><td class="pr-8 py-1">0</td><td class="py-1">…</td></tr>
           <tr class="border-b border-gray-100"><td class="pr-8 py-1">…</td><td class="pr-8 py-1">…</td><td class="py-1">…</td></tr>
           <tr class="border-b border-gray-100"><td class="pr-8 py-1">0</td><td class="pr-8 py-1">0</td><td class="py-1">…</td></tr>
           <tr class="border-b border-gray-100"><td class="pr-8 py-1">…</td><td class="pr-8 py-1">…</td><td class="py-1">…</td></tr>
-          <tr><td class="pr-8 py-1">+10</td><td class="pr-8 py-1">0</td><td class="py-1">…</td></tr>
+          <tr><td class="pr-8 py-1">+15</td><td class="pr-8 py-1">0</td><td class="py-1">…</td></tr>
         </tbody>
       </table>
     </div>
 
-    <p class="mt-3">A complete azimuth scan from −10° to +10° in 1° steps takes about 25 minutes including
+    <p class="mt-3">A complete azimuth scan from −15° to +15° in 1° steps takes about 40 minutes including
     telescope slewing time. Plan your observation slot accordingly.</p>
 
     <figure>
@@ -237,17 +243,18 @@
 
     <h4 id="s3-1" class="text-xl font-semibold text-gray-800 mt-4">3.1 Plotting the beam pattern</h4>
 
-    <p>Once you have a table of average power values at each offset, plot them: put the azimuth offset (in degrees)
-    on the horizontal axis and the average power (in K) on the vertical axis. You can use any spreadsheet or
+    <p>Once you have a table of average power values at each offset, plot them: put the angle on the sky,
+    cos(el) × Δaz, on the horizontal axis and the average power on the vertical axis. You can use any spreadsheet or
     plotting tool — LibreOffice Calc, Python with matplotlib, or similar.</p>
 
-    <p>The result should show a clear central peak at offset 0° (the telescope pointed directly at the Sun) with the
-    power falling off on both sides. If your scan extends far enough you should also see the sidelobes — smaller
+    <p>The result should show a clear central peak near offset 0° (the telescope pointed directly at the Sun) with the
+    power falling off on both sides. If the peak is a little to one side, you have measured the telescope's
+    <a href="/technical/pointing">pointing error</a>. If your scan extends far enough you should also see the sidelobes — smaller
     bumps at roughly ±8–10° from centre. Fig. 3.1 shows a measured beam from the SALSA telescope.</p>
 
     <figure class="my-4 max-w-xl">
       <img src="/experiments-sun/beam_pattern.png" alt="Measured beam pattern of the SALSA Vale telescope" class="rounded-lg w-full">
-      <figcaption class="text-sm text-gray-500 mt-1">Fig. 3.1 — The measured beam of the SALSA Vale telescope at 1410 MHz, obtained by scanning the Sun in azimuth. A Gaussian fit gives FWHM = 5.4°. The sidelobes of the Airy pattern are clearly visible on either side of the main lobe. Credit: Eskil Varenius / Onsala Space Observatory.</figcaption>
+      <figcaption class="text-sm text-gray-500 mt-1">Fig. 3.1 — The measured beam of the SALSA Vale telescope at 1410 MHz, obtained by scanning the Sun in azimuth in 2014. A Gaussian fit gives FWHM = 5.4°. The axis shows the azimuth offset, without the factor cos(el), so the beam on the sky is somewhat narrower than in the figure. The sidelobes are clearly visible on either side of the main lobe. A new measurement is planned for 2027. Credit: Eskil Varenius / Onsala Space Observatory.</figcaption>
     </figure>
 
     <h4 id="s3-2" class="text-xl font-semibold text-gray-800 mt-6">3.2 Measuring the beam width</h4>
@@ -257,12 +264,12 @@
 
     <p>Your measurements will include a non-zero baseline — the background sky power received even when the telescope
     is not pointing at the Sun. Before estimating the FWHM, subtract this baseline level from all your power values.
-    A good estimate for the baseline is the average power measured at your largest offsets (e.g. ±10°), where the
-    Sun contributes negligibly. Once subtracted, the peak at offset 0° represents the Sun's contribution alone.</p>
+    A good estimate for the baseline is the average power measured at your largest offsets (e.g. ±14–15°), outside the
+    first sidelobes. Once subtracted, the peak represents the Sun's contribution alone.</p>
 
     <p>To find the FWHM from your baseline-subtracted data:</p>
     <ol class="list-decimal list-inside space-y-1 ml-2">
-      <li>Find the peak power value (at offset 0°).</li>
+      <li>Find the peak power value.</li>
       <li>Calculate half that value.</li>
       <li>Find the two offset angles where the measured power crosses the half-power level (one on each side of the peak).</li>
       <li>The FWHM is the difference between those two angles.</li>
@@ -279,21 +286,23 @@
 
     <p class="font-mono text-center my-4">FWHM<sub>theory</sub> ≈ 1.02 × λ / D = 1.02 × 0.213 / 2.3 ≈ 0.094 rad ≈ 5.4°</p>
 
-    <p>Your measured value may differ slightly from this for a few reasons:</p>
+    <p>Your measured value may differ from this for a few reasons:</p>
     <ul class="list-disc list-inside space-y-1 ml-2">
       <li>The dish illumination is not perfectly uniform — the feed horn illuminates the dish with a taper towards
-      the edges, which widens the effective beam slightly.</li>
+      the edges, which widens the beam, to about 6° in <a href="/technical/optics#beam">our calculation</a>.</li>
+      <li>If you plot azimuth offsets without the factor cos(el), the beam looks wider than it is.</li>
       <li>The Sun is not a perfect point source (it is ~0.5° in diameter), which broadens the measured beam
       by a small amount.</li>
       <li>Surface irregularities and imperfect alignment of the dish panels also affect the beam shape.</li>
     </ul>
 
-    <p>Despite these effects, SALSA's measured beam width is typically very close to the theoretical value, as
-    shown in Fig. 3.1 (measured FWHM = 5.4°, consistent with theory).</p>
+    <p>The 5.4° in Fig. 3.1 is the same as the simple theoretical value, but this is partly a coincidence, because
+    the figure does not include the factor cos(el).</p>
 
     <p>If you measured sidelobes, compare their positions and heights to the theoretical Airy pattern. The first
     sidelobe of the Airy function peaks at roughly 1.63 × (λ/D) from centre, with about 1.7% of the main lobe
-    power — or about −17.6 dB below the peak.</p>
+    power — or about 17.6 dB below the peak. In Fig. 3.1 they are much stronger, about 10% of the peak. The reason for this
+    is not known, so your own measurement is interesting!</p>
 
   </details>
 

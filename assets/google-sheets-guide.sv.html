@@ -46,7 +46,9 @@
         <strong>Hoppa över metadatahuvudet.</strong> De första raderna i
         filen börjar med <code>#</code> — det är kommentarer som beskriver
         observationen (teleskop, datum, mål, integrationstid, VLSR-korrektion).
-        Kalkylark importerar dem som vanlig text i kolumn A; de gör ingen skada. Den
+        Kalkylark importerar dem som vanlig text i kolumn A; de gör ingen skada. Filer
+        med <code>_vlsr</code> eller <code>_baseline_subtracted</code> i namnet har inte
+        dessa rader. Den
         faktiska numeriska datan börjar på raden där kolumn A innehåller
         <code>frequency_hz</code> (eller <code>vlsr_km_s</code>) — raden med kolumnnamn,
         omedelbart följd av siffrorna.

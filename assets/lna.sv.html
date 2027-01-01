@@ -1,0 +1,134 @@
+<div class="section light space-y-8">
+
+  <div class="space-y-2">
+    <p class="text-sm text-gray-500"><a href="/technical">← Tekniska specifikationer</a></p>
+    <h2 class="text-3xl font-semibold">LNA: specifikationer och mätningar</h2>
+    <p class="text-sm text-gray-500">AGO 20cm VLNA — specialbyggda lågbrusförstärkare med kavitet och bandpassfilter, inköpta i april 2026.</p>
+  </div>
+
+  <div class="rounded border border-info-border bg-info-bg px-4 py-3 text-sm text-gray-700">
+    De här enheterna sitter på Vale och Brage. Torre använder för närvarande i stället en ofiltrerad
+    bredbands-LNA från Radio Astronomy Supplies (1–2 GHz, 30 dB förstärkning, 0,6 dB
+    brusfaktor), så värdena för förstärkning och filter på den här sidan gäller inte Torre.
+  </div>
+
+  <div class="space-y-3 text-gray-700">
+    <p>
+      SALSA-antennerna arbetar i en alltmer besvärlig störningsmiljö, med starka störningar under 1 GHz och över 1,7 GHz (de värsta topparna ligger runt 1800 och 2150 MHz). Det överbelastade den tidigare bredbandiga LNA:n från RAS (1–2 GHz) och gav tidvis mycket brusiga spektra. Lösningen var att byta LNA:n mot en enhet som filtrerar bort signaler utanför bandet före förstärkningen.
+    </p>
+    <p>
+      Fyra specialbyggda AGO 20cm VLNA-enheter med inbyggda bandpassfilter byggdes av Tommy Henderson (WD5AGO). Konstruktionen löser ett viktigt problem: ett vanligt bandpassfilter för 50 ohm framför en LNA ger 0,6–1 dB förlust, vilket försämrar brusfaktorn. De här enheterna använder i stället ett kavitetsfilter på ingången som är anpassat direkt till transistorn, så att brusfaktorn stannar på cirka 0,45–0,6 dB över 1400–1600 MHz trots filtreringen på ingången.
+    </p>
+    <p>
+      Signalvägen i varje enhet är: kavitetsfilter på ingången → transistorsteg med högre IP (upp till +16 dBm IP på utgången) → internt filter och förstärkare i andra steget → externt utgångsfilter med kavitet (WB). Den höga intercept-punkten (IP) gör LNA:n tålig mot överbelastning från starka signaler utanför bandet. Aluminiumkaviteterna är frästa för cirka 20 cm.
+    </p>
+    <p>
+      Själva LNA:n (95 × 50 × 27 mm inklusive SMA-kontakter) har SMA-honkontakter på in- och utgången. Det externa utgångsfiltret (57 × 34 × 20 mm inklusive SMA-kontakter) har SMA-hane på ingången och SMA-hona på utgången och ansluts direkt till LNA:ns utgång. Strömmen matas via en Bias-T placerad efter utgångsfiltret — kavitetsfiltren släpper inte igenom likström, så Bias-T:n kan inte sitta på antennsidan.
+    </p>
+  </div>
+
+  <div class="space-y-3">
+    <h3 class="text-lg font-semibold text-gray-800">Specifikationer</h3>
+    <div class="space-y-1 text-gray-700 text-sm">
+      <p><strong>Rekommenderat frekvensområde:</strong> 1350–1620 MHz</p>
+      <p><strong>Strömförsörjning:</strong> 11–20 V likspänning, ~145 mA (±10 mA)</p>
+      <p><strong>Kontakter:</strong> SMA-hona på in- och utgång (LNA); SMA-hane/SMA-hona (externt filter)</p>
+    </div>
+    <p class="text-gray-700 text-sm">
+      Tabellen gäller en enhet (SN 26-3-1), från svepet nedan. Dess förstärkning ligger inom 3 dB från toppen mellan cirka 1300 och 1500 MHz, och vid den övre änden av det rekommenderade området är den cirka 10 dB under toppen. Svepet slutar vid 2 GHz; värdena över det, variationen mellan enheterna och utgångens IP är tillverkarens egna.
+    </p>
+    <div class="overflow-x-auto">
+      <table class="text-sm border-collapse w-full">
+        <thead>
+          <tr class="bg-gray-100 text-gray-700">
+            <th class="border border-gray-300 px-3 py-2 text-left">Frekvens</th>
+            <th class="border border-gray-300 px-3 py-2 text-left">Förstärkning</th>
+            <th class="border border-gray-300 px-3 py-2 text-left">Brusfaktor</th>
+            <th class="border border-gray-300 px-3 py-2 text-left">Kommentar</th>
+          </tr>
+        </thead>
+        <tbody class="text-gray-600">
+          <tr>
+            <td class="border border-gray-300 px-3 py-2">1230 MHz</td>
+            <td class="border border-gray-300 px-3 py-2">−2,75 dB</td>
+            <td class="border border-gray-300 px-3 py-2">—</td>
+            <td class="border border-gray-300 px-3 py-2">Cirka 32 dB under toppen</td>
+          </tr>
+          <tr class="bg-gray-50">
+            <td class="border border-gray-300 px-3 py-2">1385 MHz</td>
+            <td class="border border-gray-300 px-3 py-2">29 dB</td>
+            <td class="border border-gray-300 px-3 py-2">—</td>
+            <td class="border border-gray-300 px-3 py-2">Högst förstärkning</td>
+          </tr>
+          <tr>
+            <td class="border border-gray-300 px-3 py-2">1420 MHz</td>
+            <td class="border border-gray-300 px-3 py-2">27,5 dB</td>
+            <td class="border border-gray-300 px-3 py-2">0,58 dB</td>
+            <td class="border border-gray-300 px-3 py-2">HI-linjen</td>
+          </tr>
+          <tr class="bg-gray-50">
+            <td class="border border-gray-300 px-3 py-2">1500 MHz</td>
+            <td class="border border-gray-300 px-3 py-2">26 dB</td>
+            <td class="border border-gray-300 px-3 py-2">0,45 dB</td>
+            <td class="border border-gray-300 px-3 py-2">Lägst brusfaktor</td>
+          </tr>
+          <tr>
+            <td class="border border-gray-300 px-3 py-2">1575 MHz</td>
+            <td class="border border-gray-300 px-3 py-2">22 dB</td>
+            <td class="border border-gray-300 px-3 py-2">0,49 dB</td>
+            <td class="border border-gray-300 px-3 py-2">GPS L1</td>
+          </tr>
+          <tr class="bg-gray-50">
+            <td class="border border-gray-300 px-3 py-2">1612 MHz</td>
+            <td class="border border-gray-300 px-3 py-2">~19 dB</td>
+            <td class="border border-gray-300 px-3 py-2">~0,55 dB</td>
+            <td class="border border-gray-300 px-3 py-2">OH-linje (avläst ur diagrammet)</td>
+          </tr>
+          <tr>
+            <td class="border border-gray-300 px-3 py-2">1700 MHz</td>
+            <td class="border border-gray-300 px-3 py-2">~5 dB</td>
+            <td class="border border-gray-300 px-3 py-2">&lt;1 dB</td>
+            <td class="border border-gray-300 px-3 py-2">Filtret avtar</td>
+          </tr>
+          <tr class="bg-gray-50">
+            <td class="border border-gray-300 px-3 py-2">1750 MHz</td>
+            <td class="border border-gray-300 px-3 py-2">~−1 dB</td>
+            <td class="border border-gray-300 px-3 py-2">—</td>
+            <td class="border border-gray-300 px-3 py-2">Cirka 30 dB under toppen (avläst ur diagrammet)</td>
+          </tr>
+          <tr>
+            <td class="border border-gray-300 px-3 py-2">&gt;2000 MHz</td>
+            <td class="border border-gray-300 px-3 py-2">&lt;−40 dB</td>
+            <td class="border border-gray-300 px-3 py-2">—</td>
+            <td class="border border-gray-300 px-3 py-2">Dämpning utanför bandet (tillverkarens värde)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="space-y-2">
+    <h3 class="text-lg font-semibold text-gray-800">Variation mellan enheterna</h3>
+    <p class="text-gray-700 text-sm">
+      Tre av de fyra enheterna har en uppmätt förstärkning på cirka 27 ±1 dB vid 1420 MHz. Den fjärde har 25 dB vid 1420 MHz — den är avsiktligt avstämd med större bandbredd mot 1575 MHz, vilket ger en jämnare förstärkning över bandet. Alla fyra enheterna ligger under −40 dB över 2 GHz.
+    </p>
+  </div>
+
+  <div class="space-y-4">
+    <h3 class="text-lg font-semibold text-gray-800">Mätningar</h3>
+    <p class="text-sm text-gray-500">
+      VNA-svepet visar förstärkning (blått) och brusfaktor (orange) från 1 till 2 GHz. En dämpare på 26 dB användes när förstärkningen mättes — lägg till 26 dB till de visade värdena för att få den verkliga förstärkningen.
+    </p>
+    <div class="flex flex-col gap-6">
+      <figure class="space-y-1">
+        <img src="/lna-plot-1.png" alt="Foto av AGO 20cm VLNA-enheten och bandpassfiltret på testbänken" class="max-w-full rounded border border-gray-200" />
+        <figcaption class="text-xs text-gray-500">AGO 20cm VLNA-enheten (till vänster) och bandpassfiltret (till höger) på testbänken</figcaption>
+      </figure>
+      <figure class="space-y-1">
+        <img src="/lna-plot-2.png" alt="VNA-svep som visar förstärkning och brusfaktor från 1 till 2 GHz" class="max-w-full rounded border border-gray-200" />
+        <figcaption class="text-xs text-gray-500">VNA-svep: förstärkning (blått, +26 dB korrektion) och brusfaktor (orange), 1–2 GHz</figcaption>
+      </figure>
+    </div>
+  </div>
+
+</div>

@@ -8,15 +8,16 @@
   </div>
 
   <div class="space-y-3 text-gray-700">
-    <p>Each observation in the archive can be downloaded as CSV or FITS. Both files hold
-    the spectrum as recorded, before any baseline correction made in the chart, and the
-    same description of how it was taken. A setting that was not recorded is left out
+    <p>Each observation in the archive can be downloaded as CSV or FITS. The FITS file
+    always holds the spectrum as recorded, and so does the CSV file, unless you have changed
+    the spectrum in the chart (see <a href="#csv-chart">below</a>). Both have the same description of how
+    it was taken. A setting that was not recorded is left out
     rather than given a default: observations from before v1.3.12 have no receiver
     settings, and those from before v1.5.46 no software version or system
     temperature.</p>
     <p><strong>Units.</strong> In frequency-switched mode the spectrum is antenna
-    temperature in kelvin (see <a href="/technical#tsys-calibration">Intensity scale</a>). In raw mode it is the received power as a fraction of
-    the digitiser's full scale, with no physical unit; only relative values are
+    temperature in kelvin (see <a href="/technical#tsys-calibration">Intensity scale</a>). In raw mode it is the received power on a scale set by the
+    digitiser, with no physical unit; only relative values are
     meaningful, between spectra taken with the same telescope and gain. The FITS file
     has a <code>BUNIT</code> only in frequency-switched mode, and a <code>COMMENT</code>
     saying the unit otherwise.</p>
@@ -30,6 +31,12 @@
     target in degrees, the commanded azimuth and elevation at the start, the integration
     time in seconds, the <a href="/technical/pointing#observations">pointing model</a>, and then the settings listed in the table below, with the same
     meaning and the unit written after the value. The number of spectral channels is also given.</p>
+    <p id="csv-chart"><strong>CSV after changes in the chart.</strong> If you have subtracted a
+    baseline, or switched the axis back to velocity, <em>Save CSV</em> gives what the chart shows
+    instead: one line of column names and two columns, without the header lines. The
+    file name then ends with <code>_baseline_subtracted</code>, <code>_vlsr</code> or both. The
+    first column is <code>frequency_hz</code>, or <code>vlsr_km_s</code> (in km/s) if the
+    chart shows velocity.</p>
     <p><strong>FITS.</strong> One primary HDU with the spectrum as 32-bit floats along
     axis 1. The frequency of channel <em>i</em> (counted from 1) is <code>CRVAL1 + (i −
     1) · CDELT1</code> in Hz. Axes 2 and 3 have length one and give the target:

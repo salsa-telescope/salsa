@@ -157,7 +157,12 @@ genom rymden.</p>
       för att finjustera riktningen, till exempel när du mäter lobmönstret. Dessa adderas i beräkningen efter att dina koordinater har omvandlats till en horisontell position.</p>
 
       <p>Teleskopet rör sig inte under sin lägsta tillåtna elevation. Om målet är
-      för lågt visas ett felmeddelande.</p>
+      för lågt visas ett felmeddelande. Även över den gränsen kan låga mål ha extra brus från mark,
+      träd och byggnader. Vi rekommenderar att observera över 15° elevation; se
+      <a href="/technical/horizon">den lokala horisonten</a>.</p>
+
+      <p>Teleskopen riktas inte perfekt, men felet är normalt litet jämfört med lobens bredd på 6°. Se
+      <a href="/technical/pointing">Riktningsnoggrannhet</a> för siffrorna, och för hur stark vind påverkar dem.</p>
 
       <p>Samma gränser gäller <em>under</em> observationen, inte bara när du startar den. Ett
       mål som är tillräckligt högt nu kommer så småningom att gå ned, och när det sjunker
@@ -198,7 +203,9 @@ om du vill.</p>
         i MHz. Vätelinjens vilofrekvens är 1420,4 MHz.</li>
         <li><strong>Bandbredd</strong> — det totala frekvensområde som registreras: 1,0; 2,5; 5,0;
         12,5 eller 25,0 MHz. Bredare bandbredd täcker ett större hastighetsområde; smalare ger
-        bättre upplösning för ett givet antal kanaler.</li>
+        bättre upplösning för ett givet antal kanaler. Teleskopen delar på en nätverkslänk, så bara
+        ett av dem i taget kan använda 25 MHz. Om utrymmet inte räcker visar ett meddelande den
+        största bandbredd du kan välja.</li>
         <li><strong>Kanaler</strong> — antal spektralkanaler: 64 till 8192. Fler kanaler
         ger finare frekvensupplösning. Den resulterande upplösningen i MHz visas
         automatiskt.</li>
@@ -207,20 +214,23 @@ om du vill.</p>
         stående vågor; spektrumet kalibreras mot systemtemperaturen och
         y-axeln anges i <strong>antenntemperatur (K)</strong>. Använd detta läge för HI-linjen.
         <em>Rått</em> läge registrerar utan växling, så ingen kalibrering görs; y-axeln
-        är den mottagna effekten som en <strong>andel av digitaliserarens fulla skala</strong>
-        (dimensionslös), och bara relativa skillnader mellan observationer är meningsfulla.</li>
+        är den mottagna effekten på en <strong>skala utan fysikalisk enhet</strong>, som bestäms av digitaliseraren, och
+        bara relativa skillnader mellan observationer med samma teleskop och förstärkning är meningsfulla.</li>
+        <li><strong>Förstärkning</strong> — förstärkningen i mottagaren. Den är fast för varje teleskop och kan inte
+        ändras här, men den sparas med varje observation (se
+        <a href="/technical/receiver#gain">Mottagare</a>).</li>
         <li><strong>RFI-filter</strong> — ett glidande robust statistiskt filter
         som tar bort smala störspikar (radiofrekvent interferens) ur varje cykels
         spektrum. Platsen har viss lokal RFI (tydligast på <em>vale</em>),
         så filtret är <strong>aktiverat som standard</strong> och bör normalt
-        lämnas på. Det bygger en baslinje som följer bandpassformen och eventuell bred
+        lämnas på, utom för satelliter: deras signaler ser ut som störningar för filtret, så det
+        stängs av automatiskt när du väljer en. Det bygger en baslinje som följer bandpassformen och eventuell bred
         verklig signal (som HI-linjen), flaggar sedan kanaler som avviker mer än
         några MAD-σ över baslinjen och ersätter dem med baslinjens värde
         — smala spikar försvinner, bred emission bevaras. Det arbetar på hela
         spektrumet med 8192 punkter innan det medelvärdesbildas ner till det antal
         kanaler du valt, så det behandlar en linje likadant oavsett vilket
-        kanalantal du väljer. Stäng bara av om du
-        specifikt vill inspektera rå, ofiltrerad data.</li>
+        kanalantal du väljer. Stäng annars bara av det om du specifikt vill inspektera rå, ofiltrerad data.</li>
       </ul>
     </div>
 

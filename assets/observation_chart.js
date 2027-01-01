@@ -597,8 +597,11 @@ function updateOverlays() {
 function updateCsvLink() {
   if (!analysisState || !chartRefs) return;
   const { freqsHz } = analysisState;
-  const xHeader = chartRefs.xUnit() === "km/s" ? "vlsr_km_s" : "frequency_hz";
-  const rows = [`${xHeader},amplitude`, ...freqsHz.map((f, i) => `${chartRefs.freqToDisplay(f)},${analysisState.correctedAmps[i]}`)];
+  const isVlsr = chartRefs.xUnit() === "km/s";
+  const xHeader = isVlsr ? "vlsr_km_s" : "frequency_hz";
+  // freqToDisplay gives MHz on the frequency axis, but the column is in Hz.
+  const xValue = (f) => (isVlsr ? chartRefs.freqToDisplay(f) : f);
+  const rows = [`${xHeader},amplitude`, ...freqsHz.map((f, i) => `${xValue(f)},${analysisState.correctedAmps[i]}`)];
   const blob = new Blob([rows.join("\n")], { type: "text/csv" });
   const dlCsv = document.getElementById("download-csv");
   if (dlCsv && dlCsv.dataset.originalHref) {

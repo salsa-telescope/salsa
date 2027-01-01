@@ -46,7 +46,9 @@
         <strong>Skip the metadata header.</strong> The first several rows of the
         file start with <code>#</code> — these are comments describing the
         observation (telescope, date, target, integration time, VLSR correction).
-        Sheets imports them as plain text in column A; they're harmless. The
+        Sheets imports them as plain text in column A; they're harmless. Files
+        with <code>_vlsr</code> or <code>_baseline_subtracted</code> in the name do
+        not have these rows. The
         actual numeric data begins on the row whose column A reads
         <code>frequency_hz</code> (or <code>vlsr_km_s</code>) — the column-name
         row, immediately followed by the numbers.

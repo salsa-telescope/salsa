@@ -125,7 +125,7 @@
 
     <p>The most commonly used band is <strong>L1/E1 at 1575.42 MHz</strong>, shared by GPS and Galileo.
     GLONASS uses a nearby but different frequency range for its G1 band (~1598–1606 MHz), and BeiDou's B1
-    signal sits at 1561.10 MHz. This means that SALSA, tuned to a single center frequency, will see signals
+    signal sits at 1561.10 MHz. This means that SALSA, tuned to a single centre frequency, will see signals
     from different constellations in different parts of the spectrum.</p>
 
     <figure class="my-4 max-w-lg">
@@ -167,7 +167,7 @@
     spectrum. Even though GPS L1 and Galileo E1 share the same centre frequency of 1575.42 MHz, they look noticeably
     different in the spectrum.</p>
 
-    <p><strong>GLONASS G1</strong>: GLONASS satellites use BPSK with a 0.511 MHz chip rate, and their individual center
+    <p><strong>GLONASS G1</strong>: GLONASS satellites use BPSK with a 0.511 MHz chip rate, and their individual centre
     frequencies are spread across the G1 band. Each satellite contributes a narrower signal peak at its own frequency.</p>
 
     <p>Detecting the difference between GPS and Galileo spectral shapes — both centred at 1575.42 MHz — is one of the most
@@ -189,8 +189,8 @@
       replaced by a satellite selector showing all satellites currently above the horizon, grouped by constellation
       (GPS, Galileo, GLONASS, BeiDou) with their current azimuth and elevation.</li>
       <li>Choose a satellite from the list. Try to pick one with an elevation well above the horizon — higher satellites
-      give stronger, cleaner signals because the signal travels through less atmosphere and less ground interference.
-      An elevation above 20° is a good starting point.</li>
+      give cleaner signals, because the telescope then picks up less noise from the ground and the
+      <a href="/technical/horizon">surroundings</a>. An elevation above 20° is a good starting point.</li>
       <li>Click <strong>Track</strong>. The telescope will slew to the satellite and follow it as it moves across the sky.
       Wait until the telescope has reached the target position before measuring.</li>
     </ol>
@@ -202,13 +202,16 @@
 
     <p>When you select a satellite, SALSA automatically configures the receiver to sensible settings:</p>
     <ul class="list-disc list-inside space-y-1 ml-2">
-      <li><strong>Center frequency</strong>: set to the primary frequency for that satellite's constellation
+      <li><strong>Centre frequency</strong>: set to the primary frequency for that satellite's constellation
       (e.g. 1575.42 MHz for GPS and Galileo, ~1602 MHz for GLONASS G1, 1561.10 MHz for BeiDou B1).</li>
       <li><strong>Bandwidth</strong>: set to 25 MHz — wide enough to capture the full spectral shape of a GNSS signal
-      including its sidelobes.</li>
+      including its sidelobes. Only one telescope at a time can use 25 MHz; if another one already does, choose
+      12.5 MHz.</li>
       <li><strong>Mode</strong>: set to <em>Raw</em> (total power), rather than the frequency-switched mode used for HI
       observations. GNSS signals are not spectral lines we need to subtract a reference from — we want to see the raw
       received power as a function of frequency.</li>
+      <li><strong>RFI filter</strong>: turned off, because it would remove parts of the satellite signal as if
+      it were interference.</li>
     </ul>
 
     <p>You can check and adjust these settings under <em>Advanced receiver settings</em> if needed, but the defaults
@@ -216,13 +219,14 @@
 
     <h4 id="s2-3" class="text-xl font-semibold text-gray-800 mt-6">2.3 Taking a spectrum</h4>
 
-    <p>Once the telescope is tracking, click <strong>Start</strong> to begin integrating. GNSS signals are strong —
+    <p>Once the telescope is tracking, click <strong>Begin</strong> to begin integrating. GNSS signals are strong —
     <strong>1–2 seconds of integration is enough</strong>. You do not need long observations as you would for faint
-    astronomical sources.</p>
+    astronomical sources. Click <strong>End</strong> to stop.</p>
 
-    <p>The resulting spectrum will appear in the chart. The horizontal axis shows frequency (or velocity, which you can
-    toggle); the vertical axis shows uncalibrated antenna temperature in Kelvin. The values are relative, not absolute —
-    you can compare spectra from different satellites to each other, but not directly to a calibrated flux density.</p>
+    <p>The resulting spectrum will appear in the chart. The horizontal axis shows frequency; the vertical axis
+    shows the received power, which has no physical unit in Raw mode. The values are relative, not absolute —
+    you can compare spectra taken with the same telescope and settings to each other, but not to a calibrated
+    flux density.</p>
 
     <figure class="my-4 max-w-xl">
       <img src="/gps_example.png" alt="Example GPS L1 signal spectrum recorded with SALSA" class="rounded-lg w-full">
@@ -253,42 +257,48 @@
     yet they are engineered to look different so that receivers can tell them apart. The BOC design was also chosen
     deliberately to make Galileo compatible with GPS (sharing the same band) while minimising interference between them.</p>
 
-    <p>Note that because GPS uses CDMA, all GPS satellites appear at the same frequency — if several GPS satellites are
-    above the horizon, their signals add together in SALSA's beam. The same is true for Galileo. This is why switching
-    between individual named GPS or Galileo satellites may not change the spectrum very much: the signal is a sum of
-    all visible satellites in that constellation.</p>
+    <p>Because GPS uses CDMA, all GPS satellites transmit at the same frequency, and so do all Galileo satellites.
+    SALSA separates them by direction instead: the beam is only about 6° wide, so the spectrum is normally dominated by
+    the satellite you point at. Satellites outside the beam are much weaker, but not completely gone, because they are
+    picked up by the sidelobes. If another GPS or Galileo satellite happens to be within a few degrees, the two signals add together and cannot
+    be separated by frequency. Check the azimuth and elevation in the satellite list, and choose one that is well away
+    from the others.</p>
 
     <h4 id="s3-2" class="text-xl font-semibold text-gray-800 mt-6">3.2 GLONASS: each satellite on its own frequency</h4>
 
-    <p>Now observe a GLONASS satellite. The center frequency will be set automatically to that satellite's individual
-    G1 frequency, which is close to 1602 MHz but varies by a small amount (each GLONASS satellite uses a different
-    channel number, spaced 562.5 kHz apart). With SALSA's 25 MHz bandwidth you are seeing a slice of the G1 band.</p>
+    <p>Now observe a GLONASS satellite. The centre frequency is set to 1602 MHz for all of them, but each satellite
+    transmits in its own channel, from about 4 MHz below to 3.4 MHz above that, in steps of 562.5 kHz. With SALSA's 25 MHz
+    bandwidth you see all the channels at once.</p>
 
-    <p>The GLONASS signal will appear as a narrower peak, positioned at the satellite's own channel frequency rather
-    than at a fixed constellation-wide value. Because each satellite is at a slightly different frequency (FDMA),
-    GLONASS's spectrum within a 25 MHz window may contain contributions from multiple satellites at distinguishable
-    positions — though at SALSA's spectral resolution they may overlap.</p>
+    <p>The GLONASS signal will therefore appear as a narrower peak, usually beside the centre of the spectrum.
+    Two satellites on opposite sides of the Earth can share a channel, but they are never above the horizon at the same
+    time. If another GLONASS satellite is near the beam, you may see it as a second, weaker peak at another
+    frequency.</p>
 
     <p>Compare the overall width and shape of the GLONASS spectrum to the GPS spectrum. The GLONASS signal uses
     a 0.511 MHz chip rate (compared to 1.023 MHz for GPS L1 C/A), so its central lobe is narrower.</p>
 
     <h4 id="s3-3" class="text-xl font-semibold text-gray-800 mt-6">3.3 How elevation affects signal strength</h4>
 
-    <p>The strength of a received GNSS signal depends on the satellite's elevation above the horizon. There are two
-    main reasons for this:</p>
+    <p>The strength of a received GNSS signal depends on the satellite's elevation above the horizon, but less
+    than you might expect:</p>
 
     <p><strong>Free-space path loss</strong>: A satellite near the horizon is farther away than one directly overhead
-    (the signal path through space is longer), so the signal arrives weaker. The path length to a satellite at 10°
-    elevation is roughly 2–3 times longer than to a satellite at 90°, reducing received power by up to 10 dB.</p>
+    (the signal path through space is longer), so the signal arrives weaker. The path to a GPS satellite at 10°
+    elevation is about 1.2 times longer than to one straight overhead, which reduces the received power by a little less than 2 dB. The
+    satellites' antennas are also shaped to send more power towards the edge of the Earth, which makes up for
+    much of this.</p>
 
     <p><strong>Atmospheric and ground effects</strong>: A low-elevation satellite's signal passes through a much
-    thicker slice of atmosphere, increasing absorption and scattering. Near the horizon the telescope may also
-    receive additional noise from ground emission entering the beam sidelobes.</p>
+    thicker slice of atmosphere, but at these frequencies the absorption is only a few tenths of a dB at 10°. Near the
+    horizon the telescope also receives additional noise from the ground, trees and buildings (see
+    <a href="/technical/horizon">the local horizon</a>).</p>
 
     <p>To see this effect: find the same satellite constellation at two different elevations (or compare two satellites
-    of the same type at different elevations), and compare the peak amplitude of their spectra. You should see a clear
-    difference in signal strength. For a fair comparison, make sure all other settings (integration time, bandwidth,
-    gain) are identical.</p>
+    of the same type at different elevations), and compare the peak amplitude of their spectra. The difference
+    may be small, and other things can be just as important: satellites of the same type do not all transmit the same power, and a
+    <a href="/technical/pointing">pointing error</a> of 1–2° also lowers the signal. The fairest comparison is the same
+    satellite at different times, with the same telescope and settings.</p>
 
   </details>
 
