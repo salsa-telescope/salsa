@@ -1,0 +1,182 @@
+<div class="section light space-y-8">
+
+  <div class="space-y-2">
+    <p class="text-sm text-gray-500">
+      <a href="/technical">← Tekniska specifikationer</a>
+    </p>
+    <h2 class="text-3xl font-semibold">Riktningsnoggrannhet</h2>
+    <p class="text-gray-700">Hur noga teleskopen pekar, hur det mättes och hur SALSA
+    korrigerar för felen. Med korrektionen förväntas riktningsfelet vara cirka 0,3°–0,5°,
+    men det kan vara större, kanske 2°, i måttlig eller stark vind. Loben är cirka 6° bred:
+    en källa 0,4° från lobens mitt förlorar ungefär 1 % av sin signal, och en 2° från
+    mitten ungefär en fjärdedel.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="why" class="text-lg font-semibold text-gray-800">Varför en korrektion behövs</h3>
+    <p>SALSA beräknar var på himlen ett mål finns, som azimut och elevation, och skickar den
+    positionen till rotorns styrenhet. Parabolen hamnar bara där om fästet står exakt
+    lodrätt och styrenhetens nollpunkter är exakt rätt. Styrenheten kan inte märka om de
+    inte är det: den rapporterar den position som den ombads gå till. Felet måste mätas mot
+    himlen.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="history" class="text-lg font-semibold text-gray-800">Hur teleskopen riktades in</h3>
+    <p>Inriktningen har förbättrats i flera steg:</p>
+    <ol class="list-decimal list-inside space-y-1">
+      <li><strong>Lodning.</strong> Lutningen mättes när rotorn monterades, med en
+      noggrannhet på kanske några grader.</li>
+      <li><strong>Hornets skugga.</strong> Medan teleskopet följde solen justerades azimut
+      och elevation tills skuggan av hornet föll på parabolens mitt. Det gav de första
+      nollpunkterna.</li>
+      <li><strong>Radiomätningar av solen.</strong> Några stickprov av var signalen var
+      starkast gav bättre nollpunkter. De förutsatte att fästet inte lutade och att det inte
+      fanns några andra fel.</li>
+      <li><strong>Navigationssatelliter.</strong> Den 31 december 2026 mättes riktningen för
+      första gången över större delen av himlen. Det visade hur varje teleskop lutar och
+      gav modellen som beskrivs nedan.</li>
+    </ol>
+    <p>Från och med steg 2 beräknades riktningarna för en position hämtad från Google Maps,
+    samma för alla tre teleskopen. Det är mer än tillräckligt noga: ett fel på 100 m skulle
+    ändra riktningen till solen eller en satellit med högst cirka 0,001°.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="model" class="text-lg font-semibold text-gray-800">Riktningsmodellen</h3>
+    <p>Varje teleskop har en riktningsmodell med fyra värden:</p>
+    <ul class="list-disc list-inside space-y-1">
+      <li><strong>Azimutförskjutning</strong> A<sub>0</sub> och
+      <strong>elevationsförskjutning</strong> E<sub>0</sub>: fel i nollpunkterna</li>
+      <li><strong>Lutning norr</strong> T<sub>N</sub> och <strong>lutning öster</strong>
+      T<sub>E</sub>: hur mycket den lodräta axeln lutar mot norr och öster. Negativa värden
+      betyder söder och väster.</li>
+    </ul>
+    <p>För ett mål vid azimut A och elevation E läggs detta till den position som skickas
+    till styrenheten:</p>
+    <p class="pl-4">ΔA = A<sub>0</sub> + (T<sub>N</sub> sin A − T<sub>E</sub> cos A) tan E<br>
+    ΔE = E<sub>0</sub> + T<sub>N</sub> cos A + T<sub>E</sub> sin A</p>
+    <p>Ytterligare två korrektioner är lika för alla teleskop. Atmosfären böjer av
+    radiovågor, så att en källa ser ut att stå lite högre än den gör: 0,05° vid 20°
+    elevation och 0,16° vid 5°. Riktningarna till satelliter beräknas för jordens
+    tillplattade form i stället för en sfär, vilket ändrar dem med upp till 0,07°.</p>
+    <p>Korrektionen görs bara i det som skickas till styrenheten. Positioner som visas på
+    webbplatsen och sparas med observationer är riktningar på himlen.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="measurement" class="text-lg font-semibold text-gray-800">Hur det mättes</h3>
+    <p>Teleskopen riktades mot navigationssatelliter (GPS, Galileo, GLONASS och BeiDou). De
+    är starka, deras positioner är välkända och de är spridda över större delen av himlen.
+    För varje satellit:</p>
+    <ol class="list-decimal list-inside space-y-1">
+      <li>En satellit valdes som var långt från andra satelliter som sänder i samma band,
+      normalt minst 10°.</li>
+      <li>Den mottagna effekten registrerades med teleskopet riktat mot satelliten, och 2°
+      och 4° åt vardera hållet, i sidled och i elevation.</li>
+      <li>En gaussisk lob anpassades till värdena. Dess mitt visar vart teleskopet måste
+      skickas för att verkligen peka på satelliten.</li>
+    </ol>
+    <p>De fyra värdena anpassades sedan till alla satelliter över 20° elevation. Lägre
+    satelliter uteslöts eftersom marken och närliggande byggnader kan störa dem. För Torre
+    uteslöts även satelliter inom 50° från den riktning som vinden kom från, eftersom vinden
+    kan flytta parabolen (se <a href="#limits">nedan</a>).</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="results" class="text-lg font-semibold text-gray-800">Resultat</h3>
+    <div class="overflow-x-auto">
+      <table class="text-sm border-collapse">
+        <thead>
+          <tr class="border-b border-gray-300 text-left text-gray-800">
+            <th class="pr-6 py-2"></th>
+            <th class="pr-6 py-2">Torre</th>
+            <th class="pr-6 py-2">Vale</th>
+            <th class="py-2">Brage</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Använda satelliter</td><td class="pr-6 py-2">20</td><td class="pr-6 py-2">36</td><td class="py-2">30</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Azimutförskjutning</td><td class="pr-6 py-2">−1,25°</td><td class="pr-6 py-2">−0,28°</td><td class="py-2">−0,26°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Elevationsförskjutning</td><td class="pr-6 py-2">−0,09°</td><td class="pr-6 py-2">−0,16°</td><td class="py-2">−0,42°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Lutning norr</td><td class="pr-6 py-2">0,35°</td><td class="pr-6 py-2">−0,09°</td><td class="py-2">0,04°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Lutning öster</td><td class="pr-6 py-2">0,59°</td><td class="pr-6 py-2">−0,25°</td><td class="py-2">−0,36°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Typiskt fel utan modellen</td><td class="pr-6 py-2">1,3°</td><td class="pr-6 py-2">0,5°</td><td class="py-2">0,6°</td></tr>
+          <tr><td class="pr-6 py-2"><strong>Förväntat fel med modellen</strong></td><td class="pr-6 py-2"><strong>0,5°</strong></td><td class="pr-6 py-2"><strong>0,4°</strong></td><td class="py-2"><strong>0,3°</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Felen är kvadratiska medelvärden (RMS). Det förväntade felet togs fram genom att
+    förutsäga varje satellit med en modell anpassad till alla de andra, så det gäller även
+    riktningar som inte mättes. Vindens inverkan ingår inte.</p>
+    <figure class="space-y-2 pt-4">
+      <div class="grid sm:grid-cols-3 gap-4">
+      <div>
+        <p class="text-center font-semibold text-gray-800">Torre</p>
+        <img src="/pointing/map-torre.svg" class="w-full max-w-xs mx-auto" alt="Himmelskarta med de uppmätta riktningsfelen för Torre">
+      </div>
+      <div>
+        <p class="text-center font-semibold text-gray-800">Vale</p>
+        <img src="/pointing/map-vale.svg" class="w-full max-w-xs mx-auto" alt="Himmelskarta med de uppmätta riktningsfelen för Vale">
+      </div>
+      <div>
+        <p class="text-center font-semibold text-gray-800">Brage</p>
+        <img src="/pointing/map-brage.svg" class="w-full max-w-xs mx-auto" alt="Himmelskarta med de uppmätta riktningsfelen för Brage">
+      </div>
+      </div>
+      <figcaption class="text-sm"><strong>Fel utan modellen.</strong> Hela himlen, med norr
+      (0°) uppåt, öster (90°) till höger och zenit i mitten. Varje markering är en satellit,
+      och pilen visar åt vilket håll teleskopet pekade fel. Pilarna är ritade 10 gånger för
+      långa. Orange trianglar för Torre: parabolen var riktad mot vinden.</figcaption>
+    </figure>
+    <figure class="space-y-2 pt-4">
+      <div class="grid sm:grid-cols-3 gap-4">
+      <div>
+        <p class="text-center font-semibold text-gray-800">Torre</p>
+        <img src="/pointing/errors-torre.svg" class="w-full max-w-xs mx-auto" alt="Riktningsfel med och utan modellen för Torre">
+      </div>
+      <div>
+        <p class="text-center font-semibold text-gray-800">Vale</p>
+        <img src="/pointing/errors-vale.svg" class="w-full max-w-xs mx-auto" alt="Riktningsfel med och utan modellen för Vale">
+      </div>
+      <div>
+        <p class="text-center font-semibold text-gray-800">Brage</p>
+        <img src="/pointing/errors-brage.svg" class="w-full max-w-xs mx-auto" alt="Riktningsfel med och utan modellen för Brage">
+      </div>
+      </div>
+      <figcaption class="text-sm"><strong>Fel utan och med modellen.</strong> Vart teleskopet
+      pekade jämfört med satelliten, som är i mitten: i sidled och uppåt eller nedåt. Öppna
+      grå cirklar: utan modellen. Fyllda cirklar: med den. Orange trianglar: med modellen,
+      men riktat mot vinden. Den streckade cirkeln visar lobens bredd, 6°.</figcaption>
+    </figure>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="limits" class="text-lg font-semibold text-gray-800">Vad modellen inte korrigerar</h3>
+    <ul class="list-disc list-inside space-y-1">
+      <li><strong>Vind.</strong> I måttlig eller stark vind kan felen vara större, kanske 2°.
+      Vinden kan flytta parabolen om det finns glapp i växlarna. Det sågs på ett av
+      teleskopen: loben låg cirka 2° för högt när parabolen var riktad mot en vind på cirka
+      9 m/s, och i samma riktningar var felet borta när vinden hade vridit.</li>
+      <li><strong>Frekvens.</strong> Satelliterna sänder vid 1561–1605 MHz, och de olika
+      banden gav elevationsförskjutningar som skiljer sig med några tiondels grader. Orsaken
+      är inte känd. Ingen mätning gjordes vid vätelinjen, 1420 MHz, så felet där kan vara
+      något annorlunda.</li>
+      <li><strong>Låg elevation.</strong> Under 20° kan felen vara större.</li>
+    </ul>
+    <p>Ett femte värde, för en lob som inte är vinkelrät mot elevationsaxeln, prövades också.
+    Det gjorde inte förutsägelserna märkbart bättre, så det uteslöts.</p>
+    <p>Det prövades också om positionen beror på från vilket håll teleskopet kommer. Det fanns
+    ingen betydande effekt, med hänsyn till rotorns upplösning på 0,1°.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="observations" class="text-lg font-semibold text-gray-800">Vilken modell användes för en observation?</h3>
+    <p>När ett teleskop mäts igen läggs en ny modell till och de gamla behålls.
+    <a href="/technical/data-formats">CSV- och FITS-filerna</a> för en observation anger
+    modellen som användes när den startade. Äldre observationer har <em>none</em>: de gjordes
+    utan modell och har inte ändrats. Deras verkliga riktning kan avvika med felen i
+    tabellen, cirka 1,3° för Torre.</p>
+  </div>
+
+</div>

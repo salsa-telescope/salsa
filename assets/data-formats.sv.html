@@ -27,7 +27,7 @@
     <em>VLSR correction</em> redan inräknad (se
     <a href="/technical#vlsr">Frekvens- och hastighetsskala</a>). Huvudet anger
     teleskopet, starttiden i UTC, koordinatsystemet och målet i grader, kommenderad
-    azimut och elevation vid start, integrationstiden i sekunder och därefter
+    azimut och elevation vid start, integrationstiden i sekunder, <a href="/technical/pointing#observations">riktningsmodellen</a> och därefter
     inställningarna i tabellen nedan, med samma betydelse och enheten skriven efter värdet. Antalet spektralkanaler anges också.</p>
     <p><strong>FITS.</strong> En primär HDU med spektrumet som 32-bitars flyttal längs
     axel 1. Frekvensen för kanal <em>i</em> (räknat från 1) är <code>CRVAL1 + (i − 1) ·
@@ -62,6 +62,8 @@
           <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">TSYS</td><td class="pr-4 py-2">Systemtemperaturen spektrumet skalades med (K), bara i frekvensväxlat läge</td><td class="py-2">SDFITS</td></tr>
           <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">AZIMUTH, ELEVATIO</td><td class="pr-4 py-2">Kommenderad riktning vid start, förskjutningar inräknade (grader)</td><td class="py-2">SDFITS</td></tr>
           <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">AZOFFSET, ELOFFSET</td><td class="pr-4 py-2">Pekförskjutningar (grader), bara när de inte är noll</td><td class="py-2">SALSA</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">PNTMODEL</td><td class="pr-4 py-2">Tid från vilken den använda <a href="/technical/pointing">riktningsmodellen</a> gällde (UTC), eller <code>none</code></td><td class="py-2">SALSA</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">PNTAZ, PNTEL, PNTTILTN, PNTTILTE</td><td class="pr-4 py-2">Riktningsmodellens värden: azimut- och elevationsförskjutning, lutning norr och öster (grader)</td><td class="py-2">SALSA</td></tr>
           <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">VELOSYS, SPECSYS</td><td class="pr-4 py-2">LSR-hastighetskorrektion (m/s) och <code>LSRK</code>, bara för galaktiska mål</td><td class="py-2">FITS WCS</td></tr>
           <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">VELO-LSR</td><td class="pr-4 py-2">Samma korrektion i km/s, för äldre program</td><td class="py-2">Äldre konvention</td></tr>
           <tr class="border-b border-gray-100"><td class="pr-4 py-2 font-mono">CREATOR</td><td class="pr-4 py-2">SALSA-versionen som registrerade observationen</td><td class="py-2">Vanlig konvention</td></tr>
