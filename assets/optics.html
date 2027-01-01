@@ -1,0 +1,203 @@
+<div class="section light space-y-8">
+
+  <div class="space-y-2">
+    <p class="text-sm text-gray-500">
+      <a href="/technical">← Technical specifications</a>
+    </p>
+    <h2 class="text-3xl font-semibold">Optics: the dish and the horn</h2>
+    <p class="text-gray-700">How the dish and the horn work together, and what decides the size
+    and shape of the beam. The page collects design notes by Lars Pettersson (2003), a
+    simulation by Jonas Flygare (2018) and measurements of the horn with a ruler by Eskil Varenius
+    (2019), all at Onsala Space Observatory, together with later calculations.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="geometry" class="text-lg font-semibold text-gray-800">The dish</h3>
+    <p>The dish is a paraboloid. Radio waves from far away are reflected to one point, the
+    focus, and travel equally far whichever part of the dish they hit. They therefore arrive in
+    step and add up. The horn sits at the focus, held by four struts.</p>
+    <figure class="space-y-2 pt-2">
+      <img src="/optics/geometry.svg" class="w-full max-w-2xl" alt="Side view of the dish with the horn at the focus and the paths of the radio waves">
+      <figcaption class="text-sm"><strong>The dish from the side, to scale.</strong> Seen from the
+      focus, the edge of the dish is 67° from the centre line.</figcaption>
+    </figure>
+    <div class="overflow-x-auto">
+      <table class="text-sm border-collapse">
+        <tbody>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Diameter, D</td><td class="py-2">2286 mm (7.5 feet)</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Focal length, f</td><td class="py-2">857 mm</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">f/D</td><td class="py-2">0.375</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Depth, D²/16f</td><td class="py-2">381 mm</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Angle from the focus to the edge, 2·arctan(D/4f)</td><td class="py-2">67°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Geometric area</td><td class="py-2">4.1 m²</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="horn" class="text-lg font-semibold text-gray-800">The horn</h3>
+    <p>The horn is a metal tube, closed at the far end, with a wider ring around its opening. The
+    design is described in <em>Care and Feeding of a SETI Dish</em> by H. Paul Shuch (The SETI
+    League, 1997), and is scaled from a horn by Barry Malowanchuk for amateur radio.</p>
+    <figure class="space-y-2 pt-2">
+      <img src="/optics/horn.svg" class="w-full max-w-2xl" alt="Cross-section of the horn with its dimensions">
+      <figcaption class="text-sm"><strong>Cross-section of the horn, to scale.</strong> The
+      dimensions are from the 2003 design. A spare horn measured in 2019 agreed to within about half
+      a centimetre. The position and length of the probe were not measured.</figcaption>
+    </figure>
+    <ul class="list-disc list-inside space-y-1">
+      <li><strong>The tube</strong> is a waveguide. Waves below 1126 MHz cannot travel in it. At
+      1420 MHz there is only one way for the field to travel, the mode called TE<sub>11</sub>.
+      Above 1471 MHz a second one, TM<sub>01</sub>, is also possible.</li>
+      <li><strong>The probe</strong> sits 88 mm from the closed end. That is a quarter of the
+      wavelength inside the tube, which is 346 mm at 1420 MHz, compared with 211 mm in free
+      space. Waves reflected at the closed end then arrive at the probe in step with those coming directly.
+      The probe picks up one linear polarisation.</li>
+      <li><strong>The ring</strong>, called a choke ring, makes the horn less sensitive to the
+      sides and backwards, so that it mostly sees the dish and not the ground.</li>
+    </ul>
+    <div class="grid sm:grid-cols-2 gap-4 pt-2">
+      <figure class="space-y-2">
+        <img src="/optics/horn-inside.jpg" class="w-full rounded" alt="Looking into the horn: the probe sticks out from the wall near the closed end">
+        <figcaption class="text-sm">Looking into the horn. The probe sticks out from the wall near
+        the closed end.</figcaption>
+      </figure>
+      <figure class="space-y-2">
+        <img src="/optics/horn-distance.jpg" class="w-full rounded" alt="A folding ruler held from the centre of the dish to the opening of the horn, showing almost 80 cm">
+        <figcaption class="text-sm">Measuring from the centre of the dish to the horn opening:
+        just under 80 cm.</figcaption>
+      </figure>
+    </div>
+    <p>The ruler puts the focus about 6 cm inside the horn opening. The design has it 3–4 cm
+    inside, so the horn may be 2–3 cm closer to the dish than intended. This matters little: the
+    calculated loss is about 2%.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="illumination" class="text-lg font-semibold text-gray-800">How the horn sees the dish</h3>
+    <p>The horn should see the whole dish, but nothing outside it. Both cannot be had at the same
+    time, because its sensitivity falls off gradually with angle. Lars Pettersson compared three horns in
+    2003 with simulations at 1420 MHz:</p>
+    <div class="overflow-x-auto">
+      <table class="text-sm border-collapse">
+        <thead>
+          <tr class="border-b border-gray-300 text-left text-gray-800">
+            <th class="pr-6 py-2">Horn</th>
+            <th class="pr-6 py-2">Width where the sensitivity is 10 dB lower</th>
+            <th class="py-2">Comment</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Bought horn</td><td class="pr-6 py-2">158°</td><td class="py-2">Somewhat skewed pattern</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">SETI horn without ring</td><td class="pr-6 py-2">162°</td><td class="py-2">Sees more behind itself</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2"><strong>SETI horn with ring</strong></td><td class="pr-6 py-2"><strong>140°</strong></td><td class="py-2"><strong>Best pattern; the type used</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The dish is 2 × 67° = 135° wide seen from the horn, so the horn with a ring fits it
+    well. The edge is about 9 dB weaker than the centre because of the horn, and another 3 dB
+    because it is further away. With this pattern, about 87% of the horn's sensitivity falls on the dish. The rest passes the
+    edge and picks up noise from the ground.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="beam" class="text-lg font-semibold text-gray-800">The beam</h3>
+    <p>The beam can be calculated from the geometry and the sensitivity of the horn. Its full
+    width at half the power (FWHM) is then 6.1° at 1420 MHz and 5.4–5.6° at the satellite
+    frequencies. Measured widths come from fitting a Gaussian curve, and the result depends on how
+    far out the measurement goes. In the table, the calculated beam has therefore been fitted in
+    the same way as the measurements:</p>
+    <div class="overflow-x-auto">
+      <table class="text-sm border-collapse">
+        <thead>
+          <tr class="border-b border-gray-300 text-left text-gray-800">
+            <th class="pr-6 py-2">Width of the fitted Gaussian (FWHM)</th>
+            <th class="pr-6 py-2">Calculated</th>
+            <th class="py-2">Measured</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">1561–1605 MHz, satellites, out to 4° (all three telescopes, 2026)</td><td class="pr-6 py-2">5.8–5.9°</td><td class="py-2">5.4–6.3°</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The first sidelobe is calculated to be about 10° from the centre, at just under 1% of the
+    peak. The calculation includes the shadow of the horn, but not the struts or waves scattered by
+    the horn and struts, so the real sidelobes can be stronger. A new measurement with the Sun, of
+    both the width and the sidelobes, is planned for 2027.</p>
+    <p>The horn must also be centred. If it is 1 cm off to the side, the beam moves by about 0.5°
+    the other way. A few millimetres are therefore enough to explain part of the
+    <a href="/technical/pointing">pointing errors</a>.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="simulation" class="text-lg font-semibold text-gray-800">Simulation of the whole telescope</h3>
+    <p>In 2018 Jonas Flygare simulated the electromagnetic field for the horn, dish and struts
+    together.</p>
+    <figure class="space-y-2 pt-2">
+      <img src="/optics/field.png" class="w-full max-w-3xl rounded" alt="Simulated electric field in a cross-section through the dish and the horn, strongest in the horn and spreading towards the dish">
+      <figcaption class="text-sm"><strong>Simulated electric field</strong> when the horn transmits. A telescope
+      has the same beam when it transmits as when it receives. The waves spread from the horn to the
+      dish, and leave upwards as flat wavefronts. Simulation: Jonas Flygare.</figcaption>
+    </figure>
+    <figure class="space-y-2 pt-2">
+      <img src="/optics/efficiency.svg" class="w-full max-w-3xl" alt="Simulated aperture efficiency against frequency from 1100 to 1800 MHz">
+      <figcaption class="text-sm"><strong>Simulated aperture efficiency</strong>, the share of the
+      dish area that is used effectively. Green background: the frequencies that can be selected in SALSA.
+      Simulation: Jonas Flygare (<a href="/optics/efficiency.csv">data, CSV</a>).</figcaption>
+    </figure>
+    <ul class="list-disc list-inside space-y-1">
+      <li><strong>At 1420 MHz</strong> the efficiency is 47% if the surface of the dish deviates
+      by 1 cm (rms) from a perfect paraboloid. That value was an assumption; the surface has not
+      been measured. With a perfect surface it is 67%, the same as calculated from the
+      geometry. The effective area is then 1.9–2.7 m².</li>
+      <li><strong>The ripple</strong> repeats about every 180 MHz. This is what one expects when
+      some of the signal bounces between the horn and the dish: the extra path is twice the focal
+      length, which gives c/2f = 175 MHz.</li>
+      <li><strong>At 1600–1610 MHz</strong> the efficiency drops sharply in the simulation. The cause is
+      not known. The real telescopes do receive satellites at 1602 MHz.</li>
+      <li><strong>The match</strong> between the probe and the cable was poor in the simulation: about half
+      of the power was reflected at 1420 MHz. This depends on the details of the probe and has not been
+      measured on the telescopes.</li>
+    </ul>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="satellites" class="text-lg font-semibold text-gray-800">Does the beam move with frequency?</h3>
+    <p>When the <a href="/technical/pointing">pointing</a> was measured, satellites at 1602 MHz
+    gave positions that differed by 0.3–0.7° from those at 1561–1575 MHz, in different
+    directions for the three telescopes. The second mode in the horn is a possible explanation. The probe sits on
+    one side of the tube and can therefore excite it, and the two modes together can push the beam
+    to the side. According to a simple calculation, a second mode with 1% of the power of the first
+    can move the beam by up to 0.4°.</p>
+    <p>At the hydrogen line, 1420 MHz, the second mode cannot travel in the tube. The beam should then
+    be more symmetric, but it may also point slightly differently than at the satellite frequencies.
+    This has not been measured yet.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="unknown" class="text-lg font-semibold text-gray-800">What is not known</h3>
+    <ul class="list-disc list-inside space-y-1">
+      <li>The width of the beam at 1420 MHz and the strength of the sidelobes on each telescope.</li>
+      <li>How well the surface of the dish follows a paraboloid.</li>
+      <li>Where the horn sits on each telescope. The distance was measured on one telescope only, and
+      the sideways position on none.</li>
+      <li>The direction and exact dimensions of the probe on each telescope, and how well it is matched.</li>
+    </ul>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="sources" class="text-lg font-semibold text-gray-800">Sources</h3>
+    <ul class="list-disc list-inside space-y-1">
+      <li>Lars Pettersson, Onsala Space Observatory: notes and simulations of horns for the
+      telescope, August–September 2003 (not published).</li>
+      <li>Jonas Flygare, Onsala Space Observatory: simulation of the horn, dish and struts, 2018
+      (not published).</li>
+      <li>H. Paul Shuch: <em>Care and Feeding of a SETI Dish</em>, The SETI League, 1997.</li>
+      <li>Eskil Varenius, Onsala Space Observatory: photos and measurements of the horn and the
+      dish, October 2019.</li>
+    </ul>
+  </div>
+
+</div>

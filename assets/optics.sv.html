@@ -1,0 +1,200 @@
+<div class="section light space-y-8">
+
+  <div class="space-y-2">
+    <p class="text-sm text-gray-500">
+      <a href="/technical">← Tekniska specifikationer</a>
+    </p>
+    <h2 class="text-3xl font-semibold">Optik: parabolen och hornet</h2>
+    <p class="text-gray-700">Hur parabolen och hornet samverkar, och vad som bestämmer lobens storlek
+    och form. Sidan samlar konstruktionsanteckningar av Lars Pettersson (2003), en simulering av
+    Jonas Flygare (2018) och mätningar av hornet med tumstock av Eskil Varenius (2019), alla från
+    Onsala rymdobservatorium, tillsammans med senare beräkningar.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="geometry" class="text-lg font-semibold text-gray-800">Parabolen</h3>
+    <p>Radiovågor som kommer långt bortifrån reflekteras till en enda punkt, fokus, och går lika
+    långt oavsett var på parabolen de träffar. Därför kommer de fram i takt och summeras. Hornet
+    sitter i fokus och hålls av fyra stag.</p>
+    <figure class="space-y-2 pt-2">
+      <img src="/optics/geometry.sv.svg" class="w-full max-w-2xl" alt="Parabolen från sidan med hornet i fokus och radiovågornas väg">
+      <figcaption class="text-sm"><strong>Parabolen från sidan, skalenlig.</strong> Sett från fokus
+      ligger parabolens kant 67° från mittlinjen.</figcaption>
+    </figure>
+    <div class="overflow-x-auto">
+      <table class="text-sm border-collapse">
+        <tbody>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Diameter, D</td><td class="py-2">2286 mm (7,5 fot)</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Brännvidd, f</td><td class="py-2">857 mm</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">f/D</td><td class="py-2">0,375</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Djup, D²/16f</td><td class="py-2">381 mm</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Vinkel från fokus till kanten, 2·arctan(D/4f)</td><td class="py-2">67°</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Geometrisk area</td><td class="py-2">4,1 m²</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="horn" class="text-lg font-semibold text-gray-800">Hornet</h3>
+    <p>Hornet är ett metallrör som är slutet i bortre änden, med en vidare krage runt öppningen.
+    Konstruktionen beskrivs i <em>Care and Feeding of a SETI Dish</em> av H. Paul Shuch (The SETI
+    League, 1997) och är uppskalad från ett horn för amatörradio av Barry Malowanchuk.</p>
+    <figure class="space-y-2 pt-2">
+      <img src="/optics/horn.sv.svg" class="w-full max-w-2xl" alt="Genomskärning av hornet med mått">
+      <figcaption class="text-sm"><strong>Genomskärning av hornet, skalenlig.</strong> Måtten är från
+      konstruktionen 2003. Ett reservhorn som mättes 2019 stämde inom ungefär en halv centimeter.
+      Probens läge och längd mättes inte.</figcaption>
+    </figure>
+    <ul class="list-disc list-inside space-y-1">
+      <li><strong>Röret</strong> är en vågledare. Vågor under 1126 MHz kan inte gå fram i det. Vid
+      1420 MHz finns bara ett sätt för fältet att gå fram, den mod som kallas TE<sub>11</sub>.
+      Över 1471 MHz är även en andra mod, TM<sub>01</sub>, möjlig.</li>
+      <li><strong>Proben</strong> sitter 88 mm från den slutna änden. Det är en fjärdedel av
+      våglängden inne i röret, som är 346 mm vid 1420 MHz, jämfört med 211 mm i fri rymd. Vågor som
+      reflekteras i den slutna änden når då proben i takt med dem som kommer direkt. Proben tar emot en
+      linjär polarisation.</li>
+      <li><strong>Kragen</strong>, som på engelska kallas choke ring, gör hornet mindre känsligt åt
+      sidorna och bakåt, så att det mest ser parabolen och inte marken.</li>
+    </ul>
+    <div class="grid sm:grid-cols-2 gap-4 pt-2">
+      <figure class="space-y-2">
+        <img src="/optics/horn-inside.jpg" class="w-full rounded" alt="Inne i hornet: proben sticker ut från väggen nära den slutna änden">
+        <figcaption class="text-sm">Inne i hornet. Proben sticker ut från väggen nära den slutna
+        änden.</figcaption>
+      </figure>
+      <figure class="space-y-2">
+        <img src="/optics/horn-distance.jpg" class="w-full rounded" alt="En tumstock från parabolens mitt till hornets öppning visar nästan 80 cm">
+        <figcaption class="text-sm">Mätning från parabolens mitt till hornets öppning: knappt
+        80 cm.</figcaption>
+      </figure>
+    </div>
+    <p>Enligt tumstocken ligger fokus cirka 6 cm innanför hornets öppning. I konstruktionen ligger det
+    3–4 cm innanför, så hornet kan sitta 2–3 cm närmare parabolen än tänkt. Det spelar liten roll:
+    den beräknade förlusten är cirka 2 %.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="illumination" class="text-lg font-semibold text-gray-800">Hur hornet ser parabolen</h3>
+    <p>Hornet ska se hela parabolen men inget utanför den. Båda går inte att få samtidigt, eftersom
+    känsligheten avtar gradvis med vinkeln. Lars Pettersson jämförde 2003 tre horn med simuleringar
+    vid 1420 MHz:</p>
+    <div class="overflow-x-auto">
+      <table class="text-sm border-collapse">
+        <thead>
+          <tr class="border-b border-gray-300 text-left text-gray-800">
+            <th class="pr-6 py-2">Horn</th>
+            <th class="pr-6 py-2">Bredd där känsligheten är 10 dB lägre</th>
+            <th class="py-2">Kommentar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">Köpt horn</td><td class="pr-6 py-2">158°</td><td class="py-2">Något skevt strålningsdiagram</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">SETI-horn utan krage</td><td class="pr-6 py-2">162°</td><td class="py-2">Ser mer bakåt</td></tr>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2"><strong>SETI-horn med krage</strong></td><td class="pr-6 py-2"><strong>140°</strong></td><td class="py-2"><strong>Bäst strålningsdiagram; den typ som används</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Parabolen är 2 × 67° = 135° bred sedd från hornet, så hornet med krage passar den bra. Kanten
+    är cirka 9 dB svagare än mitten på grund av hornet, och ytterligare 3 dB för att den är längre
+    bort. Med det här strålningsdiagrammet hamnar cirka 87 % av hornets känslighet på parabolen. Resten går utanför kanten och tar
+    emot brus från marken.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="beam" class="text-lg font-semibold text-gray-800">Loben</h3>
+    <p>Loben kan beräknas ur geometrin och hornets känslighet. Dess bredd vid halva effekten (FWHM)
+    blir då 6,1° vid 1420 MHz och 5,4–5,6° vid satelliternas frekvenser. Uppmätta bredder kommer
+    från anpassning av en gausskurva, och resultatet beror på hur långt ut mätningen går. I
+    tabellen har den beräknade loben därför anpassats på samma sätt som mätningarna:</p>
+    <div class="overflow-x-auto">
+      <table class="text-sm border-collapse">
+        <thead>
+          <tr class="border-b border-gray-300 text-left text-gray-800">
+            <th class="pr-6 py-2">Den anpassade gausskurvans bredd (FWHM)</th>
+            <th class="pr-6 py-2">Beräknad</th>
+            <th class="py-2">Uppmätt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-gray-100"><td class="pr-6 py-2">1561–1605 MHz, satelliter, ut till 4° (alla tre teleskopen, 2026)</td><td class="pr-6 py-2">5,8–5,9°</td><td class="py-2">5,4–6,3°</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Den första sidoloben är enligt beräkningen cirka 10° från mitten, med knappt 1 % av toppens
+    styrka. Beräkningen tar hänsyn till skuggan från hornet, men inte till stagen eller till vågor som
+    sprids av hornet och stagen, så de verkliga sidoloberna kan vara starkare. En ny mätning med
+    solen, av både bredden och sidoloberna, planeras under 2027.</p>
+    <p>Hornet måste också sitta mitt i. Om det sitter 1 cm åt sidan flyttas loben cirka 0,5° åt andra
+    hållet. Några millimeter räcker alltså för att förklara en del av
+    <a href="/technical/pointing">riktningsfelen</a>.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="simulation" class="text-lg font-semibold text-gray-800">Simulering av hela teleskopet</h3>
+    <p>År 2018 simulerade Jonas Flygare det elektromagnetiska fältet för horn, parabol och stag
+    tillsammans.</p>
+    <figure class="space-y-2 pt-2">
+      <img src="/optics/field.png" class="w-full max-w-3xl rounded" alt="Simulerat elektriskt fält i ett snitt genom parabolen och hornet, starkast i hornet och på väg ut mot parabolen">
+      <figcaption class="text-sm"><strong>Simulerat elektriskt fält</strong> när hornet sänder. Ett teleskop har samma
+      lob när det sänder som när det tar emot. Vågorna sprids från hornet till parabolen och lämnar
+      den uppåt som plana vågfronter. Simulering: Jonas Flygare.</figcaption>
+    </figure>
+    <figure class="space-y-2 pt-2">
+      <img src="/optics/efficiency.sv.svg" class="w-full max-w-3xl" alt="Simulerad aperturverkningsgrad mot frekvens från 1100 till 1800 MHz">
+      <figcaption class="text-sm"><strong>Simulerad aperturverkningsgrad</strong>, den andel av
+      parabolens area som utnyttjas effektivt. Grön bakgrund: de frekvenser som kan väljas i SALSA.
+      Simulering: Jonas Flygare (<a href="/optics/efficiency.csv">data, CSV</a>).</figcaption>
+    </figure>
+    <ul class="list-disc list-inside space-y-1">
+      <li><strong>Vid 1420 MHz</strong> är verkningsgraden 47 % om parabolens yta avviker 1 cm (rms)
+      från en perfekt paraboloid. Det värdet var ett antagande; ytan har inte mätts. Med en perfekt yta
+      är den 67 %, samma som beräknat ur geometrin. Den effektiva arean är då 1,9–2,7 m².</li>
+      <li><strong>Vågorna i kurvan</strong> upprepas ungefär var 180:e MHz. Det är vad man väntar sig
+      när en del av signalen studsar mellan hornet och parabolen: den extra vägen är två gånger
+      brännvidden, vilket ger c/2f = 175 MHz.</li>
+      <li><strong>Vid 1600–1610 MHz</strong> faller verkningsgraden brant i simuleringen. Orsaken är
+      inte känd. De verkliga teleskopen tar emot satelliter vid 1602 MHz.</li>
+      <li><strong>Anpassningen</strong> mellan proben och kabeln var dålig i simuleringen: ungefär halva
+      effekten reflekterades vid 1420 MHz. Det beror på probens detaljer och har inte mätts på
+      teleskopen.</li>
+    </ul>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="satellites" class="text-lg font-semibold text-gray-800">Flyttar sig loben med frekvensen?</h3>
+    <p>När <a href="/technical/pointing">riktningen</a> mättes gav satelliter vid 1602 MHz positioner
+    som skilde sig 0,3–0,7° från dem vid 1561–1575 MHz, åt olika håll för de tre teleskopen. Den andra
+    moden i hornet är en möjlig förklaring. Proben sitter på ena sidan av röret och kan därför väcka
+    den, och de två moderna tillsammans kan skjuta loben åt sidan. Enligt en enkel beräkning kan en
+    andra mod med 1 % av den förstas effekt flytta loben upp till 0,4°.</p>
+    <p>Vid vätelinjen, 1420 MHz, kan den andra moden inte gå fram i röret. Loben bör då vara mer
+    symmetrisk, men den kan också peka något annorlunda än vid satelliternas frekvenser. Det har inte
+    mätts ännu.</p>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="unknown" class="text-lg font-semibold text-gray-800">Vad som inte är känt</h3>
+    <ul class="list-disc list-inside space-y-1">
+      <li>Lobens bredd vid 1420 MHz och sidolobernas styrka på varje teleskop.</li>
+      <li>Hur väl parabolens yta följer en paraboloid.</li>
+      <li>Var hornet sitter på varje teleskop. Avståndet mättes bara på ett teleskop, och läget i
+      sidled inte på något.</li>
+      <li>Probens riktning och exakta mått på varje teleskop, och hur väl den är anpassad.</li>
+    </ul>
+  </div>
+
+  <div class="space-y-2 text-gray-700">
+    <h3 id="sources" class="text-lg font-semibold text-gray-800">Källor</h3>
+    <ul class="list-disc list-inside space-y-1">
+      <li>Lars Pettersson, Onsala rymdobservatorium: anteckningar och simuleringar av horn till
+      teleskopet, augusti–september 2003 (ej publicerat).</li>
+      <li>Jonas Flygare, Onsala rymdobservatorium: simulering av horn, parabol och stag, 2018 (ej
+      publicerat).</li>
+      <li>H. Paul Shuch: <em>Care and Feeding of a SETI Dish</em>, The SETI League, 1997.</li>
+      <li>Eskil Varenius, Onsala rymdobservatorium: foton och mätningar av hornet och parabolen,
+      oktober 2019.</li>
+    </ul>
+  </div>
+
+</div>

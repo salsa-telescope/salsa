@@ -16,6 +16,7 @@ pub fn routes() -> Router {
         .route("/data-formats", get(get_data_formats))
         .route("/pointing", get(get_pointing))
         .route("/horizon", get(get_horizon))
+        .route("/optics", get(get_optics))
         .route("/rot2prog", get(get_rot2prog))
         .route("/lna", get(get_lna))
 }
@@ -99,6 +100,20 @@ async fn get_horizon(
     content_page(
         "horizon",
         "<p>Horizon documentation not available.</p>",
+        lang,
+        user,
+        &headers,
+    )
+}
+
+async fn get_optics(
+    Extension(lang): Extension<Language>,
+    Extension(user): Extension<Option<User>>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    content_page(
+        "optics",
+        "<p>Optics documentation not available.</p>",
         lang,
         user,
         &headers,
