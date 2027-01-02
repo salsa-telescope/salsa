@@ -744,13 +744,13 @@ function loadObservation(id) {
       const existing = container.querySelector("svg");
       if (existing) existing.remove();
 
-      // Elevation at the start, offsets included. Mirrors
-      // PRACTICAL_ELEVATION_LIMIT_DEG in src/coords.rs.
-      const LOW_ELEVATION_DEG = 15;
+      // Direction at the start, offsets included.
       const hasAzEl = data.elevation_deg !== null && data.elevation_deg !== undefined;
-      const lowElevation = hasAzEl && data.elevation_deg < LOW_ELEVATION_DEG;
-      const lowNote = document.getElementById("low-elevation-note");
-      if (lowNote) lowNote.classList.toggle("hidden", !lowElevation);
+      const horizonNote = document.getElementById("horizon-note");
+      if (horizonNote) {
+        horizonNote.querySelector("span").textContent = data.horizon_note || "";
+        horizonNote.classList.toggle("hidden", !data.horizon_note);
+      }
 
       // A spectrum with no finite values cannot be drawn (before v1.5.38 a
       // dropped receiver block could leave every channel NaN, stored as
@@ -862,8 +862,8 @@ function loadObservation(id) {
       if (hasAzEl) {
         titleLine1.append("tspan")
           // The `warning` token, same as the visibility planner's threshold.
-          .attr("fill", lowElevation ? "#9a6a07" : null)
-          .attr("font-weight", lowElevation ? "600" : null)
+          .attr("fill", data.horizon_note ? "#9a6a07" : null)
+          .attr("font-weight", data.horizon_note ? "600" : null)
           .text(azElStr);
       }
       titleLine1.append("tspan").text(titlePost);

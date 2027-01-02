@@ -1,5 +1,7 @@
 use crate::app::AppState;
+use crate::coords::Direction;
 use crate::fits::{Keyword, SpectrumMeta, write_spectrum_fits};
+use crate::horizon::disturbance;
 use crate::i18n::Language;
 use crate::models::interferometry::InterferometrySession;
 use crate::models::observation::{Observation, ObservationFilter, ObservationSummary};
@@ -415,9 +417,12 @@ struct ObservationData {
     el_offset_deg: Option<f64>,
     azimuth_deg: Option<f64>,
     elevation_deg: Option<f64>,
+    /// What may have disturbed the spectrum, translated, if anything.
+    horizon_note: Option<String>,
 }
 
 async fn get_observation_data(
+    Extension(lang): Extension<Language>,
     Extension(user): Extension<Option<User>>,
     Path(observation_id): Path<i64>,
     State(state): State<AppState>,
@@ -435,6 +440,15 @@ async fn get_observation_data(
         parse_stored_values(&observation.amplitudes_json, observation_id, "amplitudes")?;
 
     let horizontal = observation.horizontal();
+    let horizon_note = horizontal
+        .and_then(|(az, el)| {
+            let direction = Direction {
+                azimuth: az.to_radians(),
+                elevation: el.to_radians(),
+            };
+            disturbance(&observation.telescope_id, direction)
+        })
+        .map(|d| d.note(lang));
     Ok(Json(ObservationData {
         frequencies,
         amplitudes,
@@ -449,6 +463,7 @@ async fn get_observation_data(
         el_offset_deg: observation.el_offset_deg,
         azimuth_deg: horizontal.map(|(az, _)| az),
         elevation_deg: horizontal.map(|(_, el)| el),
+        horizon_note,
     })
     .into_response())
 }

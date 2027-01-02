@@ -32,8 +32,7 @@
 <div class="callout bg-danger-bg border-danger-border font-semibold text-danger" data-error-kind="{{ error_kind }}">{{ error }}</div>
 {% endif %}
 
-{% if let Some(el) = low_elevation_deg %}
-<p class="text-warning text-sm mb-2">{{ lang.t("state-low-elevation-1") }}
-{{ el|fmt("{:.1}") }}&deg; {{ lang.t("state-low-elevation-2") }}
+{% if let Some(warning) = horizon_warning %}
+<p class="text-warning text-sm mb-2">{{ warning }}
 <a href="/technical/horizon" target="_blank" rel="noopener">{{ lang.t("horizon-link") }}</a></p>
 {% endif %}

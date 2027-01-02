@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
 use crate::app::AppState;
-use crate::coords::{PRACTICAL_ELEVATION_LIMIT_DEG, vlsrcorr_from_galactic};
+use crate::coords::vlsrcorr_from_galactic;
+use crate::horizon::disturbance;
 use crate::i18n::Language;
 use crate::models::booking::is_authorized_for_telescope;
 use crate::models::telescope::Telescope;
@@ -167,7 +168,8 @@ struct TelescopeStateTemplate {
     /// Machine-readable error category for the observe-page JS ("" when
     /// there is no error).
     error_kind: &'static str,
-    low_elevation_deg: Option<f64>,
+    /// An obstacle close to where the telescope points, or low elevation.
+    horizon_warning: Option<String>,
     /// True while a repeat series is running on this telescope, whether or
     /// not an integration is in progress right now. The observe page keeps
     /// its controls locked and the End button visible on this rather than on
@@ -275,15 +277,15 @@ pub async fn telescope_state(
             repeat_next_secs: repeat.and_then(|r| r.seconds_until_next()),
             // Elevation-range checks only reject targets below the
             // telescope's hard minimum; a commanded position can still sit
-            // low enough that the ground degrades the spectrum. Only warn
+            // low enough, or close enough to an obstacle, that the
+            // spectrum is degraded. Only warn
             // while the telescope is actually going to / on a target; an
             // idle telescope's commanded position is meaningless.
-            low_elevation_deg: match &info.status {
+            horizon_warning: match &info.status {
                 TelescopeStatus::Idle => None,
                 TelescopeStatus::Slewing | TelescopeStatus::Tracking => info
                     .commanded_horizontal
-                    .map(|dir| dir.elevation.to_degrees())
-                    .filter(|el| *el < PRACTICAL_ELEVATION_LIMIT_DEG),
+                    .and_then(|dir| Some(disturbance(telescope_id, dir)?.warning(lang, dir))),
             },
             status: match &info.status {
                 TelescopeStatus::Idle => "Idle".to_string(),
@@ -415,12 +417,17 @@ mod tests {
     /// The warning follows the recommended limit and links to the page that
     /// shows what is in the way.
     #[tokio::test]
-    async fn low_elevation_warning_links_to_the_horizon_page() {
-        for (elevation, warned) in [(14.9_f64, true), (15.1, false)] {
+    async fn horizon_warnings_link_to_the_horizon_page() {
+        for (azimuth, elevation, warning) in [
+            (120.0_f64, 14.9_f64, Some("only 14.9° above")),
+            (120.0, 15.1, None),
+            (167.0, 20.0, Some("close to the twin telescope OTTS")),
+            (167.0, 30.0, None),
+        ] {
             let telescope = MockTelescope::returning(Ok(TelescopeInfo {
                 status: TelescopeStatus::Tracking,
                 commanded_horizontal: Some(Direction {
-                    azimuth: 0.0,
+                    azimuth: azimuth.to_radians(),
                     elevation: elevation.to_radians(),
                 }),
                 ..mock_info()
@@ -429,8 +436,12 @@ mod tests {
                 telescope_state("vale", telescope.as_ref(), Language::default(), None).await;
             assert_eq!(
                 rendered.contains(r#"href="/technical/horizon""#),
-                warned,
-                "elevation {elevation}: {rendered}"
+                warning.is_some(),
+                "{azimuth}/{elevation}: {rendered}"
+            );
+            assert!(
+                warning.is_none_or(|text| rendered.contains(text)),
+                "{azimuth}/{elevation}: {rendered}"
             );
         }
     }

@@ -9,6 +9,7 @@ pub mod fits;
 pub mod geoip;
 pub mod guest_monitor;
 pub mod guest_rate_limiter;
+pub mod horizon;
 pub mod i18n;
 pub mod ip_event_log;
 pub mod logging;
